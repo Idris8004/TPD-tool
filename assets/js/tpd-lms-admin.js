@@ -215,6 +215,7 @@
 			'<div class="tpd-sa-card">' +
 			'<div class="tpd-lms-bar"><h3 class="tpd-sa-card-title">Courses</h3>' +
 			'<span class="tpd-lms-bar-actions"><button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="coupons"><i class="fa-solid fa-tag"></i> Coupons</button> ' +
+			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="affiliates"><i class="fa-solid fa-handshake"></i> Affiliates</button> ' +
 			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="proctoring"><i class="fa-solid fa-user-shield"></i> Proctoring' + (state.settings && state.settings.pending_proctor ? ' <span class="tpd-lms-count">' + state.settings.pending_proctor + '</span>' : '') + '</button> ' +
 			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" id="tpd-lms-new-course"><i class="fa-solid fa-plus"></i> New course</button></span></div>' +
 			(state.courses.length ?
@@ -255,7 +256,7 @@
 	function renderCoupons(data) {
 		var rows = data.coupons.map(function (c) {
 			return '<tr><td><strong>' + esc(c.code) + '</strong></td><td>' + esc(c.label) + '</td><td>' + esc(c.course) + '</td>' +
-				'<td>' + c.uses + (c.max_uses !== null ? ' of ' + c.max_uses : '') + '</td><td>' + esc(c.expires_at || 'Never') + '</td>' +
+				'<td>' + c.uses + (c.max_uses !== null ? ' of ' + c.max_uses : '') + '</td><td>' + esc(c.expires_at || 'Never') + '</td><td>' + esc(c.affiliate || '—') + '</td>' +
 				'<td><span class="tpd-lms-badge ' + (c.active ? 'is-published' : 'is-draft') + '">' + (c.active ? 'Active' : 'Off') + '</span></td>' +
 				'<td class="tpd-lms-actions"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-coupon-toggle="' + c.id + '">' + (c.active ? 'Turn off' : 'Turn on') + '</button> ' +
 				'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-lms-danger" data-coupon-delete="' + c.id + '" data-code="' + esc(c.code) + '"><i class="fa-solid fa-trash"></i></button></td></tr>';
@@ -264,7 +265,7 @@
 		$root.html(
 			'<div class="tpd-lms-grid">' +
 			'<div class="tpd-sa-card"><h3 class="tpd-sa-card-title">Coupons</h3>' +
-			(rows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Code</th><th>Discount</th><th>Course</th><th>Used</th><th>Expires</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>' + rows + '</tbody></table></div>' :
+			(rows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Code</th><th>Discount</th><th>Course</th><th>Used</th><th>Expires</th><th>Affiliate</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>' + rows + '</tbody></table></div>' :
 				'<div class="tpd-lms-empty"><i class="fa-solid fa-tag"></i><p>No coupons yet. Advisors enter a code at checkout.</p></div>') +
 			'</div>' +
 			'<div class="tpd-sa-card"><h3 class="tpd-sa-card-title">New coupon</h3><form class="tpd-lms-form" data-form="coupon">' +
@@ -274,6 +275,7 @@
 			field('Discount', '<input type="number" name="value" class="tpd-input" required min="0.01" step="0.01" placeholder="20">') +
 			'</div>' +
 			field('Course', '<select name="course_id" class="tpd-input">' + courses + '</select>') +
+			((data.affiliates || []).length ? field('Credit an affiliate', '<select name="affiliate_id" class="tpd-input"><option value="">No affiliate</option>' + data.affiliates.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + '</option>'; }).join('') + '</select>', 'A student who uses this code is linked to the affiliate, unless another affiliate’s link got there first.') : '') +
 			'<div class="tpd-form-grid-2">' +
 			field('Use limit', '<input type="number" name="max_uses" class="tpd-input" min="1" placeholder="No limit">') +
 			field('Last day it works', '<input type="date" name="expires_at" class="tpd-input">') +
@@ -281,6 +283,94 @@
 			'<div class="tpd-lms-form-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue"><i class="fa-solid fa-plus"></i> Create coupon</button></div>' +
 			'</form></div></div>'
 		);
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* View: affiliates                                                    */
+	/* ------------------------------------------------------------------ */
+
+	var COMMISSION_LABELS = { pending: 'Pending', approved: 'Approved', paid: 'Paid', void: 'Void' };
+
+	function showAffiliates(status) {
+		removeEditors();
+		state.view = 'affiliates';
+		crumbs([{ label: 'Courses', go: 'list' }, { label: 'Affiliates' }]);
+		$root.html('<div class="tpd-sa-card tpd-lms-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading affiliates…</div>');
+		api('affiliate_list', { status: status || '' }).then(renderAffiliates, function (msg) { notify(msg, 'error'); showList(); });
+	}
+
+	function usd(n) {
+		return '$' + Number(n || 0).toFixed(2);
+	}
+
+	function affFilter() {
+		return state.affiliates ? state.affiliates.filter : '';
+	}
+
+	function renderAffiliates(data) {
+		state.affiliates = data;
+		var s = data.settings;
+		var program = '<div class="tpd-sa-card"><h3 class="tpd-sa-card-title">Affiliate program</h3>' +
+			'<form class="tpd-lms-form" data-form="affiliate-settings">' +
+			checkbox('enabled', 'Affiliate program is on', s.enabled, 'When off, links aren’t tracked, no commissions are recorded and advisors don’t see their affiliate card.') +
+			'<div class="tpd-form-grid-2">' +
+			field('Default commission (%)', '<input type="number" name="rate" class="tpd-input" required min="1" max="100" step="0.01" value="' + esc(s.rate) + '">', 'Paid on a referred student’s first paid course. Affiliates can have their own rate.') +
+			field('Link tracking (days)', '<input type="number" name="cookie_days" class="tpd-input" required min="1" max="365" value="' + esc(s.cookie_days) + '">', 'How long a link click counts. The first affiliate’s link wins.') +
+			'</div>' +
+			field('Wait before paying (days)', '<input type="number" name="hold_days" class="tpd-input" min="0" max="365" value="' + esc(s.hold_days) + '">', 'Thinkific suggests 30 days, so refunds come in first. “Approve all due” uses this.') +
+			(data.courses.length ? '<div class="tpd-form-group tpd-lms-field"><label>Courses that never pay commission</label>' +
+				data.courses.map(function (c) { return '<label class="tpd-lms-check"><input type="checkbox" name="excluded[]" value="' + c.id + '"' + (c.excluded ? ' checked' : '') + '> <span>' + esc(c.title) + '</span></label>'; }).join('') + '</div>' : '') +
+			'<div class="tpd-lms-form-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue"><i class="fa-solid fa-floppy-disk"></i> Save program settings</button></div>' +
+			'</form></div>';
+
+		var affRows = data.affiliates.map(function (a) {
+			return '<tr><td><strong>' + esc(a.name) + '</strong><div class="tpd-lms-muted">' + esc(a.email) + '</div></td>' +
+				'<td><code>' + esc(a.code) + '</code><div><button type="button" class="tpd-lms-link" data-copy="' + esc(a.link) + '"><i class="fa-regular fa-copy"></i> Copy link</button></div></td>' +
+				'<td>' + esc(a.rule) + (a.custom ? '' : ' <span class="tpd-lms-muted">(default)</span>') + '</td>' +
+				'<td>' + a.stats.clicks + '</td><td>' + a.stats.students + '</td><td>' + a.stats.sales + '</td>' +
+				'<td>' + usd(a.stats.pending) + ' / ' + usd(a.stats.approved) + ' / ' + usd(a.stats.paid) + '</td>' +
+				'<td><span class="tpd-lms-badge ' + (a.active ? 'is-published' : 'is-draft') + '">' + (a.active ? 'Active' : 'Off') + '</span></td>' +
+				'<td class="tpd-lms-actions"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-aff-rule="' + a.id + '" data-type="' + esc(a.type) + '" data-value="' + (a.custom ? esc(a.value) : '') + '" data-name="' + esc(a.name) + '">Rate</button> ' +
+				'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-aff-toggle="' + a.id + '">' + (a.active ? 'Turn off' : 'Turn on') + '</button> ' +
+				'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-lms-danger" data-aff-delete="' + a.id + '" data-name="' + esc(a.name) + '" aria-label="Remove ' + esc(a.name) + '"><i class="fa-solid fa-trash"></i></button></td></tr>';
+		}).join('');
+		var affiliates = '<div class="tpd-sa-card"><h3 class="tpd-sa-card-title">Affiliates</h3>' +
+			(affRows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Affiliate</th><th>Code</th><th>Commission</th><th>Clicks</th><th>Students</th><th>Sales</th><th>Pending / Approved / Paid</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>' + affRows + '</tbody></table></div>' :
+				'<div class="tpd-lms-empty"><i class="fa-solid fa-handshake"></i><p>No affiliates yet. Add a member below to give them a referral link.</p></div>') +
+			'<form class="tpd-lms-form" data-form="affiliate-new"><h4 class="tpd-sa-card-title" style="font-size:15px;margin-top:18px;">Add an affiliate</h4>' +
+			'<div class="tpd-form-grid-2">' +
+			field('Member’s email or username', '<input type="text" name="user" class="tpd-input" required placeholder="name@agency.com">', 'They need a TPD account already.') +
+			field('Referral code', '<input type="text" name="code" class="tpd-input" maxlength="40" placeholder="Made from their username" style="text-transform:uppercase">', 'Goes in their link: ?ref=CODE') +
+			'</div><div class="tpd-form-grid-2">' +
+			field('Commission type', '<select name="commission_type" class="tpd-input"><option value="percent">Percent of the sale</option><option value="fixed">Flat amount per sale (USD)</option></select>') +
+			field('Commission', '<input type="number" name="commission_value" class="tpd-input" min="0.01" step="0.01" placeholder="Default (' + esc(s.rate) + '%)">', 'Leave blank to use the program default.') +
+			'</div>' +
+			'<div class="tpd-lms-form-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue"><i class="fa-solid fa-plus"></i> Add affiliate</button></div></form></div>';
+
+		var filters = ['', 'pending', 'approved', 'paid', 'void'].map(function (k) {
+			return '<button type="button" class="tpd-btn tpd-btn-xs ' + (data.filter === k ? 'tpd-btn-darkblue' : 'tpd-btn-outline') + '" data-comm-filter="' + k + '">' + (k ? COMMISSION_LABELS[k] : 'All') + '</button>';
+		}).join(' ');
+		var commRows = data.commissions.map(function (c) {
+			var due = c.status === 'pending' ? '<div class="tpd-lms-muted">OK to pay from ' + fmtDate(c.due_at) + '</div>' : '';
+			var acts = [];
+			if (c.status === 'pending') acts.push('<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-comm="' + c.id + '" data-to="approved">Approve</button>');
+			if (c.status === 'pending' || c.status === 'approved') acts.push('<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-darkblue" data-comm="' + c.id + '" data-to="paid">Mark paid</button>', '<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-lms-danger" data-comm="' + c.id + '" data-to="void">Void</button>');
+			if (c.status === 'void') acts.push('<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-comm="' + c.id + '" data-to="pending">Reopen</button>');
+			return '<tr><td>' + fmtDate(c.created_at) + '</td><td>' + esc(c.affiliate) + '</td><td>' + esc(c.student) + '</td><td>' + esc(c.course) + '</td>' +
+				'<td>' + usd(c.sale_amount) + '</td><td><strong>' + usd(c.amount) + '</strong></td>' +
+				'<td><span class="tpd-lms-badge ' + (c.status === 'paid' ? 'is-published' : (c.status === 'void' ? 'is-error' : 'is-draft')) + '">' + COMMISSION_LABELS[c.status] + '</span>' + due +
+				(c.status === 'paid' && c.paid_at ? '<div class="tpd-lms-muted">' + fmtDate(c.paid_at) + '</div>' : '') +
+				(c.note ? '<div class="tpd-lms-muted">' + esc(c.note) + '</div>' : '') + '</td>' +
+				'<td class="tpd-lms-actions">' + acts.join(' ') + '</td></tr>';
+		}).join('');
+		var commissions = '<div class="tpd-sa-card"><div class="tpd-lms-bar"><h3 class="tpd-sa-card-title">Commissions</h3>' +
+			'<span class="tpd-lms-bar-actions">' + filters + ' <button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-comm-approve-due><i class="fa-solid fa-check-double"></i> Approve all due</button> ' +
+			'<a class="tpd-btn tpd-btn-xs tpd-btn-outline" href="' + esc(data.csv_url) + '"><i class="fa-solid fa-file-csv"></i> Export CSV</a></span></div>' +
+			(commRows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Date</th><th>Affiliate</th><th>Student</th><th>Course</th><th>Sale</th><th>Commission</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>' + commRows + '</tbody></table></div>' :
+				'<div class="tpd-lms-empty"><i class="fa-solid fa-coins"></i><p>No commissions' + (data.filter ? ' with this status' : ' yet') + '.</p></div>') +
+			'<p class="tpd-lms-help">Pay affiliates outside TPD (bank transfer, PayPal…), then click “Mark paid” and note how you paid. A refunded order voids its commission automatically.</p></div>';
+
+		$root.html(program + affiliates + commissions);
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -805,11 +895,12 @@
 				'<td><div class="tpd-lms-mini-bar"><span style="width:' + s.progress + '%"></span></div> ' + s.progress + '%</td>' +
 				'<td>' + fmtDate(s.enrolled_at) + (s.paid ? '' : ' <span class="tpd-lms-muted">(free)</span>') + '</td>' +
 				'<td>' + fmtDate(s.last_activity) + '</td>' +
+				'<td>' + esc(s.referred_by || '—') + '</td>' +
 				'<td>' + (s.certificate ? '<span class="tpd-lms-badge is-published">' + esc(s.certificate) + '</span>' : (s.expired ? '<span class="tpd-lms-badge is-error">Access ended</span>' : '—')) + '</td></tr>';
 		}).join('');
 		$root.html(
 			'<div class="tpd-sa-card"><div class="tpd-lms-bar"><h3 class="tpd-sa-card-title">Students (' + data.students.length + ')</h3></div>' +
-			(rows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Student</th><th>Progress</th><th>Enrolled</th><th>Last active</th><th>Certificate</th></tr></thead><tbody>' + rows + '</tbody></table></div>' :
+			(rows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Student</th><th>Progress</th><th>Enrolled</th><th>Last active</th><th>Referred by</th><th>Certificate</th></tr></thead><tbody>' + rows + '</tbody></table></div>' :
 				'<div class="tpd-lms-empty"><i class="fa-solid fa-users"></i><p>No one is enrolled yet.</p></div>') +
 			'<form class="tpd-lms-inline-form tpd-lms-pad0" data-form="enroll"><input type="email" name="email" class="tpd-input" required placeholder="Member’s email address" aria-label="Member’s email address">' +
 			'<button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-outline"><i class="fa-solid fa-user-plus"></i> Enroll a member</button></form>' +
@@ -1154,6 +1245,7 @@
 				if (go === 'list') showList();
 				if (go === 'course') openCourse(state.tree.course.id);
 				if (go === 'coupons') showCoupons();
+				if (go === 'affiliates') showAffiliates();
 				if (go === 'proctoring') showProctoring();
 				if (go === 'students') showStudents();
 				if (go === 'quiz_report') showQuizReport();
@@ -1245,6 +1337,75 @@
 				var $f = $(this), $b = $f.find('[type=submit]');
 				busy($b, true);
 				api('coupon_save', formData($f)).then(function (data) { notify('Coupon created.'); renderCoupons(data); }, function (msg) { busy($b, false); notify(msg, 'error'); });
+			})
+			.on('submit', '[data-form=affiliate-settings]', function (e) {
+				e.preventDefault();
+				var $f = $(this), $b = $f.find('[type=submit]');
+				var d = {
+					enabled: $f.find('[name=enabled]').is(':checked') ? '1' : '0',
+					rate: $f.find('[name=rate]').val(),
+					cookie_days: $f.find('[name=cookie_days]').val(),
+					hold_days: $f.find('[name=hold_days]').val(),
+					'excluded[]': $f.find('[name="excluded[]"]:checked').map(function () { return this.value; }).get(),
+					status: affFilter()
+				};
+				busy($b, true);
+				api('affiliate_settings_save', d).then(function (data) {
+					notify(data.settings.enabled ? 'Saved. The affiliate program is on.' : 'Saved. The affiliate program is off.');
+					renderAffiliates(data);
+				}, function (msg) { busy($b, false); notify(msg, 'error'); });
+			})
+			.on('submit', '[data-form=affiliate-new]', function (e) {
+				e.preventDefault();
+				var $f = $(this), $b = $f.find('[type=submit]');
+				busy($b, true);
+				api('affiliate_save', $.extend(formData($f), { status: affFilter() })).then(function (data) {
+					notify('Affiliate added. Copy their link from the table and send it to them.');
+					renderAffiliates(data);
+				}, function (msg) { busy($b, false); notify(msg, 'error'); });
+			})
+			.on('click', '[data-aff-rule]', function () {
+				var $b = $(this);
+				var current = $b.data('value') ? ($b.data('type') === 'fixed' ? '$' + $b.data('value') : String($b.data('value'))) : '';
+				var v = window.prompt('Commission for ' + $b.data('name') + '.\nType a percent like 30, or a flat amount like $50. Leave it empty to use the program default.', current);
+				if (v === null) return;
+				v = $.trim(v);
+				api('affiliate_rule_save', { affiliate_id: $b.data('aff-rule'), commission_type: v.charAt(0) === '$' ? 'fixed' : 'percent', commission_value: v.replace(/[$%\s]/g, ''), status: affFilter() })
+					.then(function (data) { notify('Commission updated. It applies to sales from now on.'); renderAffiliates(data); }, function (msg) { notify(msg, 'error'); });
+			})
+			.on('click', '[data-aff-toggle]', function () {
+				api('affiliate_toggle', { affiliate_id: $(this).data('aff-toggle'), status: affFilter() }).then(renderAffiliates, function (msg) { notify(msg, 'error'); });
+			})
+			.on('click', '[data-aff-delete]', function () {
+				if (!window.confirm('Remove ' + $(this).data('name') + ' as an affiliate? Their link stops working and their referred students are unlinked.')) return;
+				api('affiliate_delete', { affiliate_id: $(this).data('aff-delete'), status: affFilter() }).then(function (data) { notify('Affiliate removed.'); renderAffiliates(data); }, function (msg) { notify(msg, 'error'); });
+			})
+			.on('click', '#tpd-lms-builder [data-copy]', function () {
+				var link = String($(this).data('copy'));
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(link).then(function () { notify('Link copied: ' + link); }, function () { window.prompt('Copy this link:', link); });
+				} else {
+					window.prompt('Copy this link:', link);
+				}
+			})
+			.on('click', '[data-comm-filter]', function () { showAffiliates($(this).data('comm-filter')); })
+			.on('click', '[data-comm]', function () {
+				var $b = $(this), to = $b.data('to'), note = '';
+				if (to === 'paid') {
+					note = window.prompt('How did you pay? For your records, e.g. “PayPal, 12 Jan, ref 8H2…”', '');
+					if (note === null) return;
+				}
+				if (to === 'void' && !window.confirm('Void this commission? The affiliate won’t be paid for it.')) return;
+				api('commission_status', { commission_id: $b.data('comm'), to: to, note: note, status: affFilter() }).then(function (data) {
+					notify({ paid: 'Marked paid.', approved: 'Approved.', void: 'Voided.', pending: 'Reopened as pending.' }[to]);
+					renderAffiliates(data);
+				}, function (msg) { notify(msg, 'error'); });
+			})
+			.on('click', '[data-comm-approve-due]', function () {
+				api('commission_approve_due', { status: affFilter() }).then(function (data) {
+					notify(data.done ? data.done + ' commission' + (data.done === 1 ? '' : 's') + ' approved.' : 'Nothing is due yet.');
+					renderAffiliates(data);
+				}, function (msg) { notify(msg, 'error'); });
 			})
 			.on('click', '[data-coupon-toggle]', function () {
 				api('coupon_toggle', { coupon_id: $(this).data('coupon-toggle') }).then(renderCoupons, function (msg) { notify(msg, 'error'); });

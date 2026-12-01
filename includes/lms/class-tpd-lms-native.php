@@ -18,6 +18,7 @@ require_once __DIR__ . '/class-tpd-lms-progress.php';
 require_once __DIR__ . '/class-tpd-lms-quiz.php';
 require_once __DIR__ . '/class-tpd-lms-importer.php';
 require_once __DIR__ . '/class-tpd-lms-coupons.php';
+require_once __DIR__ . '/class-tpd-lms-affiliates.php';
 require_once __DIR__ . '/class-tpd-lms-mail.php';
 require_once __DIR__ . '/class-tpd-lms-exam.php';
 require_once __DIR__ . '/class-tpd-lms-reports.php';
@@ -45,6 +46,7 @@ class TPD_LMS_Native {
 		TPD_LMS_Mail::init();
 		TPD_LMS_Exam::init();
 		TPD_LMS_Assign::init();
+		TPD_LMS_Affiliates::init();
 	}
 
 	/**

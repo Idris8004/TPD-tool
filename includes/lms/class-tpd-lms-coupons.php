@@ -97,6 +97,11 @@ class TPD_LMS_Coupons {
 		$expires = isset( $data['expires_at'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $data['expires_at'] ) ? $data['expires_at'] : null;
 		$max     = isset( $data['max_uses'] ) && '' !== (string) $data['max_uses'] && absint( $data['max_uses'] ) > 0 ? absint( $data['max_uses'] ) : null;
 
+		$affiliate_id = ! empty( $data['affiliate_id'] ) ? absint( $data['affiliate_id'] ) : null;
+		if ( $affiliate_id && ! TPD_LMS_Store::find( 'affiliates', $affiliate_id ) ) {
+			return new WP_Error( 'affiliate_missing', __( 'That affiliate no longer exists.', 'tpd-tool' ) );
+		}
+
 		$id = TPD_LMS_Store::insert( 'coupons', array(
 			'course_id'  => $course_id,
 			'created_by' => get_current_user_id(),
@@ -106,6 +111,7 @@ class TPD_LMS_Coupons {
 			'max_uses'   => $max,
 			'expires_at' => $expires,
 			'active'     => 1,
+			'affiliate_id' => $affiliate_id,
 		) );
 		return $id ? $id : new WP_Error( 'db_error', __( 'The coupon could not be saved. Try again.', 'tpd-tool' ) );
 	}

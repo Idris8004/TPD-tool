@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class TPD_LMS_Schema {
 
-	const DB_VERSION = '1.3';
+	const DB_VERSION = '1.4';
 	const OPT_DB_VER = 'tpd_lms_db_ver';
 
 	/** Short names of every LMS table, without the prefix. */
@@ -251,6 +251,7 @@ class TPD_LMS_Schema {
 			active TINYINT(1) NOT NULL DEFAULT 1,
 			created_at DATETIME NOT NULL,
 			updated_at DATETIME NOT NULL,
+			affiliate_id BIGINT UNSIGNED NULL,
 			PRIMARY KEY  (id),
 			UNIQUE KEY code (code)
 		) $c;";
@@ -320,6 +321,55 @@ class TPD_LMS_Schema {
 			PRIMARY KEY  (id),
 			KEY lesson_enrollment (lesson_id,enrollment_id),
 			KEY status (status)
+		) $c;";
+
+		// Affiliate program (Thinkific-style): who earns, which students they referred, and what they earned.
+		$sql[] = 'CREATE TABLE ' . self::t( 'affiliates' ) . " (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			code VARCHAR(40) NOT NULL,
+			commission_type VARCHAR(10) NULL,
+			commission_value DECIMAL(10,2) NULL,
+			clicks INT UNSIGNED NOT NULL DEFAULT 0,
+			active TINYINT(1) NOT NULL DEFAULT 1,
+			created_at DATETIME NOT NULL,
+			updated_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY user_id (user_id),
+			UNIQUE KEY code (code)
+		) $c;";
+
+		$sql[] = 'CREATE TABLE ' . self::t( 'affiliate_referrals' ) . " (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			affiliate_id BIGINT UNSIGNED NOT NULL,
+			user_id BIGINT UNSIGNED NOT NULL,
+			source VARCHAR(12) NOT NULL DEFAULT 'link',
+			created_at DATETIME NOT NULL,
+			updated_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY user_id (user_id),
+			KEY affiliate_id (affiliate_id)
+		) $c;";
+
+		$sql[] = 'CREATE TABLE ' . self::t( 'affiliate_commissions' ) . " (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			affiliate_id BIGINT UNSIGNED NOT NULL,
+			referral_id BIGINT UNSIGNED NOT NULL,
+			student_id BIGINT UNSIGNED NOT NULL,
+			tx_id BIGINT UNSIGNED NOT NULL,
+			course_id BIGINT UNSIGNED NOT NULL,
+			sale_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+			amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+			status VARCHAR(12) NOT NULL DEFAULT 'pending',
+			note VARCHAR(255) NULL,
+			approved_at DATETIME NULL,
+			paid_at DATETIME NULL,
+			created_at DATETIME NOT NULL,
+			updated_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY tx_id (tx_id),
+			UNIQUE KEY referral_id (referral_id),
+			KEY affiliate_status (affiliate_id,status)
 		) $c;";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';

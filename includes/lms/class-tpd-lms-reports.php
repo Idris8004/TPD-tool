@@ -31,6 +31,7 @@ class TPD_LMS_Reports {
 				'expired'       => TPD_LMS_Progress::is_expired( $e ),
 				'paid'          => (bool) $e->tx_id,
 				'certificate'   => $cert ? $cert->code : null,
+				'referred_by'   => class_exists( 'TPD_LMS_Affiliates' ) ? TPD_LMS_Affiliates::referred_by_name( $e->user_id ) : '',
 			);
 		}
 		return $out;
