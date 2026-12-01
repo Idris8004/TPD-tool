@@ -1195,6 +1195,7 @@ class TPD_Tool_Financial {
 		}
 
 		$wpdb->update( self::table_name(), $update, array( 'id' => $tx_id ), $format, array( '%d' ) );
+		do_action( 'tpd_transaction_status_changed', $tx, $status );
 
 		$msg = sprintf( __( 'Transaction %1$s marked %2$s.', 'tpd-tool' ), $tx->tx_ref, strtoupper( $status ) );
 		if ( 'paid' === $status ) {

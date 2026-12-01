@@ -677,6 +677,17 @@
 		})
 		.on('click', '.tpd-open-checkout-btn', function () {
 			if (String($(this).data('item-id')) !== coupon.item) coupon = { item: null, code: '' };
+		})
+		.on('click', '[data-aff-copy]', function () {
+			// Affiliate card: copy the referral link.
+			var $b = $(this), link = String($b.data('aff-copy')), label = $b.html();
+			var done = function () { $b.html('<i class="fa-solid fa-check"></i> Copied'); setTimeout(function () { $b.html(label); }, 2000); };
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(link).then(done, function () { $b.siblings('input').trigger('select'); });
+			} else {
+				$b.siblings('input').trigger('select');
+				try { document.execCommand('copy'); done(); } catch (err) { /* The link is selected for a manual copy. */ }
+			}
 		});
 
 	/* ------------------------------------------------------------------ */

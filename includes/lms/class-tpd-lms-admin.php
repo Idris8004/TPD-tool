@@ -50,6 +50,14 @@ class TPD_LMS_Admin {
 		'media_upload',
 		'assignments',
 		'assignment_review',
+		'affiliate_list',
+		'affiliate_settings_save',
+		'affiliate_save',
+		'affiliate_rule_save',
+		'affiliate_toggle',
+		'affiliate_delete',
+		'commission_status',
+		'commission_approve_due',
 	);
 
 	/** Largest question file accepted for import, in bytes. */
@@ -510,13 +518,87 @@ class TPD_LMS_Admin {
 				'max_uses'   => null === $cp->max_uses ? null : (int) $cp->max_uses,
 				'expires_at' => $cp->expires_at,
 				'active'     => (bool) $cp->active,
+				'affiliate'  => self::affiliate_name( $cp->affiliate_id ),
 			);
 		}
 		$choices = array();
 		foreach ( $courses as $id => $title ) {
 			$choices[] = array( 'id' => $id, 'title' => $title );
 		}
-		return array( 'coupons' => $out, 'courses' => $choices );
+		$affiliates = array();
+		foreach ( TPD_LMS_Affiliates::all() as $a ) {
+			$affiliates[] = array( 'id' => (int) $a->id, 'name' => self::affiliate_name( $a->id ) . ' (' . $a->code . ')' );
+		}
+		return array( 'coupons' => $out, 'courses' => $choices, 'affiliates' => $affiliates );
+	}
+
+	private static function affiliate_name( $affiliate_id ) {
+		if ( ! $affiliate_id ) {
+			return '';
+		}
+		$a = TPD_LMS_Store::find( 'affiliates', $affiliate_id );
+		$u = $a ? get_userdata( $a->user_id ) : null;
+		return $u ? $u->display_name : __( '(removed affiliate)', 'tpd-tool' );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Affiliates                                                          */
+	/* ------------------------------------------------------------------ */
+
+	private static function action_affiliate_list( $p ) {
+		return TPD_LMS_Affiliates::admin_payload( isset( $p['status'] ) ? sanitize_key( $p['status'] ) : '' );
+	}
+
+	private static function action_affiliate_settings_save( $p ) {
+		$res = TPD_LMS_Affiliates::save_settings( $p );
+		return is_wp_error( $res ) ? $res : self::action_affiliate_list( $p );
+	}
+
+	private static function action_affiliate_save( $p ) {
+		$res = TPD_LMS_Affiliates::create( $p );
+		return is_wp_error( $res ) ? $res : self::action_affiliate_list( $p );
+	}
+
+	private static function action_affiliate_rule_save( $p ) {
+		$res = TPD_LMS_Affiliates::update_rule( isset( $p['affiliate_id'] ) ? absint( $p['affiliate_id'] ) : 0, $p );
+		return is_wp_error( $res ) ? $res : self::action_affiliate_list( $p );
+	}
+
+	private static function action_affiliate_toggle( $p ) {
+		$a = TPD_LMS_Store::find( 'affiliates', isset( $p['affiliate_id'] ) ? $p['affiliate_id'] : 0 );
+		if ( ! $a ) {
+			return new WP_Error( 'affiliate_missing', __( 'That affiliate no longer exists.', 'tpd-tool' ) );
+		}
+		TPD_LMS_Store::update( 'affiliates', $a->id, array( 'active' => (int) $a->active ? 0 : 1 ) );
+		return self::action_affiliate_list( $p );
+	}
+
+	/** Remove an affiliate who has never earned anything. Others can only be turned off, to keep the record. */
+	private static function action_affiliate_delete( $p ) {
+		global $wpdb;
+		$a = TPD_LMS_Store::find( 'affiliates', isset( $p['affiliate_id'] ) ? $p['affiliate_id'] : 0 );
+		if ( ! $a ) {
+			return new WP_Error( 'affiliate_missing', __( 'That affiliate no longer exists.', 'tpd-tool' ) );
+		}
+		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . TPD_LMS_Schema::t( 'affiliate_commissions' ) . ' WHERE affiliate_id = %d', $a->id ) ) ) {
+			return new WP_Error( 'has_commissions', __( 'This affiliate has commissions on record, so they can only be turned off.', 'tpd-tool' ) );
+		}
+		$wpdb->delete( TPD_LMS_Schema::t( 'affiliate_referrals' ), array( 'affiliate_id' => $a->id ), array( '%d' ) );
+		$wpdb->update( TPD_LMS_Schema::t( 'coupons' ), array( 'affiliate_id' => null ), array( 'affiliate_id' => $a->id ) );
+		TPD_LMS_Store::delete( 'affiliates', $a->id );
+		return self::action_affiliate_list( $p );
+	}
+
+	private static function action_commission_status( $p ) {
+		$res = TPD_LMS_Affiliates::set_status( isset( $p['commission_id'] ) ? absint( $p['commission_id'] ) : 0, isset( $p['to'] ) ? sanitize_key( $p['to'] ) : '', isset( $p['note'] ) ? (string) $p['note'] : '' );
+		return is_wp_error( $res ) ? $res : self::action_affiliate_list( $p );
+	}
+
+	private static function action_commission_approve_due( $p ) {
+		$n           = TPD_LMS_Affiliates::approve_due();
+		$out         = self::action_affiliate_list( $p );
+		$out['done'] = $n;
+		return $out;
 	}
 
 	private static function action_coupon_save( $p ) {
