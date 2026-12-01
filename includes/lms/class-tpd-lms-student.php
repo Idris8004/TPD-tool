@@ -180,6 +180,9 @@ class TPD_LMS_Student {
 			}
 		}
 
+		// Affiliate program: the visitor's referral cookie and the coupon's affiliate, read while the buyer is here.
+		$extra = array_merge( $extra, TPD_LMS_Affiliates::checkout_extra( ! empty( $extra['coupon_id'] ) ? $coupon : null, $user_id ) );
+
 		return array_merge( array(
 			'item_type'     => 'lms_course',
 			'item_id'       => $course->slug,
@@ -210,6 +213,7 @@ class TPD_LMS_Student {
 				'expires_at' => $course->access_days ? TPD_LMS_Native::now( DAY_IN_SECONDS * (int) $course->access_days ) : null,
 			) );
 			self::record_coupon_use( $tx );
+			TPD_LMS_Affiliates::on_paid_order( $tx, $course );
 			return array( 'ok' => true );
 		}
 		$enrollment = TPD_LMS_Progress::enroll( (int) $tx->user_id, $course->id, (int) $tx->id );
@@ -217,6 +221,7 @@ class TPD_LMS_Student {
 			return array( 'ok' => false, 'error' => $enrollment->get_error_message() );
 		}
 		self::record_coupon_use( $tx );
+		TPD_LMS_Affiliates::on_paid_order( $tx, $course );
 		return array( 'ok' => true );
 	}
 
