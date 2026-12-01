@@ -26,6 +26,9 @@ class TPD_Tool_Registration {
 		add_action( 'wp_ajax_tpd_check_registration_email', array( __CLASS__, 'ajax_check_registration_email' ) );
 		add_action( 'wp_ajax_nopriv_tpd_check_registration_email', array( __CLASS__, 'ajax_check_registration_email' ) );
 
+		add_action( 'wp_ajax_tpd_check_username', array( __CLASS__, 'ajax_check_username' ) );
+		add_action( 'wp_ajax_nopriv_tpd_check_username', array( __CLASS__, 'ajax_check_username' ) );
+
 		add_action( 'wp_ajax_tpd_user_login', array( __CLASS__, 'ajax_user_login' ) );
 		add_action( 'wp_ajax_nopriv_tpd_user_login', array( __CLASS__, 'ajax_user_login' ) );
 
@@ -106,6 +109,96 @@ class TPD_Tool_Registration {
 		wp_set_auth_cookie( $user_id, true, is_ssl() );
 		remove_action( 'set_logged_in_cookie', $capture );
 		return wp_create_nonce( 'tpd_nonce' );
+	}
+
+	/**
+	 * Validate Password Strength per Client Spec:
+	 * At least 8 characters, 1 number, 1 uppercase, 1 lowercase.
+	 */
+	public static function validate_password_strength( $password ) {
+		$pwd = (string) $password;
+		if ( strlen( $pwd ) < 8 ) {
+			return __( 'Password must be at least 8 characters long.', 'tpd-tool' );
+		}
+		if ( ! preg_match( '/[A-Z]/', $pwd ) || ! preg_match( '/[a-z]/', $pwd ) || ! preg_match( '/[0-9]/', $pwd ) ) {
+			return __( 'Password must include at least 1 uppercase letter, 1 lowercase letter, and 1 number.', 'tpd-tool' );
+		}
+		return true;
+	}
+
+	/**
+	 * Generate a stateless signed math CAPTCHA challenge for registration forms.
+	 */
+	public static function generate_captcha_challenge() {
+		$a      = wp_rand( 2, 12 );
+		$b      = wp_rand( 2, 12 );
+		$sum    = $a + $b;
+		$exp    = time() + 3600;
+		$nonce  = wp_generate_password( 10, false, false );
+		$sig    = hash_hmac( 'sha256', $sum . '|' . $exp . '|' . $nonce, wp_salt( 'nonce' ) );
+		return array(
+			'question' => sprintf( __( 'Human Verification: What is %1$d + %2$d?', 'tpd-tool' ), $a, $b ),
+			'token'    => base64_encode( $exp . '|' . $nonce . '|' . $sig ),
+		);
+	}
+
+	/**
+	 * Verify stateless CAPTCHA token + answer (or Cloudflare Turnstile if configured).
+	 */
+	public static function verify_captcha_submission() {
+		$cfg = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_form_config() : array();
+		if ( ! empty( $cfg['turnstile_site_key'] ) && ! empty( $cfg['turnstile_secret_key'] ) && isset( $_POST['cf-turnstile-response'] ) ) {
+			$resp = wp_remote_post( 'https://challenges.cloudflare.com/turnstile/v0/siteverify', array(
+				'timeout' => 8,
+				'body'    => array(
+					'secret'   => $cfg['turnstile_secret_key'],
+					'response' => sanitize_text_field( wp_unslash( $_POST['cf-turnstile-response'] ) ),
+				),
+			) );
+			if ( is_wp_error( $resp ) ) {
+				return false;
+			}
+			$body = json_decode( wp_remote_retrieve_body( $resp ), true );
+			return ! empty( $body['success'] );
+		}
+
+		$token  = isset( $_POST['tpd_captcha_token'] ) ? sanitize_text_field( wp_unslash( $_POST['tpd_captcha_token'] ) ) : '';
+		$answer = isset( $_POST['tpd_captcha_answer'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['tpd_captcha_answer'] ) ) ) : '';
+		if ( '' === $token || '' === $answer || ! is_numeric( $answer ) ) {
+			return false;
+		}
+		$decoded = base64_decode( $token, true );
+		if ( false === $decoded || substr_count( $decoded, '|' ) !== 2 ) {
+			return false;
+		}
+		list( $exp, $nonce, $sig ) = explode( '|', $decoded, 3 );
+		if ( (int) $exp < time() ) {
+			return false;
+		}
+		$expected = hash_hmac( 'sha256', ( (int) $answer ) . '|' . $exp . '|' . $nonce, wp_salt( 'nonce' ) );
+		return hash_equals( $expected, $sig );
+	}
+
+	/**
+	 * AJAX Handler: Instant Username Availability Check
+	 */
+	public static function ajax_check_username() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+		$username = isset( $_POST['username'] ) ? sanitize_user( wp_unslash( $_POST['username'] ) ) : '';
+		if ( '' === $username || strlen( $username ) < 3 ) {
+			wp_send_json_success( array(
+				'available' => false,
+				'message'   => __( 'Username must be at least 3 characters.', 'tpd-tool' ),
+			) );
+		}
+		$exclude_uid = is_user_logged_in() ? get_current_user_id() : 0;
+		$taken       = self::is_portal_username_taken( $username, $exclude_uid );
+		wp_send_json_success( array(
+			'available' => ! $taken,
+			'message'   => $taken
+				? __( 'This username is already taken. Please choose another.', 'tpd-tool' )
+				: __( 'Username is available.', 'tpd-tool' ),
+		) );
 	}
 
 	/**
@@ -238,10 +331,11 @@ class TPD_Tool_Registration {
 				}
 			}
 
-			// Handle Same vs Separate Credentials for Advisor Portal
+		// Handle Same vs Separate Credentials for Advisor Portal
 			if ( 'separate' === $credential_mode ) {
-				if ( empty( $password ) || strlen( $password ) < 6 ) {
-					wp_send_json_error( array( 'message' => __( 'Your new Advisor Portal password must be at least 6 characters long.', 'tpd-tool' ) ) );
+				$pwd_check = self::validate_password_strength( $password );
+				if ( true !== $pwd_check ) {
+					wp_send_json_error( array( 'message' => $pwd_check ) );
 				}
 				if ( $password !== $confirm_password ) {
 					wp_send_json_error( array( 'message' => __( 'Advisor Portal passwords do not match.', 'tpd-tool' ) ) );
@@ -266,15 +360,26 @@ class TPD_Tool_Registration {
 			// Grant Travel Advisor role while keeping existing Supplier role!
 			$existing_user->add_role( 'travel_advisor' );
 		} else {
+			// Web form validations (CAPTCHA + Terms & Privacy)
+			if ( ! empty( $_POST['tpd_form_submitted'] ) ) {
+				if ( empty( $_POST['accept_terms'] ) ) {
+					wp_send_json_error( array( 'message' => __( 'You must agree to the Terms & Conditions and Privacy Policy to continue.', 'tpd-tool' ) ) );
+				}
+				if ( ! self::verify_captcha_submission() ) {
+					wp_send_json_error( array( 'message' => __( 'CAPTCHA verification failed. Please complete the human verification challenge.', 'tpd-tool' ) ) );
+				}
+			}
+
 			// Brand-New User Registration
 			if ( empty( $password ) ) {
 				wp_send_json_error( array( 'message' => __( 'Password is required.', 'tpd-tool' ) ) );
 			}
+			$pwd_check = self::validate_password_strength( $password );
+			if ( true !== $pwd_check ) {
+				wp_send_json_error( array( 'message' => $pwd_check ) );
+			}
 			if ( $password !== $confirm_password ) {
 				wp_send_json_error( array( 'message' => __( 'Passwords do not match. Please verify your password confirmation.', 'tpd-tool' ) ) );
-			}
-			if ( strlen( $password ) < 6 ) {
-				wp_send_json_error( array( 'message' => __( 'Password must be at least 6 characters long.', 'tpd-tool' ) ) );
 			}
 
 			if ( empty( $username ) ) {
@@ -313,15 +418,54 @@ class TPD_Tool_Registration {
 		$location            = isset( $_POST['location'] ) ? sanitize_text_field( wp_unslash( $_POST['location'] ) ) : $country;
 		$agency_name         = isset( $_POST['agency_name'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_name'] ) ) : '';
 		$agency_address      = isset( $_POST['agency_address'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_address'] ) ) : '';
+
 		$business_structure  = isset( $_POST['business_structure'] ) ? sanitize_text_field( wp_unslash( $_POST['business_structure'] ) ) : '';
-		$agency_structure    = isset( $_POST['agency_structure'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_structure'] ) ) : '';
+		$role_other          = isset( $_POST['role_other'] ) ? sanitize_text_field( wp_unslash( $_POST['role_other'] ) ) : '';
+		if ( 'Other' === $business_structure && '' !== $role_other ) {
+			$business_structure = $role_other;
+		}
+
+		$agency_structure       = isset( $_POST['agency_structure'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_structure'] ) ) : '';
+		$agency_structure_other = isset( $_POST['agency_structure_other'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_structure_other'] ) ) : '';
+		if ( 'Other' === $agency_structure && '' !== $agency_structure_other ) {
+			$agency_structure = $agency_structure_other;
+		}
+
 		$years_experience    = isset( $_POST['years_experience'] ) ? sanitize_text_field( wp_unslash( $_POST['years_experience'] ) ) : '';
 		$clients_per_year    = isset( $_POST['clients_per_year'] ) ? sanitize_text_field( wp_unslash( $_POST['clients_per_year'] ) ) : '';
 		$agency_advisors_cnt = isset( $_POST['agency_advisors_count'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_advisors_count'] ) ) : '';
 		$sales_volume        = isset( $_POST['sales_volume'] ) ? sanitize_text_field( wp_unslash( $_POST['sales_volume'] ) ) : '';
 		$agency_sales_volume = isset( $_POST['agency_sales_volume'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_sales_volume'] ) ) : '';
-		$consortia           = isset( $_POST['consortia'] ) ? sanitize_text_field( wp_unslash( $_POST['consortia'] ) ) : '';
-		$host_agency         = isset( $_POST['host_agency'] ) ? sanitize_text_field( wp_unslash( $_POST['host_agency'] ) ) : '';
+
+		$has_consortia   = ! empty( $_POST['has_consortia'] ) ? 'yes' : 'no';
+		$consortia       = isset( $_POST['consortia'] ) ? sanitize_text_field( wp_unslash( $_POST['consortia'] ) ) : '';
+		$consortia_other = isset( $_POST['consortia_other'] ) ? sanitize_text_field( wp_unslash( $_POST['consortia_other'] ) ) : '';
+		if ( 'Other' === $consortia && '' !== $consortia_other ) {
+			$consortia = $consortia_other;
+		}
+		if ( isset( $_POST['has_consortia'] ) && 'no' === $has_consortia ) {
+			$consortia = '';
+		}
+
+		$has_host          = ! empty( $_POST['has_host'] ) ? 'yes' : ( '' !== (string) ( $_POST['host_agency'] ?? '' ) ? 'yes' : 'no' );
+		$host_agency       = isset( $_POST['host_agency'] ) ? sanitize_text_field( wp_unslash( $_POST['host_agency'] ) ) : '';
+		$host_agency_other = isset( $_POST['host_agency_other'] ) ? sanitize_text_field( wp_unslash( $_POST['host_agency_other'] ) ) : '';
+		if ( 'Other' === $host_agency && '' !== $host_agency_other ) {
+			$host_agency = $host_agency_other;
+		}
+		if ( isset( $_POST['has_host'] ) && 'no' === $has_host ) {
+			$host_agency = '';
+		}
+
+		$has_franchise   = ! empty( $_POST['has_franchise'] ) ? 'yes' : 'no';
+		$franchise       = isset( $_POST['franchise'] ) ? sanitize_text_field( wp_unslash( $_POST['franchise'] ) ) : '';
+		$franchise_other = isset( $_POST['franchise_other'] ) ? sanitize_text_field( wp_unslash( $_POST['franchise_other'] ) ) : '';
+		if ( 'Other' === $franchise && '' !== $franchise_other ) {
+			$franchise = $franchise_other;
+		}
+		if ( isset( $_POST['has_franchise'] ) && 'no' === $has_franchise ) {
+			$franchise = '';
+		}
 
 		// Accreditations
 		$clia_num = ! empty( $_POST['has_clia'] ) && isset( $_POST['clia_num'] ) ? sanitize_text_field( wp_unslash( $_POST['clia_num'] ) ) : ( isset( $_POST['clia_num'] ) ? sanitize_text_field( wp_unslash( $_POST['clia_num'] ) ) : '' );
@@ -329,10 +473,23 @@ class TPD_Tool_Registration {
 		$arc_num  = ! empty( $_POST['has_arc'] )  && isset( $_POST['arc_num'] )  ? sanitize_text_field( wp_unslash( $_POST['arc_num'] ) )  : ( isset( $_POST['arc_num'] ) ? sanitize_text_field( wp_unslash( $_POST['arc_num'] ) ) : '' );
 		$true_num = ! empty( $_POST['has_true'] ) && isset( $_POST['true_num'] ) ? sanitize_text_field( wp_unslash( $_POST['true_num'] ) ) : ( isset( $_POST['true_num'] ) ? sanitize_text_field( wp_unslash( $_POST['true_num'] ) ) : '' );
 
+		// Enforce client spec required accreditation & agency fields on web registration submissions
+		if ( ! empty( $_POST['tpd_form_submitted'] ) ) {
+			if ( empty( $raw_phone ) || empty( $profile_handle ) || empty( $location ) || empty( $agency_name ) || empty( $agency_address ) || empty( $business_structure ) || empty( $agency_structure ) || empty( $agency_advisors_cnt ) || empty( $sales_volume ) || empty( $agency_sales_volume ) ) {
+				wp_send_json_error( array( 'message' => __( 'Please fill out all required (*) Personal, Location, and Agency fields.', 'tpd-tool' ) ) );
+			}
+			if ( empty( $clia_num ) && empty( $iata_num ) && empty( $arc_num ) && empty( $true_num ) ) {
+				wp_send_json_error( array( 'message' => __( 'Please select at least one Industry Accreditation Type (CLIA, IATA, ARC, or TRUE) and enter its number.', 'tpd-tool' ) ) );
+			}
+		}
+
 		// Save User Meta (100% synced for CSV export, Admin Hub, and Dashboard)
 		update_user_meta( $user_id, 'tpd_account_status', 'active' );
 		update_user_meta( $user_id, 'tpd_profile_handle', $profile_handle );
 		update_user_meta( $user_id, 'tpd_country', $country );
+		if ( $phone_code ) {
+			update_user_meta( $user_id, 'tpd_phone_country_code', $phone_code );
+		}
 		if ( $phone ) {
 			update_user_meta( $user_id, 'tpd_phone', $phone );
 		}
@@ -346,12 +503,19 @@ class TPD_Tool_Registration {
 		update_user_meta( $user_id, 'tpd_agency_advisors_count', $agency_advisors_cnt );
 		update_user_meta( $user_id, 'tpd_personal_sales_volume', $sales_volume );
 		update_user_meta( $user_id, 'tpd_agency_sales_volume', $agency_sales_volume );
+		update_user_meta( $user_id, 'tpd_has_consortia', $has_consortia );
 		update_user_meta( $user_id, 'tpd_consortia', $consortia );
+		update_user_meta( $user_id, 'tpd_has_host', $has_host );
 		update_user_meta( $user_id, 'tpd_host_agency', $host_agency );
+		update_user_meta( $user_id, 'tpd_has_franchise', $has_franchise );
+		update_user_meta( $user_id, 'tpd_franchise', $franchise );
 		update_user_meta( $user_id, 'tpd_clia_num', $clia_num );
 		update_user_meta( $user_id, 'tpd_iata_num', $iata_num );
 		update_user_meta( $user_id, 'tpd_arc_num', $arc_num );
 		update_user_meta( $user_id, 'tpd_true_num', $true_num );
+		if ( ! empty( $_POST['accept_terms'] ) ) {
+			update_user_meta( $user_id, 'tpd_terms_accepted_at', current_time( 'mysql' ) );
+		}
 
 		// Determine if a paid plan was requested
 		$is_yearly        = ( stripos( $billing_cycle, 'year' ) !== false || stripos( $billing_cycle, 'annual' ) !== false );
@@ -403,8 +567,12 @@ class TPD_Tool_Registration {
 			update_post_meta( $post_id, 'tpd_agency_advisors_count', $agency_advisors_cnt );
 			update_post_meta( $post_id, 'tpd_personal_sales_volume', $sales_volume );
 			update_post_meta( $post_id, 'tpd_agency_sales_volume', $agency_sales_volume );
+			update_post_meta( $post_id, 'tpd_has_consortia', $has_consortia );
 			update_post_meta( $post_id, 'tpd_consortia', $consortia );
+			update_post_meta( $post_id, 'tpd_has_host', $has_host );
 			update_post_meta( $post_id, 'tpd_host_agency', $host_agency );
+			update_post_meta( $post_id, 'tpd_has_franchise', $has_franchise );
+			update_post_meta( $post_id, 'tpd_franchise', $franchise );
 			update_post_meta( $post_id, 'tpd_phone', $phone );
 			update_post_meta( $post_id, 'tpd_location', $location );
 			update_post_meta( $post_id, 'tpd_user_tier', $final_tier );
@@ -480,8 +648,8 @@ class TPD_Tool_Registration {
 		$credential_mode    = isset( $_POST['credential_mode'] ) ? sanitize_key( wp_unslash( $_POST['credential_mode'] ) ) : 'same';
 		$existing_acct_pwd  = isset( $_POST['existing_account_password'] ) ? (string) wp_unslash( $_POST['existing_account_password'] ) : '';
 
-		if ( empty( $first_name ) || empty( $last_name ) || empty( $email ) || empty( $phone ) || empty( $company_name ) || empty( $country ) ) {
-			wp_send_json_error( array( 'message' => __( 'Please fill in all required (*) fields, including First Name, Last Name, Phone, Email, Supplier/Company Name, and Country.', 'tpd-tool' ) ) );
+		if ( empty( $first_name ) || empty( $last_name ) || empty( $email ) || empty( $raw_phone ) || empty( $country ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please fill in all required (*) fields: First Name, Last Name, Phone Number, Email Address, and Country of Residence.', 'tpd-tool' ) ) );
 		}
 
 		if ( ! is_email( $email ) ) {
@@ -528,8 +696,9 @@ class TPD_Tool_Registration {
 
 			// Handle Same vs Separate Credentials for Supplier Portal
 			if ( 'separate' === $credential_mode ) {
-				if ( empty( $password ) || strlen( $password ) < 6 ) {
-					wp_send_json_error( array( 'message' => __( 'Your new Supplier Portal password must be at least 6 characters long.', 'tpd-tool' ) ) );
+				$pwd_check = self::validate_password_strength( $password );
+				if ( true !== $pwd_check ) {
+					wp_send_json_error( array( 'message' => $pwd_check ) );
 				}
 				if ( $password !== $confirm_password ) {
 					wp_send_json_error( array( 'message' => __( 'Supplier Portal passwords do not match.', 'tpd-tool' ) ) );
@@ -554,15 +723,25 @@ class TPD_Tool_Registration {
 			// Grant Supplier role while keeping existing Travel Advisor role!
 			$existing_user->add_role( 'supplier' );
 		} else {
+			if ( ! empty( $_POST['tpd_form_submitted'] ) ) {
+				if ( empty( $_POST['accept_terms'] ) ) {
+					wp_send_json_error( array( 'message' => __( 'You must agree to the Terms & Conditions and Privacy Policy to continue.', 'tpd-tool' ) ) );
+				}
+				if ( ! self::verify_captcha_submission() ) {
+					wp_send_json_error( array( 'message' => __( 'CAPTCHA verification failed. Please complete the human verification challenge.', 'tpd-tool' ) ) );
+				}
+			}
+
 			// Brand-New Supplier User Registration
 			if ( empty( $password ) ) {
 				wp_send_json_error( array( 'message' => __( 'Password is required.', 'tpd-tool' ) ) );
 			}
+			$pwd_check = self::validate_password_strength( $password );
+			if ( true !== $pwd_check ) {
+				wp_send_json_error( array( 'message' => $pwd_check ) );
+			}
 			if ( $password !== $confirm_password ) {
 				wp_send_json_error( array( 'message' => __( 'Passwords do not match. Please check your password confirmation.', 'tpd-tool' ) ) );
-			}
-			if ( strlen( $password ) < 6 ) {
-				wp_send_json_error( array( 'message' => __( 'Password must be at least 6 characters long.', 'tpd-tool' ) ) );
 			}
 
 			if ( empty( $username ) ) {
@@ -592,97 +771,41 @@ class TPD_Tool_Registration {
 		$display_name = trim( $first_name . ' ' . $last_name );
 
 		update_user_meta( $user_id, 'tpd_account_status', 'active' );
+		if ( $phone_code ) {
+			update_user_meta( $user_id, 'tpd_phone_country_code', $phone_code );
+		}
 		update_user_meta( $user_id, 'tpd_phone', $phone );
-		update_user_meta( $user_id, 'tpd_position_title', $position_title );
-		update_user_meta( $user_id, 'tpd_company_name', $company_name );
+		if ( '' !== $position_title ) {
+			update_user_meta( $user_id, 'tpd_position_title', $position_title );
+		}
+		if ( '' !== $company_name ) {
+			update_user_meta( $user_id, 'tpd_company_name', $company_name );
+		}
 		update_user_meta( $user_id, 'tpd_country_of_residence', $country );
-
-		// Determine if a paid plan was requested
-		$is_yearly        = ( stripos( $billing_cycle, 'year' ) !== false || stripos( $billing_cycle, 'annual' ) !== false );
-		$cycle_normalized = $is_yearly ? 'year' : 'month';
-		$is_paid_plan     = false;
-
-		if ( ! empty( $tier ) && 'basic' !== $tier && 'free' !== $tier ) {
-			$plan_info = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_plan( $tier ) : array();
-			$m_price   = isset( $plan_info['monthly_price'] ) ? (float) $plan_info['monthly_price'] : 0.0;
-			$y_price   = isset( $plan_info['yearly_price'] ) ? (float) $plan_info['yearly_price'] : ( isset( $plan_info['annual_price'] ) ? (float) $plan_info['annual_price'] : 0.0 );
-			$price     = $is_yearly ? $y_price : $m_price;
-			if ( $price > 0.0 ) {
-				$is_paid_plan = true;
-			}
+		if ( ! empty( $_POST['accept_terms'] ) ) {
+			update_user_meta( $user_id, 'tpd_terms_accepted_at', current_time( 'mysql' ) );
 		}
 
-		// Security: All new supplier accounts strictly initialize on the Free (basic) tier at registration time.
-		// Paid tiers require verified checkout and are granted exclusively via TPD_Tool_Financial::fulfill_transaction().
+		// Suppliers register at user level automatically approved on Basic;
+		// Standard/Premium listings are created & manually upgraded via TARC Team / Admin.
 		if ( $is_cross_role ) {
-			// Adding a second portal must not touch the plan this member already holds (or its expiry).
 			$final_tier = TPD_Tool_Tiers::get_user_tier( $user_id );
-			if ( $tier === $final_tier ) {
-				$is_paid_plan = false; // Already on the requested plan: nothing to pay.
-			}
 		} else {
 			$final_tier = TPD_Tool_Tiers::set_user_tier( $user_id, 'basic' );
-		}
-
-		// Create Paired supplier_listing CPT Post so Supplier Dashboard & WP Admin are 100% connected
-		$listing_id = wp_insert_post( array(
-			'post_type'    => 'supplier_listing',
-			'post_title'   => $company_name ?: $display_name,
-			'post_content' => '',
-			'post_status'  => 'publish',
-			'post_author'  => $user_id,
-		) );
-
-		if ( ! is_wp_error( $listing_id ) ) {
-			update_post_meta( $listing_id, 'tpd_assigned_user', $user_id );
-			update_post_meta( $listing_id, 'tpd_company_name', $company_name );
-			update_post_meta( $listing_id, 'tpd_position_title', $position_title );
-			update_post_meta( $listing_id, 'tpd_primary_rep_phone', $phone );
-			update_post_meta( $listing_id, 'tpd_country_of_residence', $country );
-			update_post_meta( $listing_id, 'tpd_headquarters', $country );
-			update_post_meta( $listing_id, 'tpd_user_tier', $final_tier );
-
-			// Initialize Virtual Office team with the registering representative
-			update_post_meta( $listing_id, '_tpd_team_members', array(
-				array(
-					'name'      => $display_name,
-					'title'     => $position_title ?: 'Trade Representative',
-					'email'     => $email,
-					'phone'     => $phone,
-					'photo_url' => '',
-				),
-			) );
-
-			if ( class_exists( 'TPD_Tool_CPT' ) ) {
-				TPD_Tool_CPT::save_dynamic_fields_submission( 'supplier_listing', $listing_id, $user_id );
-			}
 		}
 
 		// Authenticate User
 		wp_set_current_user( $user_id );
 		$fresh_nonce = self::log_in_with_fresh_nonce( $user_id );
 
-		if ( $is_paid_plan ) {
-			wp_send_json_success( array(
-				'message'          => __( 'Supplier account created! Please complete payment to activate your selected partner plan.', 'tpd-tool' ),
-				'redirect_url'     => home_url( '/supplier-dashboard/' ),
-				'requires_payment' => true,
-				'nonce'            => $fresh_nonce,
-				'payment_item'     => array(
-					'item_type'     => 'plan',
-					'item_id'       => $tier,
-					'billing_cycle' => $cycle_normalized,
-					'gateway'       => 'stripe',
-				),
-			) );
-		} else {
-			wp_send_json_success( array(
-				'message'      => $is_cross_role
-					? __( 'Dual-Portal Activated! Your Supplier Partner & Travel Advisor dashboards are now both enabled. Opening Supplier Dashboard...', 'tpd-tool' )
-					: __( 'Supplier account & company listing created! Opening your Supplier Dashboard...', 'tpd-tool' ),
-				'redirect_url' => home_url( '/supplier-dashboard/' ),
-			) );
-		}
+		wp_send_json_success( array(
+			'message'      => $is_cross_role
+				? __( 'Dual-Portal Activated! Your Supplier Partner & Travel Advisor dashboards are now both enabled. Opening Supplier Dashboard...', 'tpd-tool' )
+				: __( 'Supplier account created! Opening your Supplier Dashboard where you can create or claim company listings...', 'tpd-tool' ),
+			'user_id'      => (int) $user_id,
+			'redirect_url' => home_url( '/supplier-dashboard/' ),
+			'nonce'        => $fresh_nonce,
+		) );
 	}
 
 	/**

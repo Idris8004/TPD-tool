@@ -15,13 +15,64 @@ class TPD_Tool_Profile_Editor {
 	public static function init() {
 		add_action( 'wp_ajax_tpd_save_advisor_profile', array( __CLASS__, 'ajax_save_advisor_profile' ) );
 		add_action( 'wp_ajax_tpd_save_supplier_listing', array( __CLASS__, 'ajax_save_supplier_listing' ) );
+		add_action( 'wp_ajax_tpd_create_basic_supplier_listing', array( __CLASS__, 'ajax_create_basic_supplier_listing' ) );
 		add_action( 'wp_ajax_tpd_save_supplier_rep_profile', array( __CLASS__, 'ajax_save_supplier_rep_profile' ) );
 		add_action( 'wp_ajax_tpd_upload_media_file', array( __CLASS__, 'ajax_upload_media' ) );
 		add_action( 'wp_ajax_tpd_submit_claim_listing', array( __CLASS__, 'ajax_submit_claim_listing' ) );
 		add_action( 'wp_ajax_tpd_admin_review_claim', array( __CLASS__, 'ajax_review_claim' ) );
 		add_action( 'wp_ajax_tpd_manage_team_member', array( __CLASS__, 'ajax_manage_team_member' ) );
+		add_action( 'wp_ajax_tpd_remove_team_member', array( __CLASS__, 'ajax_remove_team_member' ) );
 		add_action( 'wp_ajax_tpd_delete_supplier_listing', array( __CLASS__, 'ajax_delete_supplier_listing' ) );
 		add_action( 'wp_ajax_tpd_get_supplier_listing_data', array( __CLASS__, 'ajax_get_supplier_listing_data' ) );
+		add_action( 'wp_ajax_tpd_advisor_review_action', array( __CLASS__, 'ajax_advisor_review_action' ) );
+		add_action( 'wp_ajax_tpd_send_social_pack', array( __CLASS__, 'ajax_send_social_pack' ) );
+		add_action( 'wp_ajax_tpd_supplier_review_action', array( __CLASS__, 'ajax_supplier_review_action' ) );
+	}
+
+	/**
+	 * Check whether a user is an Admin for a specific Supplier Listing.
+	 * Only Listing Admins (or WP Admins) can access "Manage Your Content".
+	 */
+	public static function is_user_listing_admin( $listing_id, $user_id ) {
+		if ( ! $user_id ) {
+			return false;
+		}
+		if ( TPD_Tool_Roles::is_admin( $user_id ) ) {
+			return true;
+		}
+		$post = get_post( $listing_id );
+		if ( ! $post || 'supplier_listing' !== $post->post_type ) {
+			return false;
+		}
+		$assigned_user = (int) get_post_meta( $listing_id, 'tpd_assigned_user', true );
+		$admins        = get_post_meta( $listing_id, '_tpd_listing_admins', true );
+		$admins_int    = is_array( $admins ) ? array_map( 'intval', $admins ) : array();
+		if ( (int) $post->post_author === (int) $user_id || $assigned_user === (int) $user_id || in_array( (int) $user_id, $admins_int, true ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Check whether a supplier user belongs to a listing (either Admin or Virtual Office Team Member).
+	 */
+	public static function can_user_access_listing( $listing_id, $user_id ) {
+		if ( self::is_user_listing_admin( $listing_id, $user_id ) ) {
+			return true;
+		}
+		$team = get_post_meta( $listing_id, '_tpd_team_members', true );
+		if ( is_array( $team ) ) {
+			$u = get_userdata( $user_id );
+			foreach ( $team as $tm ) {
+				if ( ! empty( $tm['user_id'] ) && (int) $tm['user_id'] === (int) $user_id ) {
+					return true;
+				}
+				if ( $u && ! empty( $tm['email'] ) && strtolower( $tm['email'] ) === strtolower( $u->user_email ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -181,21 +232,71 @@ class TPD_Tool_Profile_Editor {
 		$first_name         = isset( $_POST['first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) : '';
 		$last_name          = isset( $_POST['last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['last_name'] ) ) : '';
 		$display_name       = trim( $first_name . ' ' . $last_name );
-		$phone              = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+		$phone_code         = isset( $_POST['phone_country_code'] ) ? sanitize_text_field( wp_unslash( $_POST['phone_country_code'] ) ) : '';
+		$raw_phone          = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+		$phone              = trim( ( $phone_code && 0 !== strpos( $raw_phone, '+' ) ? $phone_code . ' ' : '' ) . $raw_phone );
 		$email              = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		$profile_handle     = isset( $_POST['profile_handle'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_handle'] ) ) : '';
 		$agency_name        = isset( $_POST['agency_name'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_name'] ) ) : '';
 		$agency_address     = isset( $_POST['agency_address'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_address'] ) ) : '';
 		$location           = isset( $_POST['location'] ) ? sanitize_text_field( wp_unslash( $_POST['location'] ) ) : '';
 		$website            = isset( $_POST['website'] ) ? esc_url_raw( wp_unslash( $_POST['website'] ) ) : '';
-		$has_host           = isset( $_POST['has_host'] ) ? sanitize_text_field( wp_unslash( $_POST['has_host'] ) ) : 'yes';
-		$consortia          = isset( $_POST['consortia'] ) ? sanitize_text_field( wp_unslash( $_POST['consortia'] ) ) : '';
-		$host_agency        = isset( $_POST['host_agency'] ) ? sanitize_text_field( wp_unslash( $_POST['host_agency'] ) ) : '';
+
+		$business_structure = isset( $_POST['business_structure'] ) ? sanitize_text_field( wp_unslash( $_POST['business_structure'] ) ) : '';
+		$role_other         = isset( $_POST['role_other'] ) ? sanitize_text_field( wp_unslash( $_POST['role_other'] ) ) : '';
+		if ( 'Other' === $business_structure && '' !== $role_other ) {
+			$business_structure = $role_other;
+		}
+		$agency_structure       = isset( $_POST['agency_structure'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_structure'] ) ) : '';
+		$agency_structure_other = isset( $_POST['agency_structure_other'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_structure_other'] ) ) : '';
+		if ( 'Other' === $agency_structure && '' !== $agency_structure_other ) {
+			$agency_structure = $agency_structure_other;
+		}
+		$agency_advisors_cnt = isset( $_POST['agency_advisors_count'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_advisors_count'] ) ) : '';
+		$agency_sales_volume = isset( $_POST['agency_sales_volume'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_sales_volume'] ) ) : '';
+
+		$has_consortia   = ! empty( $_POST['has_consortia'] ) ? 'yes' : 'no';
+		$consortia       = isset( $_POST['consortia'] ) ? sanitize_text_field( wp_unslash( $_POST['consortia'] ) ) : '';
+		$consortia_other = isset( $_POST['consortia_other'] ) ? sanitize_text_field( wp_unslash( $_POST['consortia_other'] ) ) : '';
+		if ( 'Other' === $consortia && '' !== $consortia_other ) {
+			$consortia = $consortia_other;
+		}
+		if ( isset( $_POST['has_consortia_present'] ) && 'no' === $has_consortia ) {
+			$consortia = '';
+		}
+
+		$has_host          = isset( $_POST['has_host_present'] ) ? ( ! empty( $_POST['has_host'] ) ? 'yes' : 'no' ) : ( isset( $_POST['has_host'] ) ? sanitize_text_field( wp_unslash( $_POST['has_host'] ) ) : 'yes' );
+		$host_agency       = isset( $_POST['host_agency'] ) ? sanitize_text_field( wp_unslash( $_POST['host_agency'] ) ) : '';
+		$host_agency_other = isset( $_POST['host_agency_other'] ) ? sanitize_text_field( wp_unslash( $_POST['host_agency_other'] ) ) : '';
+		if ( 'Other' === $host_agency && '' !== $host_agency_other ) {
+			$host_agency = $host_agency_other;
+		}
+		if ( 'no' === $has_host ) {
+			$host_agency = '';
+		}
+
+		$has_franchise   = ! empty( $_POST['has_franchise'] ) ? 'yes' : 'no';
+		$franchise       = isset( $_POST['franchise'] ) ? sanitize_text_field( wp_unslash( $_POST['franchise'] ) ) : '';
+		$franchise_other = isset( $_POST['franchise_other'] ) ? sanitize_text_field( wp_unslash( $_POST['franchise_other'] ) ) : '';
+		if ( 'Other' === $franchise && '' !== $franchise_other ) {
+			$franchise = $franchise_other;
+		}
+		if ( isset( $_POST['has_franchise_present'] ) && 'no' === $has_franchise ) {
+			$franchise = '';
+		}
+
+		$list_consortia = ! empty( $_POST['list_consortia'] ) ? 'yes' : 'no';
+		$list_host      = ! empty( $_POST['list_host'] ) ? 'yes' : 'no';
+		$list_franchise = ! empty( $_POST['list_franchise'] ) ? 'yes' : 'no';
+
 		$clia_num           = isset( $_POST['clia_number'] ) ? sanitize_text_field( wp_unslash( $_POST['clia_number'] ) ) : '';
 		$iata_num           = isset( $_POST['iata_number'] ) ? sanitize_text_field( wp_unslash( $_POST['iata_number'] ) ) : '';
 		$arc_num            = isset( $_POST['arc_number'] ) ? sanitize_text_field( wp_unslash( $_POST['arc_number'] ) ) : '';
 		$true_num           = isset( $_POST['true_number'] ) ? sanitize_text_field( wp_unslash( $_POST['true_number'] ) ) : '';
+		$about_me_title     = isset( $_POST['about_me_title'] ) ? sanitize_text_field( wp_unslash( $_POST['about_me_title'] ) ) : '';
 		$bio                = isset( $_POST['bio'] ) ? wp_kses_post( wp_unslash( $_POST['bio'] ) ) : '';
+		$review_description = isset( $_POST['review_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['review_description'] ) ) : '';
+		$adjectives         = isset( $_POST['adjectives'] ) ? sanitize_text_field( wp_unslash( $_POST['adjectives'] ) ) : '';
 		$consultation_fee   = isset( $_POST['consultation_fee'] ) ? sanitize_text_field( wp_unslash( $_POST['consultation_fee'] ) ) : 'yes';
 		$years_experience   = isset( $_POST['years_experience'] ) ? sanitize_text_field( wp_unslash( $_POST['years_experience'] ) ) : '';
 		$group_travel_spec  = isset( $_POST['group_travel_spec'] ) ? sanitize_text_field( wp_unslash( $_POST['group_travel_spec'] ) ) : '';
@@ -221,6 +322,18 @@ class TPD_Tool_Profile_Editor {
 			$banner_url = esc_url_raw( wp_unslash( $_POST['preset_banner_choice'] ) );
 		}
 
+		$adv_limits = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_advisor_limits( $user_id ) : array( 'max_specialties' => 5 );
+		$max_specs  = isset( $adv_limits['max_specialties'] ) ? (int) $adv_limits['max_specialties'] : 5;
+
+		// Enforce preferred suppliers limit on comma-separated list
+		if ( '' !== $pref_suppliers ) {
+			$ps_parts = array_values( array_filter( array_map( 'trim', explode( ',', $pref_suppliers ) ) ) );
+			if ( count( $ps_parts ) > $max_specs ) {
+				$ps_parts = array_slice( $ps_parts, 0, $max_specs );
+			}
+			$pref_suppliers = implode( ', ', $ps_parts );
+		}
+
 		// Update WP User
 		$user_data = array( 'ID' => $user_id );
 		if ( $first_name ) $user_data['first_name'] = $first_name;
@@ -234,18 +347,36 @@ class TPD_Tool_Profile_Editor {
 		if ( isset( $_POST['logo_url'] ) ) update_user_meta( $user_id, 'tpd_logo_url', $logo_url );
 		if ( isset( $_POST['banner_url'] ) ) update_user_meta( $user_id, 'tpd_banner_url', $banner_url );
 		update_user_meta( $user_id, 'tpd_profile_handle', $profile_handle );
+		if ( $phone_code ) update_user_meta( $user_id, 'tpd_phone_country_code', $phone_code );
 		update_user_meta( $user_id, 'tpd_phone', $phone );
 		update_user_meta( $user_id, 'tpd_agency_name', $agency_name );
 		update_user_meta( $user_id, 'tpd_agency_address', $agency_address );
 		update_user_meta( $user_id, 'tpd_location', $location );
 		update_user_meta( $user_id, 'tpd_website', $website );
-		update_user_meta( $user_id, 'tpd_has_host', $has_host );
+		update_user_meta( $user_id, 'tpd_business_structure', $business_structure );
+		update_user_meta( $user_id, 'tpd_agency_structure', $agency_structure );
+		update_user_meta( $user_id, 'tpd_agency_advisors_count', $agency_advisors_cnt );
+		update_user_meta( $user_id, 'tpd_agency_sales_volume', $agency_sales_volume );
+		update_user_meta( $user_id, 'tpd_has_consortia', $has_consortia );
 		update_user_meta( $user_id, 'tpd_consortia', $consortia );
+		update_user_meta( $user_id, 'tpd_has_host', $has_host );
 		update_user_meta( $user_id, 'tpd_host_agency', $host_agency );
+		update_user_meta( $user_id, 'tpd_has_franchise', $has_franchise );
+		update_user_meta( $user_id, 'tpd_franchise', $franchise );
+		if ( isset( $_POST['my_listing_flags_present'] ) ) {
+			update_user_meta( $user_id, 'tpd_list_consortia', $list_consortia );
+			update_user_meta( $user_id, 'tpd_list_host', $list_host );
+			update_user_meta( $user_id, 'tpd_list_franchise', $list_franchise );
+		}
 		update_user_meta( $user_id, 'tpd_clia_num', $clia_num );
 		update_user_meta( $user_id, 'tpd_iata_num', $iata_num );
 		update_user_meta( $user_id, 'tpd_arc_num', $arc_num );
 		update_user_meta( $user_id, 'tpd_true_num', $true_num );
+		update_user_meta( $user_id, 'tpd_about_me_title', $about_me_title );
+		update_user_meta( $user_id, 'tpd_review_description', $review_description );
+		if ( ! empty( $adv_limits['adjectives'] ) && isset( $_POST['adjectives'] ) ) {
+			update_user_meta( $user_id, 'tpd_adjectives', $adjectives );
+		}
 		update_user_meta( $user_id, 'tpd_consultation_fee', $consultation_fee );
 		update_user_meta( $user_id, 'tpd_years_experience', $years_experience );
 		update_user_meta( $user_id, 'tpd_group_travel_spec', $group_travel_spec );
@@ -360,12 +491,199 @@ class TPD_Tool_Profile_Editor {
 			}
 
 			if ( isset( $_POST['destinations'] ) ) {
-				$dests = array_map( 'sanitize_text_field', (array) $_POST['destinations'] );
+				$dests = array_slice( array_map( 'sanitize_text_field', (array) $_POST['destinations'] ), 0, $max_specs );
 				wp_set_object_terms( $post_id, $dests, 'travel_destination' );
 			}
 			if ( isset( $_POST['travel_styles'] ) ) {
-				$styles = array_map( 'sanitize_text_field', (array) $_POST['travel_styles'] );
+				$styles = array_slice( array_map( 'sanitize_text_field', (array) $_POST['travel_styles'] ), 0, $max_specs );
 				wp_set_object_terms( $post_id, $styles, 'travel_style' );
+			}
+
+			// Sync extended 12-tab data with tier caps enforced server-side
+			update_post_meta( $post_id, 'tpd_business_structure', $business_structure );
+			update_post_meta( $post_id, 'tpd_agency_structure', $agency_structure );
+			update_post_meta( $post_id, 'tpd_agency_advisors_count', $agency_advisors_cnt );
+			update_post_meta( $post_id, 'tpd_agency_sales_volume', $agency_sales_volume );
+			update_post_meta( $post_id, 'tpd_has_consortia', $has_consortia );
+			update_post_meta( $post_id, 'tpd_has_franchise', $has_franchise );
+			update_post_meta( $post_id, 'tpd_franchise', $franchise );
+			update_post_meta( $post_id, 'tpd_about_me_title', $about_me_title );
+			update_post_meta( $post_id, 'tpd_review_description', $review_description );
+			if ( isset( $_POST['my_listing_flags_present'] ) ) {
+				update_post_meta( $post_id, 'tpd_list_consortia', $list_consortia );
+				update_post_meta( $post_id, 'tpd_list_host', $list_host );
+				update_post_meta( $post_id, 'tpd_list_franchise', $list_franchise );
+			}
+			if ( ! empty( $adv_limits['adjectives'] ) && isset( $_POST['adjectives'] ) ) {
+				update_post_meta( $post_id, 'tpd_adjectives', $adjectives );
+			}
+
+			// Standard / Premium Tab 4: Certifications, Conferences, Memberships & Associations
+			if ( ! empty( $adv_limits['tab_certifications'] ) ) {
+				if ( isset( $_POST['certifications_notes'] ) ) {
+					update_post_meta( $post_id, 'tpd_certifications_notes', sanitize_textarea_field( wp_unslash( $_POST['certifications_notes'] ) ) );
+				}
+				if ( isset( $_POST['conferences_attended'] ) ) {
+					update_post_meta( $post_id, 'tpd_conferences_attended', sanitize_textarea_field( wp_unslash( $_POST['conferences_attended'] ) ) );
+				}
+				if ( isset( $_POST['memberships_list'] ) ) {
+					update_post_meta( $post_id, 'tpd_memberships_list', sanitize_textarea_field( wp_unslash( $_POST['memberships_list'] ) ) );
+				}
+			}
+
+			// Standard / Premium Tab 5: Current Promotions
+			if ( ! empty( $adv_limits['tab_promotions'] ) && isset( $_POST['advisor_promotions_json'] ) ) {
+				$raw_p = json_decode( wp_unslash( $_POST['advisor_promotions_json'] ), true );
+				$clean_p = array();
+				if ( is_array( $raw_p ) ) {
+					foreach ( $raw_p as $pr ) {
+						if ( ! empty( $pr['title'] ) ) {
+							$clean_p[] = array(
+								'title'   => sanitize_text_field( $pr['title'] ),
+								'dates'   => sanitize_text_field( $pr['dates'] ?? '' ),
+								'details' => sanitize_textarea_field( $pr['details'] ?? '' ),
+							);
+						}
+					}
+				}
+				update_post_meta( $post_id, 'tpd_advisor_promotions', $clean_p );
+			}
+
+			// Standard (5 blogs x 1 photo) / Premium (20 blogs x 10 photos) Tab 6: Travel Journal (Blogs)
+			if ( ! empty( $adv_limits['tab_blogs'] ) && isset( $_POST['advisor_blogs_json'] ) ) {
+				$raw_b   = json_decode( wp_unslash( $_POST['advisor_blogs_json'] ), true );
+				$clean_b = array();
+				$max_b   = (int) ( $adv_limits['max_blogs'] ?? 5 );
+				$max_bp  = (int) ( $adv_limits['max_photos_per_blog'] ?? 1 );
+				if ( is_array( $raw_b ) ) {
+					foreach ( array_slice( $raw_b, 0, $max_b ) as $bl ) {
+						if ( ! empty( $bl['title'] ) ) {
+							$photos = array();
+							if ( ! empty( $bl['photos'] ) && is_array( $bl['photos'] ) ) {
+								$photos = array_slice( array_values( array_filter( array_map( 'esc_url_raw', $bl['photos'] ) ) ), 0, $max_bp );
+							}
+							$clean_b[] = array(
+								'title'   => sanitize_text_field( $bl['title'] ),
+								'content' => wp_kses_post( $bl['content'] ?? '' ),
+								'photos'  => $photos,
+							);
+						}
+					}
+				}
+				update_post_meta( $post_id, 'tpd_advisor_blogs', $clean_b );
+			}
+
+			// Standard (1 video, 5 albums x 10 photos) / Premium (5 videos, 10 albums x 20 photos) Tab 7: Travel Highlights
+			if ( ! empty( $adv_limits['tab_highlights'] ) ) {
+				if ( isset( $_POST['highlight_videos_json'] ) ) {
+					$raw_v   = json_decode( wp_unslash( $_POST['highlight_videos_json'] ), true );
+					$clean_v = array();
+					$max_v   = (int) ( $adv_limits['max_highlight_videos'] ?? 1 );
+					if ( is_array( $raw_v ) ) {
+						foreach ( array_slice( $raw_v, 0, $max_v ) as $vd ) {
+							if ( ! empty( $vd['url'] ) ) {
+								$clean_v[] = array(
+									'title' => sanitize_text_field( $vd['title'] ?? '' ),
+									'url'   => esc_url_raw( $vd['url'] ),
+								);
+							}
+						}
+					}
+					update_post_meta( $post_id, 'tpd_highlight_videos', $clean_v );
+				}
+				if ( isset( $_POST['highlight_albums_json'] ) ) {
+					$raw_a   = json_decode( wp_unslash( $_POST['highlight_albums_json'] ), true );
+					$clean_a = array();
+					$max_a   = (int) ( $adv_limits['max_highlight_albums'] ?? 5 );
+					$max_ap  = (int) ( $adv_limits['max_photos_per_album'] ?? 10 );
+					if ( is_array( $raw_a ) ) {
+						foreach ( array_slice( $raw_a, 0, $max_a ) as $al ) {
+							if ( ! empty( $al['title'] ) ) {
+								$photos = array();
+								if ( ! empty( $al['photos'] ) && is_array( $al['photos'] ) ) {
+									$photos = array_slice( array_values( array_filter( array_map( 'esc_url_raw', $al['photos'] ) ) ), 0, $max_ap );
+								}
+								$clean_a[] = array(
+									'title'  => sanitize_text_field( $al['title'] ),
+									'photos' => $photos,
+								);
+							}
+						}
+					}
+					update_post_meta( $post_id, 'tpd_highlight_albums', $clean_a );
+				}
+			}
+
+			// Standard / Premium Tab 8: FAQs
+			if ( ! empty( $adv_limits['tab_faqs'] ) && isset( $_POST['advisor_faqs_json'] ) ) {
+				$raw_f   = json_decode( wp_unslash( $_POST['advisor_faqs_json'] ), true );
+				$clean_f = array();
+				if ( is_array( $raw_f ) ) {
+					foreach ( $raw_f as $fq ) {
+						if ( ! empty( $fq['question'] ) ) {
+							$clean_f[] = array(
+								'question' => sanitize_text_field( $fq['question'] ),
+								'answer'   => wp_kses_post( $fq['answer'] ?? '' ),
+							);
+						}
+					}
+				}
+				update_post_meta( $post_id, 'tpd_advisor_faqs', $clean_f );
+			}
+
+			// Premium ONLY Tab 9: Group Pages
+			if ( ! empty( $adv_limits['tab_group_pages'] ) && isset( $_POST['group_pages_json'] ) ) {
+				$raw_g   = json_decode( wp_unslash( $_POST['group_pages_json'] ), true );
+				$clean_g = array();
+				if ( is_array( $raw_g ) ) {
+					foreach ( $raw_g as $gp ) {
+						if ( ! empty( $gp['title'] ) ) {
+							$clean_g[] = array(
+								'title'       => sanitize_text_field( $gp['title'] ),
+								'destination' => sanitize_text_field( $gp['destination'] ?? '' ),
+								'dates'       => sanitize_text_field( $gp['dates'] ?? '' ),
+								'summary'     => sanitize_textarea_field( $gp['summary'] ?? '' ),
+								'inquiry_form'=> ! empty( $gp['inquiry_form'] ) ? 1 : 0,
+							);
+						}
+					}
+				}
+				update_post_meta( $post_id, 'tpd_group_pages', $clean_g );
+			}
+
+			// Premium ONLY Tab 10: Custom Links
+			if ( ! empty( $adv_limits['tab_custom_links'] ) && isset( $_POST['custom_links_json'] ) ) {
+				$raw_l   = json_decode( wp_unslash( $_POST['custom_links_json'] ), true );
+				$clean_l = array();
+				if ( is_array( $raw_l ) ) {
+					foreach ( $raw_l as $cl ) {
+						if ( ! empty( $cl['label'] ) && ! empty( $cl['url'] ) ) {
+							$clean_l[] = array(
+								'label' => sanitize_text_field( $cl['label'] ),
+								'url'   => esc_url_raw( $cl['url'] ),
+							);
+						}
+					}
+				}
+				update_post_meta( $post_id, 'tpd_custom_links', $clean_l );
+			}
+
+			// Premium ONLY Tab 12: Additional Add-ons
+			if ( ! empty( $adv_limits['tab_additional'] ) ) {
+				$addon_keys = array(
+					'recent_trips_taken'       => 'tpd_recent_trips_taken',
+					'upcoming_trips'           => 'tpd_upcoming_trips',
+					'travel_styles_notes'      => 'tpd_travel_styles_notes',
+					'recent_trips_planned'     => 'tpd_recent_trips_planned',
+					'destination_expertise_map'=> 'tpd_destination_expertise_map',
+					'travel_tips'              => 'tpd_travel_tips',
+					'ideal_traveler'           => 'tpd_ideal_traveler',
+				);
+				foreach ( $addon_keys as $post_k => $meta_k ) {
+					if ( isset( $_POST[ $post_k ] ) ) {
+						update_post_meta( $post_id, $meta_k, sanitize_textarea_field( wp_unslash( $_POST[ $post_k ] ) ) );
+					}
+				}
 			}
 
 			// Save Dynamic ACF & Admin Custom Fields
@@ -383,7 +701,123 @@ class TPD_Tool_Profile_Editor {
 	}
 
 	/**
-	 * AJAX: Save Supplier Listing Showcase Content (Bi-Directionally Synced with supplier_listing CPT & ACF)
+	 * AJAX: Advisor Reply or Dispute Action on Directory Reviews (Tab 11)
+	 * Basic: read-only, Standard: reply/engage, Premium Annual: reply + up to 5 disputes/year.
+	 */
+	public static function ajax_advisor_review_action() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$user_id = get_current_user_id();
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) || ! TPD_Tool_Roles::is_advisor( $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
+		}
+
+		$limits    = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_advisor_limits( $user_id ) : array( 'reviews_mode' => 'readonly', 'max_disputes_year' => 0 );
+		$mode      = $limits['reviews_mode'] ?? 'readonly';
+		$op        = isset( $_POST['review_op'] ) ? sanitize_key( wp_unslash( $_POST['review_op'] ) ) : 'reply';
+		$review_id = isset( $_POST['review_id'] ) ? sanitize_key( wp_unslash( $_POST['review_id'] ) ) : '';
+		$note      = isset( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
+
+		if ( 'readonly' === $mode ) {
+			wp_send_json_error( array( 'message' => __( 'Review replies require a Standard or Premium membership plan.', 'tpd-tool' ) ) );
+		}
+
+		if ( '' === $note ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a response or dispute reason.', 'tpd-tool' ) ) );
+		}
+
+		if ( 'dispute' === $op ) {
+			$max_d = (int) ( $limits['max_disputes_year'] ?? 0 );
+			if ( 'dispute' !== $mode || $max_d <= 0 ) {
+				wp_send_json_error( array( 'message' => __( 'Review disputes are available exclusively on the Annual Premium plan (max 5/year).', 'tpd-tool' ) ) );
+			}
+			$yr_key = 'tpd_disputes_used_' . gmdate( 'Y' );
+			$used   = (int) get_user_meta( $user_id, $yr_key, true );
+			if ( $used >= $max_d ) {
+				wp_send_json_error( array( 'message' => sprintf( __( 'Annual dispute limit reached (%d / %d used this year).', 'tpd-tool' ), $used, $max_d ) ) );
+			}
+			update_user_meta( $user_id, $yr_key, $used + 1 );
+			wp_mail(
+				get_option( 'admin_email' ),
+				'[TPD Review Dispute] Advisor #' . $user_id . ' (' . $review_id . ')',
+				"Advisor ID: {$user_id}\nReview ID: {$review_id}\nDispute Reason:\n{$note}"
+			);
+			wp_send_json_success( array(
+				'message'        => __( 'Dispute submitted for admin review.', 'tpd-tool' ),
+				'disputes_used'  => $used + 1,
+				'disputes_limit' => $max_d,
+			) );
+		}
+
+		$replies = (array) get_user_meta( $user_id, 'tpd_advisor_review_replies', true );
+		if ( $review_id ) {
+			$replies[ $review_id ] = array(
+				'reply'      => $note,
+				'updated_at' => current_time( 'mysql' ),
+			);
+			update_user_meta( $user_id, 'tpd_advisor_review_replies', $replies );
+		}
+		wp_send_json_success( array( 'message' => __( 'Review response published!', 'tpd-tool' ) ) );
+	}
+
+	/**
+	 * AJAX: Create a New Standalone Basic Supplier Listing (per Client Spec Section 5)
+	 */
+	public static function ajax_create_basic_supplier_listing() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$user_id = get_current_user_id();
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
+		}
+		if ( ! TPD_Tool_Roles::is_supplier( $user_id ) && ! TPD_Tool_Roles::is_admin( $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized: Supplier Partner role required.', 'tpd-tool' ) ) );
+		}
+
+		$company_name  = isset( $_POST['company_name'] ) ? sanitize_text_field( wp_unslash( $_POST['company_name'] ) ) : '';
+		$tagline       = isset( $_POST['tagline'] ) ? sanitize_text_field( wp_unslash( $_POST['tagline'] ) ) : '';
+		$phone         = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+		$country       = isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '';
+		$supplier_type = isset( $_POST['supplier_type'] ) ? sanitize_text_field( wp_unslash( $_POST['supplier_type'] ) ) : '';
+		$description   = isset( $_POST['description'] ) ? wp_kses_post( wp_unslash( $_POST['description'] ) ) : '';
+
+		if ( '' === $company_name ) {
+			wp_send_json_error( array( 'message' => __( 'Company / Brand Name is required to create a Basic Listing.', 'tpd-tool' ) ) );
+		}
+
+		$listing_id = wp_insert_post( array(
+			'post_type'    => 'supplier_listing',
+			'post_title'   => $company_name,
+			'post_content' => $description,
+			'post_status'  => 'publish',
+			'post_author'  => $user_id,
+		) );
+
+		if ( ! $listing_id || is_wp_error( $listing_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unable to create listing. Please try again.', 'tpd-tool' ) ) );
+		}
+
+		update_post_meta( $listing_id, 'tpd_assigned_user', $user_id );
+		update_post_meta( $listing_id, '_tpd_listing_admins', array( $user_id ) );
+		update_post_meta( $listing_id, '_tpd_listing_tier', 'basic' );
+		update_post_meta( $listing_id, 'tpd_user_tier', 'basic' );
+		update_post_meta( $listing_id, 'tpd_company_name', $company_name );
+		update_post_meta( $listing_id, 'tpd_tagline', $tagline );
+		update_post_meta( $listing_id, 'tpd_primary_rep_phone', $phone );
+		update_post_meta( $listing_id, 'tpd_country_of_residence', $country );
+		if ( $supplier_type ) {
+			wp_set_object_terms( $listing_id, array( $supplier_type ), 'supplier_type' );
+			update_post_meta( $listing_id, 'tpd_supplier_type', $supplier_type );
+		}
+
+		wp_send_json_success( array(
+			'message'    => __( 'New Basic Supplier Listing created! You are the Admin for this listing.', 'tpd-tool' ),
+			'listing_id' => (int) $listing_id,
+		) );
+	}
+
+	/**
+	 * AJAX: Save Supplier Listing Showcase Content (Admin-Only & Enforced Tier Limits)
 	 */
 	public static function ajax_save_supplier_listing() {
 		check_ajax_referer( 'tpd_nonce', 'nonce' );
@@ -396,19 +830,35 @@ class TPD_Tool_Profile_Editor {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized: Supplier Partner role required.', 'tpd-tool' ) ) );
 		}
 
-		$listing_id   = isset( $_POST['listing_id'] ) ? absint( $_POST['listing_id'] ) : 0;
-		if ( $listing_id > 0 && ! TPD_Tool_Roles::is_admin( $user_id ) ) {
-			$post_obj      = get_post( $listing_id );
-			$assigned_user = (int) get_post_meta( $listing_id, 'tpd_assigned_user', true );
-			if ( ! $post_obj || 'supplier_listing' !== $post_obj->post_type || ( (int) $post_obj->post_author !== $user_id && $assigned_user !== $user_id ) ) {
-				wp_send_json_error( array( 'message' => __( 'Unauthorized: You do not own this supplier listing.', 'tpd-tool' ) ) );
-			}
+		$listing_id = isset( $_POST['listing_id'] ) ? absint( $_POST['listing_id'] ) : 0;
+		if ( $listing_id > 0 && ! self::is_user_listing_admin( $listing_id, $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized: Only a Listing Admin can edit Manage Your Content.', 'tpd-tool' ) ) );
 		}
 
-		$user_tier   = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_user_tier( $user_id ) : 'basic';
-		$is_enhanced = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::is_enhanced_supplier( $user_id ) : false;
+		$limits      = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_supplier_listing_limits( $listing_id, $user_id ) : array(
+			'tier'                => 'basic',
+			'extra_contact_slots' => 0,
+			'custom_banner'       => false,
+			'max_galleries'       => 0,
+			'max_photos_per_gallery' => 0,
+			'main_video'          => false,
+			'max_tab_videos'      => 0,
+			'max_pdfs'            => 0,
+			'social_packs'        => false,
+			'social_packs_public' => false,
+			'max_news'            => 0,
+			'max_events'          => 0,
+			'team_members'        => false,
+			'max_associations'    => 0,
+			'max_conferences'     => 0,
+			'max_promotions'      => 0,
+			'max_blogs'           => 0,
+			'faqs'                => false,
+		);
+		$listing_tier = $limits['tier'] ?? 'basic';
+		$is_enhanced  = ( 'basic' !== $listing_tier );
 
-		// 1. Basic Company Information (Accessible to ALL suppliers: Free & Paid)
+		// 1. Basic Information & Logo (All Plans: Basic, Standard, Premium)
 		$company_name           = isset( $_POST['company_name'] ) ? sanitize_text_field( wp_unslash( $_POST['company_name'] ) ) : '';
 		$tagline                = isset( $_POST['tagline'] ) ? sanitize_text_field( wp_unslash( $_POST['tagline'] ) ) : '';
 		$phone                  = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
@@ -423,7 +873,6 @@ class TPD_Tool_Profile_Editor {
 		$logo_url               = isset( $_POST['logo_url'] ) ? esc_url_raw( wp_unslash( $_POST['logo_url'] ) ) : '';
 		$banner_url             = isset( $_POST['banner_url'] ) ? esc_url_raw( wp_unslash( $_POST['banner_url'] ) ) : '';
 
-		// Social Media Links
 		$social_facebook        = isset( $_POST['social_facebook'] ) ? esc_url_raw( wp_unslash( $_POST['social_facebook'] ) ) : '';
 		$social_twitter         = isset( $_POST['social_twitter'] ) ? esc_url_raw( wp_unslash( $_POST['social_twitter'] ) ) : '';
 		$social_youtube         = isset( $_POST['social_youtube'] ) ? esc_url_raw( wp_unslash( $_POST['social_youtube'] ) ) : '';
@@ -440,6 +889,8 @@ class TPD_Tool_Profile_Editor {
 				'post_author'  => $user_id,
 			) );
 			update_post_meta( $listing_id, 'tpd_assigned_user', $user_id );
+			update_post_meta( $listing_id, '_tpd_listing_admins', array( $user_id ) );
+			update_post_meta( $listing_id, '_tpd_listing_tier', 'basic' );
 		} else {
 			wp_update_post( array(
 				'ID'           => $listing_id,
@@ -458,7 +909,24 @@ class TPD_Tool_Profile_Editor {
 		update_post_meta( $listing_id, 'tpd_additional_phone_2', $additional_phone_2 );
 		update_post_meta( $listing_id, 'tpd_headquarters', $headquarters );
 
-		// Save Social Media Links
+		// Free-flow custom contact slots (Basic: 0, Standard: 5, Premium: 10)
+		$max_slots = (int) ( $limits['extra_contact_slots'] ?? 0 );
+		if ( $max_slots > 0 && isset( $_POST['extra_contacts_json'] ) ) {
+			$raw_slots   = json_decode( wp_unslash( $_POST['extra_contacts_json'] ), true );
+			$clean_slots = array();
+			if ( is_array( $raw_slots ) ) {
+				foreach ( array_slice( $raw_slots, 0, $max_slots ) as $sl ) {
+					if ( ! empty( $sl['label'] ) || ! empty( $sl['detail'] ) ) {
+						$clean_slots[] = array(
+							'label'  => sanitize_text_field( $sl['label'] ?? '' ),
+							'detail' => sanitize_text_field( $sl['detail'] ?? '' ),
+						);
+					}
+				}
+			}
+			update_post_meta( $listing_id, '_tpd_extra_contacts', $clean_slots );
+		}
+
 		update_post_meta( $listing_id, 'tpd_social_facebook', $social_facebook );
 		update_post_meta( $listing_id, 'tpd_social_twitter', $social_twitter );
 		update_post_meta( $listing_id, 'tpd_social_youtube', $social_youtube );
@@ -466,7 +934,6 @@ class TPD_Tool_Profile_Editor {
 		update_post_meta( $listing_id, 'tpd_social_tiktok', $social_tiktok );
 		update_post_meta( $listing_id, 'tpd_social_linkedin', $social_linkedin );
 
-		// Save Taxonomies (Destinations, Travel Styles, Supplier Types)
 		if ( isset( $_POST['destinations'] ) ) {
 			$dests = is_array( $_POST['destinations'] ) ? array_map( 'sanitize_text_field', (array) $_POST['destinations'] ) : array_filter( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_POST['destinations'] ) ) ) ) );
 			wp_set_object_terms( $listing_id, $dests, 'travel_destination' );
@@ -475,7 +942,11 @@ class TPD_Tool_Profile_Editor {
 			$styles = is_array( $_POST['travel_styles'] ) ? array_map( 'sanitize_text_field', (array) $_POST['travel_styles'] ) : array_filter( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_POST['travel_styles'] ) ) ) ) );
 			wp_set_object_terms( $listing_id, $styles, 'travel_style' );
 		}
-		if ( isset( $_POST['supplier_type'] ) ) {
+		if ( isset( $_POST['supplier_types'] ) && is_array( $_POST['supplier_types'] ) ) {
+			$stypes = array_values( array_filter( array_map( 'sanitize_text_field', wp_unslash( $_POST['supplier_types'] ) ) ) );
+			wp_set_object_terms( $listing_id, $stypes, 'supplier_type' );
+			update_post_meta( $listing_id, 'tpd_supplier_type', implode( ', ', $stypes ) );
+		} elseif ( isset( $_POST['supplier_type'] ) ) {
 			$stype = sanitize_text_field( wp_unslash( $_POST['supplier_type'] ) );
 			if ( $stype ) {
 				wp_set_object_terms( $listing_id, array( $stype ), 'supplier_type' );
@@ -490,13 +961,15 @@ class TPD_Tool_Profile_Editor {
 			update_post_meta( $listing_id, 'tpd_logo_url', $logo_url );
 			update_user_meta( $user_id, 'tpd_logo_url', $logo_url );
 		}
-		if ( isset( $_POST['banner_url'] ) ) {
+		// Custom Header Banner (Standard & Premium)
+		if ( isset( $_POST['banner_url'] ) && ! empty( $limits['custom_banner'] ) ) {
 			update_post_meta( $listing_id, 'tpd_banner_url', $banner_url );
 			update_user_meta( $user_id, 'tpd_banner_url', $banner_url );
 		}
-		update_post_meta( $listing_id, 'tpd_user_tier', $user_tier );
+		update_post_meta( $listing_id, '_tpd_listing_tier', $listing_tier );
+		update_post_meta( $listing_id, 'tpd_user_tier', $listing_tier );
 
-		// 2. Enhanced / Paid Listing Features & Separate Tabs (Associations, Resources, FAQs, Gallery, Videos)
+		// 2. Standard & Premium Showcase Sections (Exact Per-Tier Caps)
 		if ( $is_enhanced ) {
 			$rewards      = isset( $_POST['rewards'] ) ? sanitize_text_field( wp_unslash( $_POST['rewards'] ) ) : 'No';
 			$rewards_desc = isset( $_POST['rewards_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['rewards_desc'] ) ) : '';
@@ -504,7 +977,7 @@ class TPD_Tool_Profile_Editor {
 			$asta         = isset( $_POST['asta'] ) ? sanitize_text_field( wp_unslash( $_POST['asta'] ) ) : 'No';
 			$clia         = isset( $_POST['clia'] ) ? sanitize_text_field( wp_unslash( $_POST['clia'] ) ) : 'No';
 			$associations = isset( $_POST['associations'] ) ? sanitize_text_field( wp_unslash( $_POST['associations'] ) ) : '';
-			$video_url    = isset( $_POST['video_url'] ) ? esc_url_raw( wp_unslash( $_POST['video_url'] ) ) : '';
+			$video_url    = ! empty( $limits['main_video'] ) && isset( $_POST['video_url'] ) ? esc_url_raw( wp_unslash( $_POST['video_url'] ) ) : '';
 			$promo_title  = isset( $_POST['promo_title'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_title'] ) ) : '';
 			$promo_desc   = isset( $_POST['promo_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['promo_desc'] ) ) : '';
 
@@ -514,154 +987,218 @@ class TPD_Tool_Profile_Editor {
 			update_post_meta( $listing_id, 'tpd_member_asta', $asta );
 			update_post_meta( $listing_id, 'tpd_member_clia', $clia );
 			update_post_meta( $listing_id, 'tpd_associations', $associations );
-			update_post_meta( $listing_id, 'tpd_main_video_url', $video_url );
+			if ( ! empty( $limits['main_video'] ) ) {
+				update_post_meta( $listing_id, 'tpd_main_video_url', $video_url );
+			}
 			update_post_meta( $listing_id, 'tpd_promo_title', $promo_title );
 			update_post_meta( $listing_id, 'tpd_promo_desc', $promo_desc );
 
-			// Associations & Conferences: Save upcoming conferences with title, start/end dates, location, file & link
-			$conferences = array();
-			if ( isset( $_POST['conferences_json'] ) ) {
-				$dec = json_decode( wp_unslash( $_POST['conferences_json'] ), true );
-				if ( is_array( $dec ) ) {
-					foreach ( $dec as $c ) {
-						$c_title = ! empty( $c['name'] ) ? $c['name'] : ( ! empty( $c['title'] ) ? $c['title'] : '' );
-						if ( ! empty( $c_title ) ) {
-							$conferences[] = array(
-								'name'       => sanitize_text_field( $c_title ),
-								'title'      => sanitize_text_field( $c_title ),
-								'start_date' => sanitize_text_field( isset( $c['start_date'] ) ? $c['start_date'] : '' ),
-								'end_date'   => sanitize_text_field( isset( $c['end_date'] ) ? $c['end_date'] : '' ),
-								'date'       => sanitize_text_field( isset( $c['date'] ) ? $c['date'] : '' ),
-								'location'   => sanitize_text_field( isset( $c['location'] ) ? $c['location'] : '' ),
-								'file_url'   => esc_url_raw( isset( $c['file_url'] ) ? $c['file_url'] : '' ),
-								'url'        => esc_url_raw( isset( $c['url'] ) ? $c['url'] : '' ),
+			// Structured Associations (max 3 Std, 8 Prem)
+			$max_assoc = (int) ( $limits['max_associations'] ?? 0 );
+			if ( $max_assoc > 0 && isset( $_POST['associations_json'] ) ) {
+				$raw_as   = json_decode( wp_unslash( $_POST['associations_json'] ), true );
+				$clean_as = array();
+				if ( is_array( $raw_as ) ) {
+					foreach ( array_slice( $raw_as, 0, $max_assoc ) as $as ) {
+						if ( ! empty( $as['name'] ) ) {
+							$clean_as[] = array(
+								'name' => sanitize_text_field( $as['name'] ),
+								'url'  => esc_url_raw( $as['url'] ?? '' ),
 							);
 						}
 					}
 				}
-			} elseif ( isset( $_POST['conferences'] ) && is_array( $_POST['conferences'] ) ) {
-				foreach ( wp_unslash( $_POST['conferences'] ) as $c ) {
+				update_post_meta( $listing_id, '_tpd_supplier_associations', $clean_as );
+			}
+
+			// Conferences with Start/End Dates (max 3 Std, 8 Prem)
+			$max_conf    = (int) ( $limits['max_conferences'] ?? 0 );
+			$conferences = array();
+			$raw_conf    = isset( $_POST['conferences_json'] ) ? json_decode( wp_unslash( $_POST['conferences_json'] ), true ) : ( isset( $_POST['conferences'] ) ? wp_unslash( $_POST['conferences'] ) : null );
+			if ( is_array( $raw_conf ) && $max_conf > 0 ) {
+				foreach ( array_slice( $raw_conf, 0, $max_conf ) as $c ) {
 					$c_title = ! empty( $c['name'] ) ? $c['name'] : ( ! empty( $c['title'] ) ? $c['title'] : '' );
 					if ( ! empty( $c_title ) ) {
 						$conferences[] = array(
 							'name'       => sanitize_text_field( $c_title ),
 							'title'      => sanitize_text_field( $c_title ),
-							'start_date' => sanitize_text_field( isset( $c['start_date'] ) ? $c['start_date'] : '' ),
-							'end_date'   => sanitize_text_field( isset( $c['end_date'] ) ? $c['end_date'] : '' ),
-							'date'       => sanitize_text_field( isset( $c['date'] ) ? $c['date'] : '' ),
-							'location'   => sanitize_text_field( isset( $c['location'] ) ? $c['location'] : '' ),
-							'file_url'   => esc_url_raw( isset( $c['file_url'] ) ? $c['file_url'] : '' ),
-							'url'        => esc_url_raw( isset( $c['url'] ) ? $c['url'] : '' ),
+							'start_date' => sanitize_text_field( $c['start_date'] ?? '' ),
+							'end_date'   => sanitize_text_field( $c['end_date'] ?? '' ),
+							'date'       => sanitize_text_field( $c['date'] ?? '' ),
+							'location'   => sanitize_text_field( $c['location'] ?? '' ),
+							'file_url'   => esc_url_raw( $c['file_url'] ?? '' ),
+							'url'        => esc_url_raw( $c['url'] ?? '' ),
 						);
 					}
 				}
+				update_post_meta( $listing_id, '_tpd_supplier_conferences', $conferences );
 			}
-			update_post_meta( $listing_id, '_tpd_supplier_conferences', $conferences );
 
-			// Resources & Brochures: Save documents
-			$resources = array();
-			if ( isset( $_POST['resources_json'] ) ) {
-				$dec = json_decode( wp_unslash( $_POST['resources_json'] ), true );
-				if ( is_array( $dec ) ) {
-					foreach ( $dec as $r ) {
-						if ( ! empty( $r['title'] ) && ! empty( $r['file_url'] ) ) {
-							$resources[] = array(
-								'title'       => sanitize_text_field( $r['title'] ),
-								'file_url'    => esc_url_raw( $r['file_url'] ),
-								'category'    => sanitize_text_field( isset( $r['category'] ) ? $r['category'] : 'Brochure' ),
-								'description' => sanitize_text_field( isset( $r['description'] ) ? $r['description'] : '' ),
-							);
-						}
-					}
-				}
-			} elseif ( isset( $_POST['resources'] ) && is_array( $_POST['resources'] ) ) {
-				foreach ( wp_unslash( $_POST['resources'] ) as $r ) {
+			// Advisor Resources PDFs (max 5 Std, 20 Prem)
+			$max_pdfs = (int) ( $limits['max_pdfs'] ?? 0 );
+			$raw_res  = isset( $_POST['resources_json'] ) ? json_decode( wp_unslash( $_POST['resources_json'] ), true ) : ( isset( $_POST['resources'] ) ? wp_unslash( $_POST['resources'] ) : null );
+			if ( is_array( $raw_res ) && $max_pdfs > 0 ) {
+				$resources = array();
+				foreach ( array_slice( $raw_res, 0, $max_pdfs ) as $r ) {
 					if ( ! empty( $r['title'] ) && ! empty( $r['file_url'] ) ) {
 						$resources[] = array(
 							'title'       => sanitize_text_field( $r['title'] ),
 							'file_url'    => esc_url_raw( $r['file_url'] ),
-							'category'    => sanitize_text_field( isset( $r['category'] ) ? $r['category'] : 'Brochure' ),
-							'description' => sanitize_text_field( isset( $r['description'] ) ? $r['description'] : '' ),
+							'category'    => sanitize_text_field( $r['category'] ?? 'Brochure' ),
+							'description' => sanitize_text_field( $r['description'] ?? '' ),
 						);
 					}
 				}
+				update_post_meta( $listing_id, '_tpd_supplier_resources', $resources );
 			}
-			update_post_meta( $listing_id, '_tpd_supplier_resources', $resources );
 
-			// FAQs: Save Supplier Travel Advisor FAQs
-			$faqs_list = array();
-			if ( isset( $_POST['faqs_json'] ) ) {
-				$dec = json_decode( wp_unslash( $_POST['faqs_json'] ), true );
-				if ( is_array( $dec ) ) {
-					foreach ( $dec as $f ) {
+			// Multi-Gallery Support (max 1 Std, max 3 Prem x 20 photos)
+			$max_gal    = (int) ( $limits['max_galleries'] ?? 0 );
+			$max_per_gl = (int) ( $limits['max_photos_per_gallery'] ?? 20 );
+			if ( $max_gal > 0 && isset( $_POST['photo_galleries_json'] ) ) {
+				$raw_pg   = json_decode( wp_unslash( $_POST['photo_galleries_json'] ), true );
+				$clean_pg = array();
+				$flat     = array();
+				if ( is_array( $raw_pg ) ) {
+					foreach ( array_slice( $raw_pg, 0, $max_gal ) as $gl ) {
+						$photos = array();
+						if ( ! empty( $gl['photos'] ) && is_array( $gl['photos'] ) ) {
+							$photos = array_slice( array_values( array_filter( array_map( 'esc_url_raw', $gl['photos'] ) ) ), 0, $max_per_gl );
+						}
+						$clean_pg[] = array(
+							'title'  => sanitize_text_field( $gl['title'] ?? 'Gallery' ),
+							'photos' => $photos,
+						);
+						$flat = array_merge( $flat, $photos );
+					}
+				}
+				update_post_meta( $listing_id, '_tpd_photo_galleries', $clean_pg );
+				update_post_meta( $listing_id, 'tpd_gallery_images', array_values( array_unique( $flat ) ) );
+			} elseif ( $max_gal > 0 && ( isset( $_POST['gallery_images_json'] ) || isset( $_POST['gallery_images'] ) ) ) {
+				$gallery_imgs = isset( $_POST['gallery_images_json'] )
+					? array_map( 'esc_url_raw', (array) json_decode( wp_unslash( $_POST['gallery_images_json'] ), true ) )
+					: array_map( 'esc_url_raw', (array) wp_unslash( $_POST['gallery_images'] ) );
+				$gallery_imgs = array_slice( array_values( array_filter( $gallery_imgs ) ), 0, $max_per_gl );
+				update_post_meta( $listing_id, 'tpd_gallery_images', $gallery_imgs );
+				update_post_meta( $listing_id, '_tpd_photo_galleries', array( array( 'title' => 'Featured Gallery', 'photos' => $gallery_imgs ) ) );
+			}
+
+			// Videos Tab (Standard: main video only; Premium: up to 10 showcase videos)
+			$max_vids = (int) ( $limits['max_tab_videos'] ?? 0 );
+			if ( $max_vids > 0 && ( isset( $_POST['videos_json'] ) || isset( $_POST['videos'] ) ) ) {
+				$raw_v = isset( $_POST['videos_json'] ) ? json_decode( wp_unslash( $_POST['videos_json'] ), true ) : wp_unslash( $_POST['videos'] );
+				$videos_list = array();
+				if ( is_array( $raw_v ) ) {
+					foreach ( array_slice( $raw_v, 0, $max_vids ) as $v ) {
+						if ( ! empty( $v['video_url'] ) ) {
+							$videos_list[] = array(
+								'title'       => sanitize_text_field( $v['title'] ?? '' ),
+								'video_url'   => esc_url_raw( $v['video_url'] ),
+								'description' => sanitize_text_field( $v['description'] ?? '' ),
+							);
+						}
+					}
+				}
+				update_post_meta( $listing_id, '_tpd_supplier_videos', $videos_list );
+			}
+
+			// News (max 1 active article Std & Prem)
+			$max_news = (int) ( $limits['max_news'] ?? 0 );
+			if ( $max_news > 0 && isset( $_POST['news_json'] ) ) {
+				$raw_n   = json_decode( wp_unslash( $_POST['news_json'] ), true );
+				$clean_n = array();
+				if ( is_array( $raw_n ) ) {
+					foreach ( array_slice( $raw_n, 0, $max_news ) as $nw ) {
+						if ( ! empty( $nw['title'] ) ) {
+							$clean_n[] = array(
+								'title'   => sanitize_text_field( $nw['title'] ),
+								'date'    => sanitize_text_field( $nw['date'] ?? '' ),
+								'summary' => sanitize_textarea_field( $nw['summary'] ?? '' ),
+								'url'     => esc_url_raw( $nw['url'] ?? '' ),
+							);
+						}
+					}
+				}
+				update_post_meta( $listing_id, '_tpd_supplier_news', $clean_n );
+			}
+
+			// Events (Premium: up to 5)
+			$max_ev = (int) ( $limits['max_events'] ?? 0 );
+			if ( $max_ev > 0 && isset( $_POST['events_json'] ) ) {
+				$raw_e   = json_decode( wp_unslash( $_POST['events_json'] ), true );
+				$clean_e = array();
+				if ( is_array( $raw_e ) ) {
+					foreach ( array_slice( $raw_e, 0, $max_ev ) as $ev ) {
+						if ( ! empty( $ev['title'] ) ) {
+							$clean_e[] = array(
+								'title'       => sanitize_text_field( $ev['title'] ),
+								'start_date'  => sanitize_text_field( $ev['start_date'] ?? '' ),
+								'end_date'    => sanitize_text_field( $ev['end_date'] ?? '' ),
+								'location'    => sanitize_text_field( $ev['location'] ?? '' ),
+								'description' => sanitize_textarea_field( $ev['description'] ?? '' ),
+								'url'         => esc_url_raw( $ev['url'] ?? '' ),
+							);
+						}
+					}
+				}
+				update_post_meta( $listing_id, '_tpd_supplier_events', $clean_e );
+			}
+
+			// Promotions & Offers (max 3 Std & Prem, with start/end dates)
+			$max_prom = (int) ( $limits['max_promotions'] ?? 0 );
+			if ( $max_prom > 0 && isset( $_POST['promotions_json'] ) ) {
+				$raw_p   = json_decode( wp_unslash( $_POST['promotions_json'] ), true );
+				$clean_p = array();
+				if ( is_array( $raw_p ) ) {
+					foreach ( array_slice( $raw_p, 0, $max_prom ) as $pr ) {
+						if ( ! empty( $pr['title'] ) ) {
+							$clean_p[] = array(
+								'title'      => sanitize_text_field( $pr['title'] ),
+								'start_date' => sanitize_text_field( $pr['start_date'] ?? '' ),
+								'end_date'   => sanitize_text_field( $pr['end_date'] ?? '' ),
+								'details'    => sanitize_textarea_field( $pr['details'] ?? '' ),
+							);
+						}
+					}
+				}
+				update_post_meta( $listing_id, '_tpd_supplier_promotions', $clean_p );
+			}
+
+			// Blogs (max 1 Std, max 2 Prem)
+			$max_blogs = (int) ( $limits['max_blogs'] ?? 0 );
+			if ( $max_blogs > 0 && isset( $_POST['blogs_json'] ) ) {
+				$raw_b   = json_decode( wp_unslash( $_POST['blogs_json'] ), true );
+				$clean_b = array();
+				if ( is_array( $raw_b ) ) {
+					foreach ( array_slice( $raw_b, 0, $max_blogs ) as $bl ) {
+						if ( ! empty( $bl['title'] ) ) {
+							$clean_b[] = array(
+								'title'     => sanitize_text_field( $bl['title'] ),
+								'content'   => wp_kses_post( $bl['content'] ?? '' ),
+								'image_url' => esc_url_raw( $bl['image_url'] ?? '' ),
+							);
+						}
+					}
+				}
+				update_post_meta( $listing_id, '_tpd_supplier_blogs', $clean_b );
+			}
+
+			// FAQs (Standard & Premium)
+			if ( ! empty( $limits['faqs'] ) ) {
+				$raw_f = isset( $_POST['faqs_json'] ) ? json_decode( wp_unslash( $_POST['faqs_json'] ), true ) : ( isset( $_POST['faqs'] ) ? wp_unslash( $_POST['faqs'] ) : null );
+				if ( is_array( $raw_f ) ) {
+					$faqs_list = array();
+					foreach ( $raw_f as $f ) {
 						if ( ! empty( $f['question'] ) ) {
 							$faqs_list[] = array(
 								'question' => sanitize_text_field( $f['question'] ),
-								'answer'   => wp_kses_post( isset( $f['answer'] ) ? $f['answer'] : '' ),
+								'answer'   => wp_kses_post( $f['answer'] ?? '' ),
 							);
 						}
 					}
-				}
-			} elseif ( isset( $_POST['faqs'] ) && is_array( $_POST['faqs'] ) ) {
-				foreach ( wp_unslash( $_POST['faqs'] ) as $f ) {
-					if ( ! empty( $f['question'] ) ) {
-						$faqs_list[] = array(
-							'question' => sanitize_text_field( $f['question'] ),
-							'answer'   => wp_kses_post( isset( $f['answer'] ) ? $f['answer'] : '' ),
-						);
-					}
+					update_post_meta( $listing_id, '_tpd_supplier_faqs', $faqs_list );
 				}
 			}
-			update_post_meta( $listing_id, '_tpd_supplier_faqs', $faqs_list );
-
-			// Photo Gallery: Save multiple images
-			$gallery_imgs = array();
-			if ( isset( $_POST['gallery_images_json'] ) ) {
-				$dec = json_decode( wp_unslash( $_POST['gallery_images_json'] ), true );
-				if ( is_array( $dec ) ) {
-					$gallery_imgs = array_map( 'esc_url_raw', $dec );
-				}
-			} elseif ( isset( $_POST['gallery_images'] ) && is_array( $_POST['gallery_images'] ) ) {
-				$gallery_imgs = array_map( 'esc_url_raw', wp_unslash( $_POST['gallery_images'] ) );
-			}
-			$gallery_imgs = array_values( array_filter( $gallery_imgs ) );
-			if ( isset( $_POST['gallery_images_json'] ) || isset( $_POST['gallery_images'] ) ) {
-				update_post_meta( $listing_id, 'tpd_gallery_images', $gallery_imgs );
-				update_user_meta( $user_id, 'tpd_gallery_images', $gallery_imgs );
-			}
-
-			// Videos: Save additional video showcase items
-			$videos_list = array();
-			if ( isset( $_POST['videos_json'] ) ) {
-				$dec = json_decode( wp_unslash( $_POST['videos_json'] ), true );
-				if ( is_array( $dec ) ) {
-					foreach ( $dec as $v ) {
-						if ( ! empty( $v['video_url'] ) ) {
-							$videos_list[] = array(
-								'title'       => sanitize_text_field( isset( $v['title'] ) ? $v['title'] : '' ),
-								'video_url'   => esc_url_raw( $v['video_url'] ),
-								'description' => sanitize_text_field( isset( $v['description'] ) ? $v['description'] : '' ),
-							);
-						}
-					}
-				}
-			} elseif ( isset( $_POST['videos'] ) && is_array( $_POST['videos'] ) ) {
-				foreach ( wp_unslash( $_POST['videos'] ) as $v ) {
-					if ( ! empty( $v['video_url'] ) ) {
-						$videos_list[] = array(
-							'title'       => sanitize_text_field( isset( $v['title'] ) ? $v['title'] : '' ),
-							'video_url'   => esc_url_raw( $v['video_url'] ),
-							'description' => sanitize_text_field( isset( $v['description'] ) ? $v['description'] : '' ),
-						);
-					}
-				}
-			}
-			update_post_meta( $listing_id, '_tpd_supplier_videos', $videos_list );
-		}
-
-		// Sync company name back to user meta
-		if ( $company_name ) {
-			update_user_meta( $user_id, 'tpd_company_name', $company_name );
 		}
 
 		// Save Dynamic ACF & Admin Custom Fields
@@ -670,17 +1207,18 @@ class TPD_Tool_Profile_Editor {
 		}
 
 		wp_send_json_success( array(
-			'message'      => __( 'Supplier Listing & Showcase successfully updated and saved!', 'tpd-tool' ),
+			'message'      => __( 'Supplier Listing & Content saved!', 'tpd-tool' ),
 			'listing_id'   => $listing_id,
 			'company_name' => $company_name,
 			'logo_url'     => $logo_url,
 			'banner_url'   => $banner_url,
+			'tier'         => $listing_tier,
 			'is_enhanced'  => $is_enhanced,
 		) );
 	}
 
 	/**
-	 * AJAX: Delete a Supplier Listing
+	 * AJAX: Delete a Supplier Listing (Listing Admin Only)
 	 */
 	public static function ajax_delete_supplier_listing() {
 		check_ajax_referer( 'tpd_nonce', 'nonce' );
@@ -700,9 +1238,8 @@ class TPD_Tool_Profile_Editor {
 			wp_send_json_error( array( 'message' => __( 'Listing not found.', 'tpd-tool' ) ) );
 		}
 
-		$assigned = (int) get_post_meta( $listing_id, 'tpd_assigned_user', true );
-		if ( ! TPD_Tool_Roles::is_admin( $user_id ) && (int) $post->post_author !== $user_id && $assigned !== $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Unauthorized: You do not own this listing.', 'tpd-tool' ) ) );
+		if ( ! self::is_user_listing_admin( $listing_id, $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized: Only a Listing Admin can delete this listing.', 'tpd-tool' ) ) );
 		}
 
 		$title = $post->post_title;
@@ -739,17 +1276,28 @@ class TPD_Tool_Profile_Editor {
 			wp_send_json_error( array( 'message' => __( 'Listing not found.', 'tpd-tool' ) ) );
 		}
 
-		$assigned = (int) get_post_meta( $listing_id, 'tpd_assigned_user', true );
-		if ( ! TPD_Tool_Roles::is_admin( $user_id ) && (int) $post->post_author !== $user_id && $assigned !== $user_id ) {
+		if ( ! self::can_user_access_listing( $listing_id, $user_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'tpd-tool' ) ) );
 		}
 
-		$is_enhanced  = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::is_listing_enhanced( $listing_id ) : false;
-		$gallery      = self::get_user_gallery( $user_id, $listing_id );
-		$conferences  = get_post_meta( $listing_id, '_tpd_supplier_conferences', true );
-		$resources    = get_post_meta( $listing_id, '_tpd_supplier_resources', true );
-		$faqs         = get_post_meta( $listing_id, '_tpd_supplier_faqs', true );
-		$videos       = get_post_meta( $listing_id, '_tpd_supplier_videos', true );
+		$is_listing_admin = self::is_user_listing_admin( $listing_id, $user_id );
+		$limits           = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_supplier_listing_limits( $listing_id, $user_id ) : array();
+		$is_enhanced      = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::is_listing_enhanced( $listing_id ) : false;
+		$gallery          = self::get_user_gallery( $user_id, $listing_id );
+		$photo_galleries  = get_post_meta( $listing_id, '_tpd_photo_galleries', true );
+		$extra_contacts   = get_post_meta( $listing_id, '_tpd_extra_contacts', true );
+		$associations_lst = get_post_meta( $listing_id, '_tpd_supplier_associations', true );
+		$conferences      = get_post_meta( $listing_id, '_tpd_supplier_conferences', true );
+		$resources        = get_post_meta( $listing_id, '_tpd_supplier_resources', true );
+		$news             = get_post_meta( $listing_id, '_tpd_supplier_news', true );
+		$events           = get_post_meta( $listing_id, '_tpd_supplier_events', true );
+		$promotions       = get_post_meta( $listing_id, '_tpd_supplier_promotions', true );
+		$blogs            = get_post_meta( $listing_id, '_tpd_supplier_blogs', true );
+		$faqs             = get_post_meta( $listing_id, '_tpd_supplier_faqs', true );
+		$videos           = get_post_meta( $listing_id, '_tpd_supplier_videos', true );
+		$team             = get_post_meta( $listing_id, '_tpd_team_members', true );
+		$social_packs     = get_post_meta( $listing_id, '_tpd_social_packs', true );
+		$reviews          = get_post_meta( $listing_id, 'tpd_supplier_reviews', true );
 
 		$dest_terms   = wp_get_object_terms( $listing_id, 'travel_destination', array( 'fields' => 'names' ) );
 		$dest_names   = ( ! empty( $dest_terms ) && ! is_wp_error( $dest_terms ) ) ? $dest_terms : array();
@@ -758,10 +1306,18 @@ class TPD_Tool_Profile_Editor {
 		$style_names  = ( ! empty( $style_terms ) && ! is_wp_error( $style_terms ) ) ? $style_terms : array();
 
 		$stype_terms  = wp_get_object_terms( $listing_id, 'supplier_type', array( 'fields' => 'names' ) );
-		$stype_name   = ( ! empty( $stype_terms ) && ! is_wp_error( $stype_terms ) ) ? $stype_terms[0] : ( get_post_meta( $listing_id, 'tpd_supplier_type', true ) ?: '' );
+		$stype_names  = ( ! empty( $stype_terms ) && ! is_wp_error( $stype_terms ) ) ? $stype_terms : array();
+		$stype_name   = ! empty( $stype_names ) ? $stype_names[0] : ( get_post_meta( $listing_id, 'tpd_supplier_type', true ) ?: '' );
+
+		if ( empty( $photo_galleries ) && ! empty( $gallery ) ) {
+			$photo_galleries = array( array( 'title' => 'Featured Gallery', 'photos' => $gallery ) );
+		}
 
 		wp_send_json_success( array(
 			'listing_id'             => $listing_id,
+			'tier'                   => $limits['tier'] ?? 'basic',
+			'limits'                 => $limits,
+			'is_listing_admin'       => $is_listing_admin,
 			'is_enhanced'            => $is_enhanced,
 			'company_name'           => $post->post_title,
 			'tagline'                => get_post_meta( $listing_id, 'tpd_tagline', true ) ?: '',
@@ -771,6 +1327,7 @@ class TPD_Tool_Profile_Editor {
 			'additional_website'     => get_post_meta( $listing_id, 'tpd_additional_website', true ) ?: '',
 			'additional_phone_1'     => get_post_meta( $listing_id, 'tpd_additional_phone_1', true ) ?: '',
 			'additional_phone_2'     => get_post_meta( $listing_id, 'tpd_additional_phone_2', true ) ?: '',
+			'extra_contacts'         => is_array( $extra_contacts ) ? $extra_contacts : array(),
 			'headquarters'           => get_post_meta( $listing_id, 'tpd_headquarters', true ) ?: '',
 			'country'                => get_post_meta( $listing_id, 'tpd_country_of_residence', true ) ?: '',
 			'social_facebook'        => get_post_meta( $listing_id, 'tpd_social_facebook', true ) ?: '',
@@ -782,12 +1339,14 @@ class TPD_Tool_Profile_Editor {
 			'destinations'           => $dest_names,
 			'travel_styles'          => $style_names,
 			'supplier_type'          => $stype_name,
+			'supplier_types'         => $stype_names,
 			'rewards'                => get_post_meta( $listing_id, 'tpd_agent_rewards', true ) ?: 'No',
 			'rewards_desc'           => get_post_meta( $listing_id, 'tpd_agent_rewards_desc', true ) ?: '',
 			'ustoa'                  => get_post_meta( $listing_id, 'tpd_member_ustoa', true ) ?: 'No',
 			'asta'                   => get_post_meta( $listing_id, 'tpd_member_asta', true ) ?: 'No',
 			'clia'                   => get_post_meta( $listing_id, 'tpd_member_clia', true ) ?: 'No',
 			'associations'           => get_post_meta( $listing_id, 'tpd_associations', true ) ?: '',
+			'associations_list'      => is_array( $associations_lst ) ? $associations_lst : array(),
 			'description'            => $post->post_content ?: '',
 			'logo_url'               => get_post_meta( $listing_id, 'tpd_logo_url', true ) ?: '',
 			'banner_url'             => get_post_meta( $listing_id, 'tpd_banner_url', true ) ?: '',
@@ -795,16 +1354,24 @@ class TPD_Tool_Profile_Editor {
 			'promo_title'            => get_post_meta( $listing_id, 'tpd_promo_title', true ) ?: '',
 			'promo_desc'             => get_post_meta( $listing_id, 'tpd_promo_desc', true ) ?: '',
 			'gallery'                => is_array( $gallery ) ? $gallery : array(),
+			'photo_galleries'        => is_array( $photo_galleries ) ? $photo_galleries : array(),
 			'conferences'            => is_array( $conferences ) ? $conferences : array(),
 			'resources'              => is_array( $resources ) ? $resources : array(),
+			'news'                   => is_array( $news ) ? $news : array(),
+			'events'                 => is_array( $events ) ? $events : array(),
+			'promotions'             => is_array( $promotions ) ? $promotions : array(),
+			'blogs'                  => is_array( $blogs ) ? $blogs : array(),
 			'faqs'                   => is_array( $faqs ) ? $faqs : array(),
 			'videos'                 => is_array( $videos ) ? $videos : array(),
+			'team'                   => is_array( $team ) ? $team : array(),
+			'social_packs'           => is_array( $social_packs ) ? $social_packs : array(),
+			'reviews'                => is_array( $reviews ) ? $reviews : array(),
 			'public_url'             => get_permalink( $listing_id ),
 		) );
 	}
 
 	/**
-	 * AJAX: Save Supplier Personal Representative Profile Settings
+	 * AJAX: Save Supplier Personal User Account Settings (User-Scoped Only)
 	 */
 	public static function ajax_save_supplier_rep_profile() {
 		check_ajax_referer( 'tpd_nonce', 'nonce' );
@@ -823,8 +1390,6 @@ class TPD_Tool_Profile_Editor {
 		$email            = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		$phone            = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
 		$additional_phone = isset( $_POST['additional_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['additional_phone'] ) ) : '';
-		$position_title   = isset( $_POST['position_title'] ) ? sanitize_text_field( wp_unslash( $_POST['position_title'] ) ) : '';
-		$company_name     = isset( $_POST['company_name'] ) ? sanitize_text_field( wp_unslash( $_POST['company_name'] ) ) : '';
 		$country          = isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '';
 		$bio              = isset( $_POST['bio'] ) ? sanitize_textarea_field( wp_unslash( $_POST['bio'] ) ) : '';
 		$linkedin         = isset( $_POST['linkedin'] ) ? esc_url_raw( wp_unslash( $_POST['linkedin'] ) ) : '';
@@ -837,14 +1402,12 @@ class TPD_Tool_Profile_Editor {
 		if ( $last_name ) $user_args['last_name'] = $last_name;
 		if ( $display_name ) $user_args['display_name'] = $display_name;
 		if ( $email && is_email( $email ) ) $user_args['user_email'] = $email;
-		if ( $bio ) $user_args['description'] = $bio;
+		if ( '' !== $bio ) $user_args['description'] = $bio;
 		wp_update_user( $user_args );
 
 		update_user_meta( $user_id, 'tpd_phone', $phone );
 		update_user_meta( $user_id, 'tpd_additional_phone', $additional_phone );
-		update_user_meta( $user_id, 'tpd_position_title', $position_title );
-		update_user_meta( $user_id, 'tpd_company_name', $company_name );
-		update_user_meta( $user_id, 'tpd_country_of_residence', $country );
+		if ( $country ) update_user_meta( $user_id, 'tpd_country_of_residence', $country );
 		update_user_meta( $user_id, 'tpd_bio', $bio );
 		update_user_meta( $user_id, 'tpd_social_linkedin', $linkedin );
 		update_user_meta( $user_id, 'tpd_social_twitter', $twitter );
@@ -854,33 +1417,10 @@ class TPD_Tool_Profile_Editor {
 			update_user_meta( $user_id, 'tpd_avatar_url', $avatar_url );
 		}
 
-		// Sync with linked supplier_listing CPT
-		$listings = get_posts( array(
-			'post_type'      => 'supplier_listing',
-			'posts_per_page' => 1,
-			'meta_key'       => 'tpd_assigned_user',
-			'meta_value'     => $user_id,
-			'fields'         => 'ids',
-		) );
-		if ( ! empty( $listings ) ) {
-			$lid = $listings[0];
-			update_post_meta( $lid, 'tpd_position_title', $position_title );
-			update_post_meta( $lid, 'tpd_country_of_residence', $country );
-			if ( $avatar_url ) {
-				update_post_meta( $lid, 'tpd_rep_headshot_url', $avatar_url );
-			}
-			if ( $company_name ) {
-				update_post_meta( $lid, 'tpd_company_name', $company_name );
-				wp_update_post( array( 'ID' => $lid, 'post_title' => $company_name ) );
-			}
-		}
-
 		wp_send_json_success( array(
-			'message'        => __( 'Representative profile settings saved!', 'tpd-tool' ),
-			'display_name'   => $display_name,
-			'position_title' => $position_title,
-			'company_name'   => $company_name,
-			'headshot_url'   => $avatar_url,
+			'message'      => __( 'Account profile settings saved!', 'tpd-tool' ),
+			'display_name' => $display_name,
+			'headshot_url' => $avatar_url,
 		) );
 	}
 
@@ -942,7 +1482,7 @@ class TPD_Tool_Profile_Editor {
 	}
 
 	/**
-	 * AJAX: Manage Virtual Office Team Member per Listing
+	 * AJAX: Manage Virtual Office Team Member per Listing (Admin-only, supports 30-char description & WP user assignment)
 	 */
 	public static function ajax_manage_team_member() {
 		check_ajax_referer( 'tpd_nonce', 'nonce' );
@@ -952,23 +1492,52 @@ class TPD_Tool_Profile_Editor {
 			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
 		}
 
-		$listing_id  = isset( $_POST['listing_id'] ) ? absint( $_POST['listing_id'] ) : 0;
-		$member_name = isset( $_POST['member_name'] ) ? sanitize_text_field( wp_unslash( $_POST['member_name'] ) ) : '';
-		$title       = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
-		$email       = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
-		$phone       = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
-		$photo_url   = isset( $_POST['photo_url'] ) ? esc_url_raw( wp_unslash( $_POST['photo_url'] ) ) : '';
+		$listing_id       = isset( $_POST['listing_id'] ) ? absint( $_POST['listing_id'] ) : 0;
+		$assigned_user_id = isset( $_POST['assigned_user_id'] ) ? absint( $_POST['assigned_user_id'] ) : 0;
+		$member_name      = isset( $_POST['member_name'] ) ? sanitize_text_field( wp_unslash( $_POST['member_name'] ) ) : '';
+		$title            = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
+		$description_raw  = isset( $_POST['description'] ) ? sanitize_text_field( wp_unslash( $_POST['description'] ) ) : '';
+		$description      = function_exists( 'mb_substr' ) ? mb_substr( $description_raw, 0, 30 ) : substr( $description_raw, 0, 30 );
+		$email            = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$phone            = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+		$photo_url        = isset( $_POST['photo_url'] ) ? esc_url_raw( wp_unslash( $_POST['photo_url'] ) ) : '';
+		$make_admin       = ! empty( $_POST['is_admin'] );
 
-		if ( ! $listing_id || empty( $member_name ) ) {
-			wp_send_json_error( array( 'message' => __( 'Listing ID and Member Name are required.', 'tpd-tool' ) ) );
+		if ( ! $listing_id ) {
+			wp_send_json_error( array( 'message' => __( 'Listing ID is required.', 'tpd-tool' ) ) );
 		}
 
-		if ( ! TPD_Tool_Roles::is_admin( $user_id ) ) {
-			$post_obj      = get_post( $listing_id );
-			$assigned_user = (int) get_post_meta( $listing_id, 'tpd_assigned_user', true );
-			if ( ! $post_obj || ( (int) $post_obj->post_author !== $user_id && $assigned_user !== $user_id ) ) {
-				wp_send_json_error( array( 'message' => __( 'Unauthorized: You do not own this supplier listing.', 'tpd-tool' ) ) );
+		if ( ! self::is_user_listing_admin( $listing_id, $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized: Only a Listing Admin can manage team members.', 'tpd-tool' ) ) );
+		}
+
+		$limits = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_supplier_listing_limits( $listing_id, $user_id ) : array( 'team_members' => false );
+		if ( empty( $limits['team_members'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Team Members management requires Standard or Premium listing tier.', 'tpd-tool' ) ) );
+		}
+
+		// Resolve WP Supplier user if email or ID provided
+		if ( ! $assigned_user_id && $email ) {
+			$found_u = get_user_by( 'email', $email );
+			if ( $found_u ) {
+				$assigned_user_id = (int) $found_u->ID;
 			}
+		}
+		if ( $assigned_user_id > 0 ) {
+			$u_obj = get_userdata( $assigned_user_id );
+			if ( $u_obj && '' === $member_name ) {
+				$member_name = $u_obj->display_name;
+			}
+			if ( $u_obj && '' === $email ) {
+				$email = $u_obj->user_email;
+			}
+			if ( $u_obj && '' === $photo_url ) {
+				$photo_url = (string) get_user_meta( $assigned_user_id, 'tpd_headshot_url', true );
+			}
+		}
+
+		if ( '' === $member_name ) {
+			wp_send_json_error( array( 'message' => __( 'Member Name or existing Supplier account is required.', 'tpd-tool' ) ) );
 		}
 
 		$team = get_post_meta( $listing_id, '_tpd_team_members', true );
@@ -976,18 +1545,160 @@ class TPD_Tool_Profile_Editor {
 			$team = array();
 		}
 		$team[] = array(
-			'name'      => $member_name,
-			'title'     => $title,
-			'email'     => $email,
-			'phone'     => $phone,
-			'photo_url' => $photo_url,
+			'user_id'     => $assigned_user_id,
+			'name'        => $member_name,
+			'title'       => $title,
+			'description' => $description,
+			'email'       => $email,
+			'phone'       => $phone,
+			'photo_url'   => $photo_url,
+			'is_admin'    => $make_admin ? 1 : 0,
 		);
 		update_post_meta( $listing_id, '_tpd_team_members', $team );
 
+		if ( $make_admin && $assigned_user_id > 0 ) {
+			$admins = get_post_meta( $listing_id, '_tpd_listing_admins', true );
+			$admins = is_array( $admins ) ? array_map( 'intval', $admins ) : array();
+			if ( ! in_array( $assigned_user_id, $admins, true ) ) {
+				$admins[] = $assigned_user_id;
+				update_post_meta( $listing_id, '_tpd_listing_admins', $admins );
+			}
+		}
+
 		wp_send_json_success( array(
-			'message' => __( 'Team member added to Virtual Office!', 'tpd-tool' ),
+			'message' => __( 'Team member assigned to listing!', 'tpd-tool' ),
 			'team'    => $team,
 		) );
+	}
+
+	/**
+	 * AJAX: Remove Virtual Office Team Member from Listing (Admin-only)
+	 */
+	public static function ajax_remove_team_member() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$user_id    = get_current_user_id();
+		$listing_id = isset( $_POST['listing_id'] ) ? absint( $_POST['listing_id'] ) : 0;
+		$index      = isset( $_POST['member_index'] ) ? (int) $_POST['member_index'] : -1;
+
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) || ! $listing_id ) {
+			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
+		}
+		if ( ! self::is_user_listing_admin( $listing_id, $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized: Only a Listing Admin can remove team members.', 'tpd-tool' ) ) );
+		}
+
+		$team = get_post_meta( $listing_id, '_tpd_team_members', true );
+		if ( ! is_array( $team ) || ! isset( $team[ $index ] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Team member entry not found.', 'tpd-tool' ) ) );
+		}
+
+		$removed_uid = (int) ( $team[ $index ]['user_id'] ?? 0 );
+		array_splice( $team, $index, 1 );
+		$team = array_values( $team );
+		update_post_meta( $listing_id, '_tpd_team_members', $team );
+
+		if ( $removed_uid > 0 ) {
+			$admins = get_post_meta( $listing_id, '_tpd_listing_admins', true );
+			if ( is_array( $admins ) ) {
+				$admins = array_values( array_diff( array_map( 'intval', $admins ), array( $removed_uid ) ) );
+				update_post_meta( $listing_id, '_tpd_listing_admins', $admins );
+			}
+		}
+
+		wp_send_json_success( array(
+			'message' => __( 'Team member removed.', 'tpd-tool' ),
+			'team'    => $team,
+		) );
+	}
+
+	/**
+	 * AJAX: Submit Social Media Pack (Standard: newsletter/TARC; Premium: Public/Advisor placement)
+	 */
+	public static function ajax_send_social_pack() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$user_id    = get_current_user_id();
+		$listing_id = isset( $_POST['listing_id'] ) ? absint( $_POST['listing_id'] ) : 0;
+		$title      = isset( $_POST['pack_title'] ) ? sanitize_text_field( wp_unslash( $_POST['pack_title'] ) ) : '';
+		$caption    = isset( $_POST['pack_caption'] ) ? sanitize_textarea_field( wp_unslash( $_POST['pack_caption'] ) ) : '';
+		$asset_url  = isset( $_POST['pack_url'] ) ? esc_url_raw( wp_unslash( $_POST['pack_url'] ) ) : '';
+
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) || ! $listing_id ) {
+			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
+		}
+		if ( ! self::is_user_listing_admin( $listing_id, $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized: Listing Admin required.', 'tpd-tool' ) ) );
+		}
+
+		$limits = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_supplier_listing_limits( $listing_id, $user_id ) : array( 'social_packs' => false );
+		if ( empty( $limits['social_packs'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Social Media Packs require a Standard or Premium listing plan.', 'tpd-tool' ) ) );
+		}
+		if ( '' === $title || '' === $caption ) {
+			wp_send_json_error( array( 'message' => __( 'Pack title and social caption are required.', 'tpd-tool' ) ) );
+		}
+
+		$scope = ! empty( $limits['social_packs_public'] ) ? 'public_and_advisors' : 'tarc_internal_newsletter';
+		$packs = get_post_meta( $listing_id, '_tpd_social_packs', true );
+		if ( ! is_array( $packs ) ) {
+			$packs = array();
+		}
+		$packs[] = array(
+			'title'      => $title,
+			'caption'    => $caption,
+			'asset_url'  => $asset_url,
+			'scope'      => $scope,
+			'created_at' => current_time( 'mysql' ),
+		);
+		update_post_meta( $listing_id, '_tpd_social_packs', $packs );
+
+		wp_mail(
+			get_option( 'admin_email' ),
+			sprintf( '[TPD Social Media Pack] %s (%s)', get_the_title( $listing_id ), $scope ),
+			"Title: {$title}\nScope: {$scope}\nAsset URL: {$asset_url}\n\nCaption:\n{$caption}"
+		);
+
+		wp_send_json_success( array(
+			'message' => 'public_and_advisors' === $scope
+				? __( 'Social Media Pack published for Advisors & TARC newsletter!', 'tpd-tool' )
+				: __( 'Social Media Pack submitted to TARC for upcoming newsletters & social channels!', 'tpd-tool' ),
+			'packs'   => $packs,
+		) );
+	}
+
+	/**
+	 * AJAX: Supplier Reply to Listing Reviews (Standard / Premium)
+	 */
+	public static function ajax_supplier_review_action() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$user_id    = get_current_user_id();
+		$listing_id = isset( $_POST['listing_id'] ) ? absint( $_POST['listing_id'] ) : 0;
+		$review_id  = isset( $_POST['review_id'] ) ? sanitize_key( wp_unslash( $_POST['review_id'] ) ) : '';
+		$note       = isset( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
+
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) || ! $listing_id ) {
+			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
+		}
+		if ( ! self::is_user_listing_admin( $listing_id, $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized: Listing Admin required.', 'tpd-tool' ) ) );
+		}
+
+		$tier = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_listing_tier( $listing_id ) : 'basic';
+		if ( 'basic' === $tier ) {
+			wp_send_json_error( array( 'message' => __( 'Replying to advisor reviews requires a Standard or Premium listing.', 'tpd-tool' ) ) );
+		}
+		if ( '' === $note ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a reply.', 'tpd-tool' ) ) );
+		}
+
+		$replies = (array) get_post_meta( $listing_id, '_tpd_supplier_review_replies', true );
+		if ( $review_id ) {
+			$replies[ $review_id ] = array( 'reply' => $note, 'updated_at' => current_time( 'mysql' ) );
+			update_post_meta( $listing_id, '_tpd_supplier_review_replies', $replies );
+		}
+		wp_send_json_success( array( 'message' => __( 'Review reply published!', 'tpd-tool' ) ) );
 	}
 
 	/**

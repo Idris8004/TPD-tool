@@ -156,16 +156,17 @@
 				return;
 			}
 
-			// Step password match check if password fields are inside current pane
+			// Step password complexity check if password fields are inside current pane
 			var $pwd = $currentPane.find('input[name="password"]');
 			var $confirmPwd = $currentPane.find('input[name="confirm_password"]');
 			if ($pwd.length && $confirmPwd.length) {
-				if ($pwd.val().length < 6) {
+				var pVal = $pwd.val() || '';
+				if (pVal.length < 8 || !/[a-z]/.test(pVal) || !/[A-Z]/.test(pVal) || !/[0-9]/.test(pVal)) {
 					$pwd.css({ 'border-color': '#ef4444', 'border-bottom-color': '#ef4444' }).focus();
-					showToast('<i class="fa-solid fa-lock"></i> Password must be at least 6 characters.');
+					showToast('<i class="fa-solid fa-lock"></i> Password must be 8+ chars with uppercase, lowercase, and a number.');
 					return;
 				}
-				if ($pwd.val() !== $confirmPwd.val()) {
+				if (pVal !== $confirmPwd.val()) {
 					$confirmPwd.css({ 'border-color': '#ef4444', 'border-bottom-color': '#ef4444' }).focus();
 					showToast('<i class="fa-solid fa-triangle-exclamation"></i> Passwords do not match. Please verify Confirm Password.');
 					return;
@@ -544,12 +545,36 @@
 			var confirmPwd = $form.find('input[name="confirm_password"]').val() || '';
 
 			if (!isCrossRole || credMode === 'separate') {
+				if (pwd.length < 8 || !/[a-z]/.test(pwd) || !/[A-Z]/.test(pwd) || !/[0-9]/.test(pwd)) {
+					$status.removeClass('success').addClass('error')
+						.html('<i class="fa-solid fa-circle-exclamation"></i> Password must be at least 8 characters with 1 uppercase, 1 lowercase, and 1 number.')
+						.fadeIn();
+					return;
+				}
 				if (pwd !== confirmPwd) {
 					$status.removeClass('success').addClass('error')
 						.html('<i class="fa-solid fa-circle-exclamation"></i> Passwords do not match.')
 						.fadeIn();
 					return;
 				}
+			}
+
+			var $captchaAns = $form.find('input[name="tpd_captcha_answer"]');
+			if ($captchaAns.length && !$.trim($captchaAns.val() || '')) {
+				$status.removeClass('success').addClass('error')
+					.html('<i class="fa-solid fa-shield-halved"></i> Please answer the security math verification question.')
+					.fadeIn();
+				$captchaAns.focus();
+				return;
+			}
+
+			var $termsChk = $form.find('input[name="accept_terms"]');
+			if ($termsChk.length && !$termsChk.is(':checked')) {
+				$status.removeClass('success').addClass('error')
+					.html('<i class="fa-solid fa-circle-exclamation"></i> Please agree to the Terms & Conditions and Privacy Policy to continue.')
+					.fadeIn();
+				$termsChk.focus();
+				return;
 			}
 
 			$btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Processing Registration...');
@@ -839,8 +864,104 @@
 		});
 
 		// 8. Travel Advisor Profile Editor AJAX Save
+		function syncAdvisorRepeaters() {
+			if ($('#tpd-advisor-promotions-json').length) {
+				var promos = [];
+				$('#tpd-adv-promo-list .tpd-adv-promo-row').each(function() {
+					var t = $.trim($(this).find('.tpd-adv-promo-title').val() || '');
+					if (t) {
+						promos.push({
+							title: t,
+							dates: $.trim($(this).find('.tpd-adv-promo-dates').val() || ''),
+							details: $.trim($(this).find('.tpd-adv-promo-details').val() || '')
+						});
+					}
+				});
+				$('#tpd-advisor-promotions-json').val(JSON.stringify(promos));
+			}
+			if ($('#tpd-advisor-blogs-json').length) {
+				var blogs = [];
+				$('#tpd-adv-blog-list .tpd-adv-blog-row').each(function() {
+					var t = $.trim($(this).find('.tpd-adv-blog-title').val() || '');
+					if (t) {
+						var pStr = $(this).find('.tpd-adv-blog-photos').val() || '';
+						var photos = pStr.split(',').map(function(s) { return $.trim(s); }).filter(Boolean);
+						blogs.push({
+							title: t,
+							content: $(this).find('.tpd-adv-blog-content').val() || '',
+							photos: photos
+						});
+					}
+				});
+				$('#tpd-advisor-blogs-json').val(JSON.stringify(blogs));
+			}
+			if ($('#tpd-adv-hl-videos-json').length) {
+				var vids = [];
+				$('#tpd-adv-hl-video-list .tpd-adv-hl-video-row').each(function() {
+					var u = $.trim($(this).find('.tpd-hl-vid-url').val() || '');
+					if (u) {
+						vids.push({
+							title: $.trim($(this).find('.tpd-hl-vid-title').val() || ''),
+							url: u
+						});
+					}
+				});
+				$('#tpd-adv-hl-videos-json').val(JSON.stringify(vids));
+			}
+			if ($('#tpd-adv-hl-albums-json').length) {
+				var albums = [];
+				$('#tpd-adv-hl-album-list .tpd-adv-hl-album-row').each(function() {
+					var t = $.trim($(this).find('.tpd-hl-album-title').val() || '');
+					if (t) {
+						var pStr = $(this).find('.tpd-hl-album-photos').val() || '';
+						var photos = pStr.split(',').map(function(s) { return $.trim(s); }).filter(Boolean);
+						albums.push({ title: t, photos: photos });
+					}
+				});
+				$('#tpd-adv-hl-albums-json').val(JSON.stringify(albums));
+			}
+			if ($('#tpd-adv-faqs-json').length) {
+				var faqs = [];
+				$('#tpd-adv-faq-list .tpd-adv-faq-row').each(function() {
+					var q = $.trim($(this).find('.tpd-adv-faq-q').val() || '');
+					if (q) {
+						faqs.push({ question: q, answer: $.trim($(this).find('.tpd-adv-faq-a').val() || '') });
+					}
+				});
+				$('#tpd-adv-faqs-json').val(JSON.stringify(faqs));
+			}
+			if ($('#tpd-adv-group-pages-json').length) {
+				var groups = [];
+				$('#tpd-adv-group-list .tpd-adv-group-row').each(function() {
+					var t = $.trim($(this).find('.tpd-gp-title').val() || '');
+					if (t) {
+						groups.push({
+							title: t,
+							destination: $.trim($(this).find('.tpd-gp-dest').val() || ''),
+							dates: $.trim($(this).find('.tpd-gp-dates').val() || ''),
+							summary: $.trim($(this).find('.tpd-gp-summary').val() || ''),
+							inquiry_form: $(this).find('.tpd-gp-inquiry').is(':checked') ? 1 : 0
+						});
+					}
+				});
+				$('#tpd-adv-group-pages-json').val(JSON.stringify(groups));
+			}
+			if ($('#tpd-adv-custom-links-json').length) {
+				var links = [];
+				$('#tpd-adv-links-list .tpd-adv-link-row').each(function() {
+					var l = $.trim($(this).find('.tpd-cl-label').val() || '');
+					var u = $.trim($(this).find('.tpd-cl-url').val() || '');
+					if (l && u) {
+						links.push({ label: l, url: u });
+					}
+				});
+				$('#tpd-adv-custom-links-json').val(JSON.stringify(links));
+			}
+		}
+
 		$('#tpd-advisor-profile-editor-form').on('submit', function(e) {
 			e.preventDefault();
+			syncAdvisorRepeaters();
 			var $form = $(this);
 			var $btn = $('#tpd-save-advisor-profile-btn');
 			var $status = $('#tpd-advisor-profile-status');
@@ -1059,12 +1180,123 @@
 			$('#tpd-gallery-images-json').val(JSON.stringify(arr));
 		}
 
+		function syncExtraContacts() {
+			if (!$('#tpd-extra-contacts-json').length) return;
+			var arr = [];
+			$('#tpd-extra-contacts-list .tpd-extra-contact-row').each(function() {
+				var l = $.trim($(this).find('.tpd-ec-label').val() || '');
+				var d = $.trim($(this).find('.tpd-ec-detail').val() || '');
+				if (l || d) arr.push({ label: l, detail: d });
+			});
+			$('#tpd-extra-contacts-json').val(JSON.stringify(arr));
+		}
+
+		function syncPhotoGalleries() {
+			if (!$('#tpd-photo-galleries-json').length) return;
+			var arr = [];
+			$('#tpd-photo-galleries-list .tpd-pg-row').each(function() {
+				var t = $.trim($(this).find('.tpd-pg-title').val() || 'Gallery');
+				var pStr = $(this).find('.tpd-pg-photos').val() || '';
+				var photos = pStr.split(',').map(function(s) { return $.trim(s); }).filter(Boolean);
+				arr.push({ title: t, photos: photos });
+			});
+			$('#tpd-photo-galleries-json').val(JSON.stringify(arr));
+		}
+
+		function syncSupplierNews() {
+			if (!$('#tpd-supp-news-json').length) return;
+			var arr = [];
+			$('#tpd-supp-news-list .tpd-supp-news-row').each(function() {
+				var t = $.trim($(this).find('.tpd-sn-title').val() || '');
+				if (t) {
+					arr.push({
+						title: t,
+						date: $.trim($(this).find('.tpd-sn-date').val() || ''),
+						url: $.trim($(this).find('.tpd-sn-url').val() || ''),
+						summary: $.trim($(this).find('.tpd-sn-summary').val() || '')
+					});
+				}
+			});
+			$('#tpd-supp-news-json').val(JSON.stringify(arr));
+		}
+
+		function syncSupplierEvents() {
+			if (!$('#tpd-supp-events-json').length) return;
+			var arr = [];
+			$('#tpd-supp-events-list .tpd-supp-event-row').each(function() {
+				var t = $.trim($(this).find('.tpd-se-title').val() || '');
+				if (t) {
+					arr.push({
+						title: t,
+						start_date: $.trim($(this).find('.tpd-se-start').val() || ''),
+						end_date: $.trim($(this).find('.tpd-se-end').val() || ''),
+						location: $.trim($(this).find('.tpd-se-location').val() || ''),
+						url: $.trim($(this).find('.tpd-se-url').val() || ''),
+						description: $.trim($(this).find('.tpd-se-desc').val() || '')
+					});
+				}
+			});
+			$('#tpd-supp-events-json').val(JSON.stringify(arr));
+		}
+
+		function syncSupplierAssociations() {
+			if (!$('#tpd-supp-assoc-json').length) return;
+			var arr = [];
+			$('#tpd-supp-assoc-list .tpd-supp-assoc-row').each(function() {
+				var n = $.trim($(this).find('.tpd-sa-name').val() || '');
+				if (n) {
+					arr.push({ name: n, url: $.trim($(this).find('.tpd-sa-url').val() || '') });
+				}
+			});
+			$('#tpd-supp-assoc-json').val(JSON.stringify(arr));
+		}
+
+		function syncSupplierPromotions() {
+			if (!$('#tpd-supp-promotions-json').length) return;
+			var arr = [];
+			$('#tpd-supp-promotions-list .tpd-supp-promo-row').each(function() {
+				var t = $.trim($(this).find('.tpd-sp-title-inp').val() || '');
+				if (t) {
+					arr.push({
+						title: t,
+						start_date: $.trim($(this).find('.tpd-sp-start').val() || ''),
+						end_date: $.trim($(this).find('.tpd-sp-end').val() || ''),
+						details: $.trim($(this).find('.tpd-sp-details').val() || '')
+					});
+				}
+			});
+			$('#tpd-supp-promotions-json').val(JSON.stringify(arr));
+		}
+
+		function syncSupplierBlogs() {
+			if (!$('#tpd-supp-blogs-json').length) return;
+			var arr = [];
+			$('#tpd-supp-blogs-list .tpd-supp-blog-row').each(function() {
+				var t = $.trim($(this).find('.tpd-sb-title-inp').val() || '');
+				if (t) {
+					arr.push({
+						title: t,
+						content: $(this).find('.tpd-sb-content').val() || '',
+						image_url: $.trim($(this).find('.tpd-sb-img').val() || '')
+					});
+				}
+			});
+			$('#tpd-supp-blogs-json').val(JSON.stringify(arr));
+		}
+
 		function syncAllSupplierRepeaters() {
 			syncConferences();
 			syncResources();
 			syncFaqs();
 			syncVideos();
 			syncGallery();
+			syncExtraContacts();
+			syncPhotoGalleries();
+			syncSupplierNews();
+			syncSupplierEvents();
+			syncSupplierAssociations();
+			syncSupplierPromotions();
+			syncSupplierBlogs();
 		}
 
 		// Repeater Add / Remove Events
@@ -1233,58 +1465,56 @@
 			});
 		});
 
-		// 10-A. Supplier Listing Management: Create New Listing
+		// 10-A. Supplier Listing Management: Open Standalone Create New Basic Listing Drawer
 		$(document).on('click', '#tpd-btn-create-new-listing, #tpd-btn-create-first-listing', function(e) {
 			e.preventDefault();
-			var $form = $('#tpd-supplier-listing-editor-form');
-			if ($form.length) {
-				$form[0].reset();
-				$form.find('input[name="listing_id"]').val('0');
-				$form.find('input[name="logo_url"]').val('');
-				$form.find('input[name="banner_url"]').val('');
-				$form.find('input[name="education_training_url"]').val('');
-				$form.find('input[name="additional_website"]').val('');
-				$form.find('input[name="additional_phone_1"]').val('');
-				$form.find('input[name="additional_phone_2"]').val('');
-				$form.find('input[name="social_facebook"]').val('');
-				$form.find('input[name="social_twitter"]').val('');
-				$form.find('input[name="social_youtube"]').val('');
-				$form.find('input[name="social_instagram"]').val('');
-				$form.find('input[name="social_tiktok"]').val('');
-				$form.find('input[name="social_linkedin"]').val('');
-				$form.find('#tpd-supp-type-select').val('');
-				$form.find('#tpd-supp-style-select').val('');
-				$form.find('input[name="rewards"][value="No"]').prop('checked', true);
-				$form.find('input[name="ustoa"][value="No"]').prop('checked', true);
-				$('#tpd-destinations-pill-container .tpd-dest-pill').remove();
-				$form.find('input[name="gallery_images_json"]').val('[]');
-				$form.find('input[name="conferences_json"]').val('[]');
-				$form.find('input[name="resources_json"]').val('[]');
-				$form.find('input[name="faqs_json"]').val('[]');
-				$form.find('input[name="videos_json"]').val('[]');
+			$('#tpd-supp-claim-section').slideUp(200);
+			if ($('#tpd-supp-create-basic-section').length) {
+				$('#tpd-supp-create-basic-section').slideDown(220);
+				$('html, body').animate({ scrollTop: Math.max(0, $('#tpd-supp-create-basic-section').offset().top - 30) }, 350);
+			}
+		});
 
-				$('#tpd-supp-logo-preview').attr('src', '').hide();
-				$('#tpd-supp-logo-placeholder').show();
-				$('#tpd-supp-remove-logo-btn').hide();
-				$('#tpd-supp-banner-preview').attr('src', '');
+		$(document).on('submit', '#tpd-create-basic-listing-form', function(e) {
+			e.preventDefault();
+			var $form = $(this);
+			var $btn = $form.find('button[type="submit"]');
+			var $status = $('#tpd-create-basic-status');
+			var orig = $btn.html();
+			$btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Creating Basic Listing...');
+			$status.hide().removeClass('error success');
 
-				$('#tpd-conferences-container').empty();
-				$('#tpd-resources-container').empty();
-				$('#tpd-faqs-container').empty();
-				$('#tpd-videos-container').empty();
-				$('#tpd-supp-gallery-grid').empty();
-				$('#tpd-supp-gallery-empty').show();
+			$.ajax({
+				url: (typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php',
+				type: 'POST',
+				data: $form.serialize(),
+				success: function(res) {
+					$btn.prop('disabled', false).html(orig);
+					if (res && res.success) {
+						$status.addClass('success').html('<i class="fa-solid fa-circle-check"></i> ' + (res.data.message || 'Created!')).fadeIn();
+						var targetUrl = window.location.pathname + '?tab=supp-listings&listing_id=' + res.data.listing_id + '#tpd-supp-listings';
+						setTimeout(function() { window.location.href = targetUrl; }, 700);
+					} else {
+						$status.addClass('error').html('<i class="fa-solid fa-circle-exclamation"></i> ' + ((res && res.data && res.data.message) ? res.data.message : 'Unable to create listing.')).fadeIn();
+					}
+				},
+				error: function() {
+					$btn.prop('disabled', false).html(orig);
+					$status.addClass('error').html('<i class="fa-solid fa-triangle-exclamation"></i> Connection error.').fadeIn();
+				}
+			});
+		});
 
-				$('#tpd-listing-editor-heading').html('<i class="fa-solid fa-plus-circle text-blue"></i> Create New Partner Listing');
-				$('#tpd-listing-editor-live-link').hide();
-				$('#tpd-supp-claim-section').slideUp(200);
-				$('#tpd-supp-manage-section').slideDown(250);
-
-				// Reset sub-tab to About
-				$('.tpd-editor-tabs-bar .tpd-tab-btn[data-target="set-about"]').trigger('click');
-
-				$('html, body').animate({ scrollTop: $('#tpd-supp-manage-section').offset().top - 30 }, 400);
-				showToast('Creating new listing — fill in your company details below.');
+		// 10-C override for Manage Content switch with per-listing tier rendering
+		$(document).on('click', '.tpd-btn-load-listing-edit', function(e) {
+			var lid = $(this).data('id');
+			if (lid && $('#tpd-supplier-listing-editor-form').length) {
+				var curLid = parseInt($('#tpd-supplier-listing-editor-form input[name="listing_id"]').val() || '0', 10);
+				if (parseInt(lid, 10) !== curLid) {
+					e.preventDefault();
+					e.stopImmediatePropagation();
+					window.location.href = window.location.pathname + '?tab=supp-listings&listing_id=' + lid + '#tpd-supp-listings';
+				}
 			}
 		});
 
@@ -2384,6 +2614,426 @@
 				showToast('Checkout cancelled.');
 			}
 		}
+
+		// =========================================================================
+		// 16. Client Spec Alignment Handlers (Advisor 12-Tabs & Supplier 8-Sections)
+		// =========================================================================
+
+		// Copy Advisor Location -> Agency Location
+		$(document).on('click', '#tpd-dash-copy-advisor-addr', function() {
+			var advLoc = $('#tpd-dash-advisor-location').val() || '';
+			$('#tpd-dash-agency-address').val(advLoc).trigger('change');
+			showToast('Copied Advisor Location to Agency Location.');
+		});
+
+		// Dynamic Role / Agency Structure / Consortia / Host / Franchise toggles in Advisor Dashboard
+		$(document).on('change', '#tpd-dash-role-select', function() {
+			if ($(this).val() === 'Other') { $('#tpd-dash-role-other').slideDown(150); } else { $('#tpd-dash-role-other').slideUp(150); }
+		});
+		$(document).on('change', '#tpd-dash-agstruct-select', function() {
+			if ($(this).val() === 'Other') { $('#tpd-dash-agstruct-other').slideDown(150); } else { $('#tpd-dash-agstruct-other').slideUp(150); }
+		});
+		$(document).on('change', '#tpd-dash-has-consortia', function() {
+			$('#tpd-dash-consortia-wrap').toggle(this.checked);
+		});
+		$(document).on('change', '#tpd-dash-consortia-select', function() {
+			if ($(this).val() === 'Other') { $('#tpd-dash-consortia-other').slideDown(150); } else { $('#tpd-dash-consortia-other').slideUp(150); }
+		});
+		$(document).on('change', '#tpd-dash-has-host', function() {
+			$('#tpd-dash-host-wrap').toggle(this.checked);
+		});
+		$(document).on('change', '#tpd-dash-host-select', function() {
+			if ($(this).val() === 'Other') { $('#tpd-dash-host-other').slideDown(150); } else { $('#tpd-dash-host-other').slideUp(150); }
+		});
+		$(document).on('change', '#tpd-dash-has-franchise', function() {
+			$('#tpd-dash-franchise-wrap').toggle(this.checked);
+		});
+		$(document).on('change', '#tpd-dash-franchise-select', function() {
+			if ($(this).val() === 'Other') { $('#tpd-dash-franchise-other').slideDown(150); } else { $('#tpd-dash-franchise-other').slideUp(150); }
+		});
+
+		// Advisor Specialties Cap Enforcement (Basic: 5, Standard/Premium: 10)
+		$(document).on('change', '.tpd-adv-dest-cb, .tpd-adv-style-cb', function() {
+			var $wrap = $('#tpd-adv-specialties-wrap');
+			var maxSpecs = parseInt($wrap.attr('data-max-specialties') || '5', 10);
+			var isDest = $(this).hasClass('tpd-adv-dest-cb');
+			var selector = isDest ? '.tpd-adv-dest-cb:checked' : '.tpd-adv-style-cb:checked';
+			var count = $wrap.find(selector).length;
+			if (count > maxSpecs) {
+				$(this).prop('checked', false);
+				showError('Your current membership allows up to ' + maxSpecs + ' selections per category. Upgrade your plan to select more.');
+				return;
+			}
+			$('#tpd-dest-selected-cnt').text($wrap.find('.tpd-adv-dest-cb:checked').length);
+			$('#tpd-style-selected-cnt').text($wrap.find('.tpd-adv-style-cb:checked').length);
+		});
+
+		// Advisor 12-Tab Repeaters (Promotions, Blogs, Highlight Videos/Albums, FAQs, Group Pages, Custom Links)
+		$(document).on('click', '#tpd-add-adv-promo-btn', function() {
+			$('#tpd-adv-promo-list').append(
+				'<div class="tpd-adv-promo-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; background:#f8fafc;">' +
+					'<div class="tpd-form-grid-2"><input type="text" class="tpd-input tpd-adv-promo-title" placeholder="Promotion Title"><input type="text" class="tpd-input tpd-adv-promo-dates" placeholder="Offer Dates"></div>' +
+					'<textarea class="tpd-textarea tpd-adv-promo-details" rows="2" style="margin-top:8px;" placeholder="Offer details..."></textarea>' +
+					'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="margin-top:6px; color:#dc2626;">Remove</button>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-adv-blog-btn', function() {
+			var $list = $('#tpd-adv-blog-list');
+			var maxB = parseInt($list.attr('data-max-blogs') || '5', 10);
+			if ($list.find('.tpd-adv-blog-row').length >= maxB) {
+				showError('Maximum ' + maxB + ' Travel Journal entries allowed on your current plan.');
+				return;
+			}
+			$list.append(
+				'<div class="tpd-adv-blog-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:14px; background:#f8fafc;">' +
+					'<input type="text" class="tpd-input tpd-adv-blog-title" placeholder="Blog Post Title" style="margin-bottom:8px;">' +
+					'<textarea class="tpd-textarea tpd-adv-blog-content" rows="3" placeholder="Article content..."></textarea>' +
+					'<input type="text" class="tpd-input tpd-adv-blog-photos" placeholder="Photo URLs (comma-separated) or upload below" style="margin-top:8px;">' +
+					'<div style="display:flex; gap:10px; align-items:center; margin-top:8px;"><input type="file" class="tpd-adv-blog-photo-upload" accept="image/*" style="font-size:12px;"><button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626; margin-left:auto;">Remove Post</button></div>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('change', '.tpd-adv-blog-photo-upload, .tpd-adv-album-photo-upload, .tpd-pg-upload-input', function() {
+			var file = this.files[0];
+			if (!file) return;
+			var $row = $(this).closest('.tpd-adv-blog-row, .tpd-adv-hl-album-row, .tpd-pg-row');
+			var $inp = $row.find('.tpd-adv-blog-photos, .tpd-hl-album-photos, .tpd-pg-photos');
+			var inpEl = this;
+			uploadMediaFile(file, function(url) {
+				var cur = $.trim($inp.val() || '');
+				$inp.val(cur ? cur + ', ' + url : url);
+				showToast('Image uploaded and added!');
+				$(inpEl).val('');
+			});
+		});
+
+		$(document).on('click', '#tpd-add-hl-video-btn', function() {
+			var $list = $('#tpd-adv-hl-video-list');
+			var maxV = parseInt($list.attr('data-max-videos') || '1', 10);
+			if ($list.find('.tpd-adv-hl-video-row').length >= maxV) {
+				showError('Maximum ' + maxV + ' Highlight Videos allowed on your current plan.');
+				return;
+			}
+			$list.append(
+				'<div class="tpd-adv-hl-video-row" style="display:flex; gap:8px; align-items:center;">' +
+					'<input type="text" class="tpd-input tpd-hl-vid-title" placeholder="Video Title" style="flex:1;">' +
+					'<input type="url" class="tpd-input tpd-hl-vid-url" placeholder="YouTube / Vimeo URL" style="flex:1.4;">' +
+					'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626;">✕</button>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-hl-album-btn', function() {
+			var $list = $('#tpd-adv-hl-album-list');
+			var maxA = parseInt($list.attr('data-max-albums') || '5', 10);
+			if ($list.find('.tpd-adv-hl-album-row').length >= maxA) {
+				showError('Maximum ' + maxA + ' Photo Albums allowed on your current plan.');
+				return;
+			}
+			$list.append(
+				'<div class="tpd-adv-hl-album-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; background:#f8fafc;">' +
+					'<input type="text" class="tpd-input tpd-hl-album-title" placeholder="Album Title" style="margin-bottom:6px;">' +
+					'<input type="text" class="tpd-input tpd-hl-album-photos" placeholder="Image URLs (comma-separated) or upload below">' +
+					'<div style="display:flex; gap:10px; align-items:center; margin-top:6px;"><input type="file" class="tpd-adv-album-photo-upload" accept="image/*" style="font-size:12px;"><button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626; margin-left:auto;">Remove Album</button></div>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-adv-faq-btn', function() {
+			$('#tpd-adv-faq-list').append(
+				'<div class="tpd-adv-faq-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; background:#f8fafc;">' +
+					'<input type="text" class="tpd-input tpd-adv-faq-q" placeholder="Question" style="margin-bottom:6px;">' +
+					'<textarea class="tpd-textarea tpd-adv-faq-a" rows="2" placeholder="Answer"></textarea>' +
+					'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="margin-top:6px; color:#dc2626;">Remove</button>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-adv-group-btn', function() {
+			$('#tpd-adv-group-list').append(
+				'<div class="tpd-adv-group-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; background:#f8fafc;">' +
+					'<div class="tpd-form-grid-2"><input type="text" class="tpd-input tpd-gp-title" placeholder="Group Trip Title"><input type="text" class="tpd-input tpd-gp-dest" placeholder="Destination"></div>' +
+					'<input type="text" class="tpd-input tpd-gp-dates" placeholder="Departure / Return Dates" style="margin-top:8px;">' +
+					'<textarea class="tpd-textarea tpd-gp-summary" rows="2" style="margin-top:8px;" placeholder="Itinerary summary..."></textarea>' +
+					'<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;"><label style="font-size:12.5px; font-weight:600;"><input type="checkbox" class="tpd-gp-inquiry" checked> Include Group Inquiry Form</label><button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626;">Remove</button></div>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-adv-link-btn', function() {
+			$('#tpd-adv-links-list').append(
+				'<div class="tpd-adv-link-row" style="display:flex; gap:8px; align-items:center;">' +
+					'<input type="text" class="tpd-input tpd-cl-label" placeholder="Button Label" style="flex:1;">' +
+					'<input type="url" class="tpd-input tpd-cl-url" placeholder="https://..." style="flex:1.4;">' +
+					'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626;">✕</button>' +
+				'</div>'
+			);
+		});
+
+		// Advisor Reviews Reply / Dispute (Tab 11)
+		$(document).on('click', '.tpd-adv-rev-act-btn', function() {
+			var $btn = $(this);
+			var $box = $btn.closest('div');
+			var note = $.trim($box.find('.tpd-rev-note-input').val() || '');
+			if (!note) { showError('Please enter a response or dispute reason.'); return; }
+			$btn.prop('disabled', true);
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', {
+				action: 'tpd_advisor_review_action',
+				review_op: $btn.data('op'),
+				review_id: $btn.data('review-id'),
+				note: note,
+				nonce: (typeof tpd_data !== 'undefined' ? tpd_data.nonce : '')
+			}, function(res) {
+				$btn.prop('disabled', false);
+				if (res && res.success) {
+					showToast(res.data.message || 'Submitted!');
+					setTimeout(function() { window.location.reload(); }, 700);
+				} else {
+					showError((res && res.data && res.data.message) ? res.data.message : 'Action failed.');
+				}
+			});
+		});
+
+		// Advisor Delete Public Directory Profile vs Delete Account (with password + confirmation)
+		$(document).on('submit', '#tpd-delete-own-profile-form, #tpd-delete-own-account-form', function(e) {
+			e.preventDefault();
+			var $form = $(this);
+			var isAccount = ($form.attr('id') === 'tpd-delete-own-account-form');
+			var msg = isAccount
+				? 'Permanently delete your entire TARC account and login? This cannot be undone.'
+				: 'Delete your public directory profile? Your login account will remain active.';
+			if (!window.confirm(msg)) return;
+
+			var $btn = $form.find('button[type="submit"]');
+			var $st = isAccount ? $('#tpd-delete-account-status') : $('#tpd-delete-profile-status');
+			$btn.prop('disabled', true);
+			$st.hide().removeClass('error success');
+
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', $form.serialize(), function(res) {
+				$btn.prop('disabled', false);
+				if (res && res.success) {
+					$st.addClass('success').text(res.data.message || 'Completed.').fadeIn();
+					setTimeout(function() { window.location.href = (res.data && res.data.redirect_url) ? res.data.redirect_url : '/'; }, 800);
+				} else {
+					$st.addClass('error').text((res && res.data && res.data.message) ? res.data.message : 'Verification failed.').fadeIn();
+				}
+			});
+		});
+
+		// Supplier 8-Section Repeater Buttons
+		$(document).on('click', '#tpd-add-extra-contact-btn', function() {
+			var max = parseInt($(this).attr('data-max') || '5', 10);
+			if ($('#tpd-extra-contacts-list .tpd-extra-contact-row').length >= max) {
+				showError('Maximum ' + max + ' custom contact slots allowed on this listing tier.');
+				return;
+			}
+			$('#tpd-extra-contacts-list').append(
+				'<div class="tpd-extra-contact-row" style="display:flex; gap:8px; align-items:center;">' +
+					'<input type="text" class="tpd-input tpd-input-sm tpd-ec-label" placeholder="Display Label (e.g. Groups Desk)" style="flex:1;">' +
+					'<input type="text" class="tpd-input tpd-input-sm tpd-ec-detail" placeholder="Contact Detail (Phone / Email / URL)" style="flex:1.4;">' +
+					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626;">✕</button>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-photo-gallery-btn', function() {
+			var max = parseInt($(this).attr('data-max') || '1', 10);
+			if ($('#tpd-photo-galleries-list .tpd-pg-row').length >= max) {
+				showError('Maximum ' + max + ' photo galleries allowed on this listing tier.');
+				return;
+			}
+			$('#tpd-photo-galleries-list').append(
+				'<div class="tpd-pg-row" style="border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#fff;">' +
+					'<input type="text" class="tpd-input tpd-input-sm tpd-pg-title" placeholder="Gallery Title" style="margin-bottom:6px;">' +
+					'<input type="text" class="tpd-input tpd-input-sm tpd-pg-photos" placeholder="Comma-separated image URLs or upload below">' +
+					'<div style="display:flex; gap:8px; align-items:center; margin-top:6px;"><input type="file" class="tpd-pg-upload-input" accept="image/*" style="font-size:12px;"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626; margin-left:auto;">Remove Gallery</button></div>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-supp-news-btn', function() {
+			var max = parseInt($(this).attr('data-max') || '1', 10);
+			if ($('#tpd-supp-news-list .tpd-supp-news-row').length >= max) {
+				showError('Maximum ' + max + ' active News entry allowed.');
+				return;
+			}
+			$('#tpd-supp-news-list').append(
+				'<div class="tpd-supp-news-row" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+					'<div class="tpd-form-grid-2"><input type="text" class="tpd-input tpd-input-sm tpd-sn-title" placeholder="Headline *"><input type="date" class="tpd-input tpd-input-sm tpd-sn-date"></div>' +
+					'<input type="url" class="tpd-input tpd-input-sm tpd-sn-url mt-2" placeholder="Press Release URL (optional)">' +
+					'<textarea class="tpd-textarea tpd-sn-summary mt-2" rows="2" placeholder="News summary..."></textarea>' +
+					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row mt-2" style="color:#dc2626;">Remove</button>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-supp-event-btn', function() {
+			var max = parseInt($(this).attr('data-max') || '5', 10);
+			if ($('#tpd-supp-events-list .tpd-supp-event-row').length >= max) {
+				showError('Maximum ' + max + ' Events allowed.');
+				return;
+			}
+			$('#tpd-supp-events-list').append(
+				'<div class="tpd-supp-event-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+					'<div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px;"><input type="text" class="tpd-input tpd-input-sm tpd-se-title" placeholder="Event Title *"><input type="date" class="tpd-input tpd-input-sm tpd-se-start"><input type="date" class="tpd-input tpd-input-sm tpd-se-end"></div>' +
+					'<div class="tpd-form-grid-2 mt-2"><input type="text" class="tpd-input tpd-input-sm tpd-se-location" placeholder="Location or Virtual"><input type="url" class="tpd-input tpd-input-sm tpd-se-url" placeholder="Registration URL"></div>' +
+					'<textarea class="tpd-textarea tpd-se-desc mt-2" rows="2" placeholder="Event description..."></textarea>' +
+					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row mt-2" style="color:#dc2626;">Remove</button>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-supp-assoc-btn', function() {
+			var max = parseInt($(this).attr('data-max') || '3', 10);
+			if ($('#tpd-supp-assoc-list .tpd-supp-assoc-row').length >= max) {
+				showError('Maximum ' + max + ' named Associations allowed on this tier.');
+				return;
+			}
+			$('#tpd-supp-assoc-list').append(
+				'<div class="tpd-supp-assoc-row" style="display:flex; gap:8px;">' +
+					'<input type="text" class="tpd-input tpd-input-sm tpd-sa-name" placeholder="Association Name" style="flex:1;">' +
+					'<input type="url" class="tpd-input tpd-input-sm tpd-sa-url" placeholder="https://..." style="flex:1.2;">' +
+					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626;">✕</button>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-supp-promo-btn', function() {
+			var max = parseInt($(this).attr('data-max') || '3', 10);
+			if ($('#tpd-supp-promotions-list .tpd-supp-promo-row').length >= max) {
+				showError('Maximum ' + max + ' Promotions allowed.');
+				return;
+			}
+			$('#tpd-supp-promotions-list').append(
+				'<div class="tpd-supp-promo-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+					'<div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px;"><input type="text" class="tpd-input tpd-input-sm tpd-sp-title-inp" placeholder="Offer Title *"><input type="date" class="tpd-input tpd-input-sm tpd-sp-start"><input type="date" class="tpd-input tpd-input-sm tpd-sp-end"></div>' +
+					'<textarea class="tpd-textarea tpd-sp-details mt-2" rows="2" placeholder="Offer details..."></textarea>' +
+					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row mt-2" style="color:#dc2626;">Remove</button>' +
+				'</div>'
+			);
+		});
+
+		$(document).on('click', '#tpd-add-supp-blog-btn', function() {
+			var max = parseInt($(this).attr('data-max') || '1', 10);
+			if ($('#tpd-supp-blogs-list .tpd-supp-blog-row').length >= max) {
+				showError('Maximum ' + max + ' Supplier Blogs allowed on this listing tier.');
+				return;
+			}
+			$('#tpd-supp-blogs-list').append(
+				'<div class="tpd-supp-blog-row" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+					'<input type="text" class="tpd-input tpd-input-sm tpd-sb-title-inp" placeholder="Article Headline *" style="margin-bottom:6px;">' +
+					'<textarea class="tpd-textarea tpd-sb-content" rows="3" placeholder="Article body..."></textarea>' +
+					'<input type="url" class="tpd-input tpd-input-sm tpd-sb-img mt-2" placeholder="Featured Image URL (optional)">' +
+					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row mt-2" style="color:#dc2626;">Remove</button>' +
+				'</div>'
+			);
+		});
+
+		// Social Media Pack submission
+		$(document).on('click', '#tpd-btn-send-social-pack', function() {
+			var $btn = $(this);
+			var lid = $('#tpd-supplier-listing-editor-form input[name="listing_id"]').val();
+			var title = $.trim($('#tpd-sp-title').val() || '');
+			var caption = $.trim($('#tpd-sp-caption').val() || '');
+			if (!title || !caption) { $('#tpd-sp-status').css('color', '#dc2626').text('Title and caption are required.'); return; }
+			$btn.prop('disabled', true);
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', {
+				action: 'tpd_send_social_pack',
+				listing_id: lid,
+				pack_title: title,
+				pack_caption: caption,
+				pack_url: $('#tpd-sp-url').val() || '',
+				nonce: $('#tpd-supplier-listing-editor-form input[name="nonce"]').val()
+			}, function(res) {
+				$btn.prop('disabled', false);
+				if (res && res.success) {
+					$('#tpd-sp-status').css('color', '#059669').text(res.data.message || 'Sent!');
+					$('#tpd-sp-title, #tpd-sp-caption, #tpd-sp-url').val('');
+				} else {
+					$('#tpd-sp-status').css('color', '#dc2626').text((res && res.data && res.data.message) ? res.data.message : 'Failed.');
+				}
+			});
+		});
+
+		// Team Member Autofill + Add/Remove inside Manage Content Section 5
+		$(document).on('change', '#tpd-tm-user-id', function() {
+			var $opt = $(this).find('option:selected');
+			if ($opt.val() !== '0') {
+				if (!$('#tpd-tm-name').val()) $('#tpd-tm-name').val($opt.data('name') || '');
+				if (!$('#tpd-tm-email').val()) $('#tpd-tm-email').val($opt.data('email') || '');
+			}
+		});
+
+		$(document).on('click', '#tpd-btn-add-team-member', function() {
+			var $btn = $(this);
+			var lid = $('#tpd-supplier-listing-editor-form input[name="listing_id"]').val();
+			var name = $.trim($('#tpd-tm-name').val() || '');
+			if (!name) { $('#tpd-tm-status').css('color', '#dc2626').text('Representative Name is required.'); return; }
+			$btn.prop('disabled', true);
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', {
+				action: 'tpd_manage_team_member',
+				listing_id: lid,
+				assigned_user_id: $('#tpd-tm-user-id').val() || 0,
+				member_name: name,
+				title: $.trim($('#tpd-tm-title').val() || ''),
+				description: $.trim($('#tpd-tm-desc').val() || ''),
+				email: $.trim($('#tpd-tm-email').val() || ''),
+				phone: $.trim($('#tpd-tm-phone').val() || ''),
+				is_admin: $('#tpd-tm-is-admin').is(':checked') ? 1 : 0,
+				nonce: $('#tpd-supplier-listing-editor-form input[name="nonce"]').val()
+			}, function(res) {
+				$btn.prop('disabled', false);
+				if (res && res.success) {
+					$('#tpd-tm-status').css('color', '#059669').text(res.data.message || 'Added!');
+					setTimeout(function() { window.location.reload(); }, 600);
+				} else {
+					$('#tpd-tm-status').css('color', '#dc2626').text((res && res.data && res.data.message) ? res.data.message : 'Failed.');
+				}
+			});
+		});
+
+		$(document).on('click', '.tpd-btn-remove-team-member', function() {
+			if (!window.confirm('Remove this team member from the listing?')) return;
+			var lid = $('#tpd-supplier-listing-editor-form input[name="listing_id"]').val();
+			var idx = $(this).data('index');
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', {
+				action: 'tpd_remove_team_member',
+				listing_id: lid,
+				member_index: idx,
+				nonce: $('#tpd-supplier-listing-editor-form input[name="nonce"]').val()
+			}, function(res) {
+				if (res && res.success) {
+					window.location.reload();
+				} else {
+					showError((res && res.data && res.data.message) ? res.data.message : 'Could not remove.');
+				}
+			});
+		});
+
+		// Supplier Review Reply
+		$(document).on('click', '.tpd-supp-rev-reply-btn', function() {
+			var $btn = $(this);
+			var note = $.trim($btn.closest('div').find('.tpd-supp-rev-note').val() || '');
+			if (!note) { showError('Please enter a reply.'); return; }
+			$btn.prop('disabled', true);
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', {
+				action: 'tpd_supplier_review_action',
+				listing_id: $('#tpd-supplier-listing-editor-form input[name="listing_id"]').val(),
+				review_id: $btn.data('review-id'),
+				note: note,
+				nonce: $('#tpd-supplier-listing-editor-form input[name="nonce"]').val()
+			}, function(res) {
+				$btn.prop('disabled', false);
+				if (res && res.success) {
+					showToast(res.data.message || 'Reply posted!');
+				} else {
+					showError((res && res.data && res.data.message) ? res.data.message : 'Failed.');
+				}
+			});
+		});
 	});
 
 })(jQuery);

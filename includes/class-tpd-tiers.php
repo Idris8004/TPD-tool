@@ -364,19 +364,182 @@ class TPD_Tool_Tiers {
 	 * Check if a Supplier Listing post is an Enhanced / Paid Listing
 	 */
 	public static function is_listing_enhanced( $listing_id ) {
+		$tier = self::get_listing_tier( $listing_id );
+		return ( 'basic' !== $tier && 'free' !== $tier );
+	}
+
+	/**
+	 * Resolve normalized tier ('basic', 'standard', 'premium') for a specific supplier_listing post.
+	 */
+	public static function get_listing_tier( $listing_id ) {
 		$post = get_post( $listing_id );
 		if ( ! $post ) {
-			return false;
+			return 'basic';
 		}
-		$post_tier = get_post_meta( $listing_id, 'tpd_user_tier', true );
-		if ( ! empty( $post_tier ) ) {
-			return ( 'basic' !== $post_tier && 'free' !== $post_tier );
+		$post_tier = sanitize_key( (string) get_post_meta( $listing_id, '_tpd_listing_tier', true ) );
+		if ( empty( $post_tier ) ) {
+			$post_tier = sanitize_key( (string) get_post_meta( $listing_id, 'tpd_user_tier', true ) );
+		}
+		if ( 'free' === $post_tier ) {
+			$post_tier = 'basic';
+		} elseif ( 'paid' === $post_tier ) {
+			$post_tier = 'standard';
+		}
+		if ( in_array( $post_tier, array( 'basic', 'standard', 'premium' ), true ) ) {
+			return $post_tier;
 		}
 		$user_id = (int) get_post_meta( $listing_id, 'tpd_assigned_user', true );
 		if ( ! $user_id ) {
 			$user_id = (int) $post->post_author;
 		}
-		return self::is_enhanced_supplier( $user_id );
+		return self::get_user_tier( $user_id );
+	}
+
+	/**
+	 * Exact Advisor Profile Permissions & Numeric Caps by Tier (Client Spec Section 4)
+	 */
+	public static function get_advisor_limits( $user_id = null ) {
+		$tier = self::get_user_tier( $user_id );
+		if ( 'premium' === $tier ) {
+			$billing_type = strtolower( (string) get_user_meta( $user_id, 'tpd_plan_billing_type', true ) );
+			$is_annual    = ( false !== strpos( $billing_type, 'year' ) || false !== strpos( $billing_type, 'annual' ) );
+			return array(
+				'tier'                 => 'premium',
+				'max_specialties'      => 10,
+				'adjectives'           => true,
+				'featured_banners'     => true,
+				'tab_certifications'   => true,
+				'tab_promotions'       => true,
+				'tab_blogs'            => true,
+				'max_blogs'            => 20,
+				'max_photos_per_blog'  => 10,
+				'tab_highlights'       => true,
+				'max_highlight_videos' => 5,
+				'max_highlight_albums' => 10,
+				'max_photos_per_album' => 20,
+				'tab_faqs'             => true,
+				'tab_group_pages'      => true,
+				'tab_custom_links'     => true,
+				'reviews_mode'         => $is_annual ? 'dispute' : 'engage',
+				'max_disputes_year'    => $is_annual ? 5 : 0,
+				'tab_additional'       => true,
+			);
+		}
+		if ( 'standard' === $tier ) {
+			return array(
+				'tier'                 => 'standard',
+				'max_specialties'      => 10,
+				'adjectives'           => true,
+				'featured_banners'     => true,
+				'tab_certifications'   => true,
+				'tab_promotions'       => true,
+				'tab_blogs'            => true,
+				'max_blogs'            => 5,
+				'max_photos_per_blog'  => 1,
+				'tab_highlights'       => true,
+				'max_highlight_videos' => 1,
+				'max_highlight_albums' => 5,
+				'max_photos_per_album' => 10,
+				'tab_faqs'             => true,
+				'tab_group_pages'      => false,
+				'tab_custom_links'     => false,
+				'reviews_mode'         => 'engage',
+				'max_disputes_year'    => 0,
+				'tab_additional'       => false,
+			);
+		}
+		return array(
+			'tier'                 => 'basic',
+			'max_specialties'      => 5,
+			'adjectives'           => false,
+			'featured_banners'     => false,
+			'tab_certifications'   => false,
+			'tab_promotions'       => false,
+			'tab_blogs'            => false,
+			'max_blogs'            => 0,
+			'max_photos_per_blog'  => 0,
+			'tab_highlights'       => false,
+			'max_highlight_videos' => 0,
+			'max_highlight_albums' => 0,
+			'max_photos_per_album' => 0,
+			'tab_faqs'             => false,
+			'tab_group_pages'      => false,
+			'tab_custom_links'     => false,
+			'reviews_mode'         => 'readonly',
+			'max_disputes_year'    => 0,
+			'tab_additional'       => false,
+		);
+	}
+
+	/**
+	 * Exact Supplier Listing Permissions & Numeric Caps by Listing Tier (Client Spec Section 5)
+	 */
+	public static function get_supplier_listing_limits( $listing_id = 0, $user_id = null ) {
+		$tier = $listing_id ? self::get_listing_tier( $listing_id ) : self::get_user_tier( $user_id );
+		if ( 'premium' === $tier ) {
+			return array(
+				'tier'                  => 'premium',
+				'extra_contact_slots'   => 10,
+				'custom_banner'         => true,
+				'max_galleries'         => 3,
+				'max_photos_per_gallery'=> 20,
+				'main_video'            => true,
+				'max_tab_videos'        => 10,
+				'max_pdfs'              => 20,
+				'social_packs'          => true,
+				'social_packs_public'   => true,
+				'max_news'              => 1,
+				'max_events'            => 5,
+				'team_members'          => true,
+				'max_associations'      => 8,
+				'max_conferences'       => 8,
+				'max_promotions'        => 3,
+				'max_blogs'             => 2,
+				'faqs'                  => true,
+			);
+		}
+		if ( 'standard' === $tier ) {
+			return array(
+				'tier'                  => 'standard',
+				'extra_contact_slots'   => 5,
+				'custom_banner'         => true,
+				'max_galleries'         => 1,
+				'max_photos_per_gallery'=> 20,
+				'main_video'            => true,
+				'max_tab_videos'        => 0,
+				'max_pdfs'              => 5,
+				'social_packs'          => true,
+				'social_packs_public'   => false,
+				'max_news'              => 1,
+				'max_events'            => 0,
+				'team_members'          => true,
+				'max_associations'      => 3,
+				'max_conferences'       => 3,
+				'max_promotions'        => 3,
+				'max_blogs'             => 1,
+				'faqs'                  => false,
+			);
+		}
+		return array(
+			'tier'                  => 'basic',
+			'extra_contact_slots'   => 0,
+			'custom_banner'         => false,
+			'max_galleries'         => 0,
+			'max_photos_per_gallery'=> 0,
+			'main_video'            => false,
+			'max_tab_videos'        => 0,
+			'max_pdfs'              => 0,
+			'social_packs'          => false,
+			'social_packs_public'   => false,
+			'max_news'              => 0,
+			'max_events'            => 0,
+			'team_members'          => false,
+			'max_associations'      => 0,
+			'max_conferences'       => 0,
+			'max_promotions'        => 0,
+			'max_blogs'             => 0,
+			'faqs'                  => false,
+		);
 	}
 
 	/**

@@ -134,17 +134,30 @@ class TPD_Tool_Seeder {
 	}
 
 	private static function seed_taxonomies() {
-		$destinations = array( 'Europe', 'Africa', 'Alaska', 'Caribbean', 'Italy', 'Japan' );
+		$destinations = class_exists( 'TPD_Tool_Settings' )
+			? TPD_Tool_Settings::get_all_destinations_flat()
+			: array( 'Europe', 'Africa', 'Alaska', 'Caribbean', 'Italy', 'Japan' );
 		foreach ( $destinations as $d ) {
 			if ( ! term_exists( $d, 'travel_destination' ) ) {
 				wp_insert_term( $d, 'travel_destination' );
 			}
 		}
 
-		$styles = array( 'River Cruises', 'Ocean Cruises', 'Luxury', 'All-Inclusive', 'Couples', 'Groups', 'Custom Travel', 'Cultural' );
+		$styles = class_exists( 'TPD_Tool_Settings' )
+			? TPD_Tool_Settings::get_travel_styles_list()
+			: array( 'River Cruises', 'Ocean Cruises', 'Luxury', 'All-Inclusive', 'Couples', 'Groups', 'Custom Travel', 'Cultural' );
 		foreach ( $styles as $s ) {
 			if ( ! term_exists( $s, 'travel_style' ) ) {
 				wp_insert_term( $s, 'travel_style' );
+			}
+		}
+
+		$supplier_types = class_exists( 'TPD_Tool_Settings' )
+			? TPD_Tool_Settings::get_supplier_types_list()
+			: array( 'Tour Operator', 'Cruise – Ocean', 'Cruise – River', 'Hotel / Resort' );
+		foreach ( $supplier_types as $st ) {
+			if ( ! term_exists( $st, 'supplier_type' ) ) {
+				wp_insert_term( $st, 'supplier_type' );
 			}
 		}
 

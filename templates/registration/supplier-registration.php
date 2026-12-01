@@ -10,9 +10,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$form_cfg  = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_form_config() : array();
-$plans     = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_plans( 'supplier' ) : array();
-$countries = ! empty( $form_cfg['countries'] ) ? $form_cfg['countries'] : array( 'United States', 'Canada', 'United Kingdom', 'Australia', 'Germany', 'France', 'Italy', 'Spain', 'Switzerland', 'Other' );
+$form_cfg      = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_form_config() : array();
+$plans         = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_plans( 'supplier' ) : array();
+$countries     = ! empty( $form_cfg['countries'] ) ? $form_cfg['countries'] : array( 'United States', 'Canada', 'United Kingdom', 'Australia', 'Germany', 'France', 'Italy', 'Spain', 'Switzerland', 'Other' );
+$phone_codes   = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_phone_country_codes() : array( '+1' => 'US / Canada (+1)' );
+$terms_url     = ! empty( $form_cfg['terms_url'] ) ? $form_cfg['terms_url'] : home_url( '/terms-and-conditions/' );
+$privacy_url   = ! empty( $form_cfg['privacy_url'] ) ? $form_cfg['privacy_url'] : home_url( '/privacy-policy/' );
+$turnstile_key = ! empty( $form_cfg['turnstile_site_key'] ) && ! empty( $form_cfg['turnstile_secret_key'] ) ? $form_cfg['turnstile_site_key'] : '';
+$captcha_ch    = TPD_Tool_Registration::generate_captcha_challenge();
 
 $is_standalone = ! did_action( 'wp_head' );
 if ( $is_standalone ) {
@@ -155,27 +160,35 @@ if ( $is_standalone ) {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: center;
-		padding: 48px 32px;
-		background: #ffffff;
+		justify-content: flex-start;
+		padding: 48px 32px 56px;
+		background: #f8fafc;
 		box-sizing: border-box;
 	}
 	.tpd-split-card-wrap {
 		width: 100%;
-		max-width: 680px;
+		max-width: 700px;
 	}
 	.tpd-split-card {
 		background: #ffffff;
 		border-radius: 14px;
-		padding: 40px 46px;
-		box-shadow: 0 10px 40px rgba(1, 50, 67, 0.07);
-		border: 1px solid #f1f5f9;
+		padding: 38px 46px;
+		box-shadow: 0 12px 36px rgba(1, 50, 67, 0.08);
+		border: 1px solid #e2e8f0;
+	}
+	.tpd-pane-kicker {
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #00798c;
+		margin: 0 0 6px;
 	}
 	.tpd-pane-heading {
-		font-size: 16px;
-		font-weight: 600;
-		color: #00798c;
-		margin: 0 0 26px;
+		font-size: 18px;
+		font-weight: 700;
+		color: #013243;
+		margin: 0 0 24px;
 	}
 	.tpd-step-pane {
 		display: none;
@@ -191,43 +204,49 @@ if ( $is_standalone ) {
 	.tpd-f-row-2 {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 28px;
-		margin-bottom: 22px;
+		gap: 26px;
+		align-items: start;
+		margin-bottom: 20px;
 	}
 	.tpd-f-group {
 		display: flex;
 		flex-direction: column;
-		margin-bottom: 22px;
+		margin-bottom: 20px;
 	}
 	.tpd-f-row-2 .tpd-f-group {
 		margin-bottom: 0;
 	}
-	.tpd-f-group label {
+	.tpd-f-group > label {
 		font-size: 13.5px;
 		font-weight: 600;
 		color: #00798c;
-		margin-bottom: 6px;
+		margin-bottom: 5px;
 	}
-	.tpd-line-input,
-	.tpd-line-select {
-		border: none;
-		border-bottom: 1.5px solid #334155;
-		border-radius: 0;
-		padding: 10px 2px;
-		font-size: 14px;
-		color: #0f172a;
-		background: transparent;
+	form.tpd-reg-form input.tpd-line-input,
+	form.tpd-reg-form select.tpd-line-select {
+		border: none !important;
+		border-bottom: 1.5px solid #cbd5e1 !important;
+		border-radius: 0 !important;
+		padding: 9px 2px !important;
+		font-size: 14px !important;
+		line-height: 1.4 !important;
+		color: #0f172a !important;
+		background: transparent !important;
 		width: 100%;
-		outline: none;
+		height: auto !important;
+		min-height: 40px;
+		outline: none !important;
+		box-shadow: none !important;
 		transition: border-color 0.2s;
 		box-sizing: border-box;
 	}
-	.tpd-line-input::placeholder {
+	form.tpd-reg-form input.tpd-line-input::placeholder {
 		color: #94a3b8;
+		opacity: 1;
 	}
-	.tpd-line-input:focus,
-	.tpd-line-select:focus {
-		border-bottom-color: #00798c;
+	form.tpd-reg-form input.tpd-line-input:focus,
+	form.tpd-reg-form select.tpd-line-select:focus {
+		border-bottom-color: #00798c !important;
 	}
 	.tpd-btn-teal-outline {
 		display: inline-flex;
@@ -440,6 +459,7 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 				<form id="tpd-supplier-registration-form" class="tpd-reg-form" method="post" novalidate>
 					<input type="hidden" name="action" value="tpd_register_supplier">
 					<input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'tpd_nonce' ) ); ?>">
+					<input type="hidden" name="tpd_form_submitted" value="1">
 					<input type="hidden" name="confirm_cross_role" id="tpd_supp_confirm_cross_role" value="<?php echo $is_logged_in_advisor ? '1' : '0'; ?>">
 
 					<!-- Cross-Role Detection Prompt Banner -->
@@ -471,9 +491,13 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 						<a href="<?php echo esc_url( home_url( '/supplier-login/' ) ); ?>" style="margin-left:10px; color:#00798c; text-decoration:underline; font-weight:700;"><?php esc_html_e( 'Log In Here', 'tpd-tool' ); ?></a>
 					</div>
 
-					<!-- STEP 1: TELL US ABOUT YOURSELF & COMPANY -->
+					<!-- STEP 1: SUPPLIER REPRESENTATIVE USER ACCOUNT INFO (No Company/Title at Registration) -->
 					<div class="tpd-step-pane tpd-wizard-pane active" data-step="1" data-step-pane="1">
+						<p class="tpd-pane-kicker"><?php esc_html_e( 'Supplier Registration', 'tpd-tool' ); ?></p>
 						<h3 class="tpd-pane-heading"><?php esc_html_e( 'Tell Us About Yourself', 'tpd-tool' ); ?></h3>
+						<p style="font-size:12.5px; color:#64748b; margin:-14px 0 20px;">
+							<?php esc_html_e( 'Create your personal Supplier Representative account first. Once signed in, you can create free Basic company listings or claim existing brand showcases from your dashboard.', 'tpd-tool' ); ?>
+						</p>
 
 						<div class="tpd-f-row-2">
 							<div class="tpd-f-group">
@@ -488,33 +512,25 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 
 						<div class="tpd-f-row-2">
 							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Phone Number *', 'tpd-tool' ); ?></label>
-								<input type="tel" name="phone" id="tpd_supp_phone" required value="<?php echo esc_attr( $prefill_phone ); ?>" placeholder="<?php esc_attr_e( 'Enter Phone Number Here', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<label><?php esc_html_e( 'Primary Contact Phone Number *', 'tpd-tool' ); ?></label>
+								<div style="display:flex; gap:10px; align-items:flex-end;">
+									<select name="phone_country_code" class="tpd-line-select" style="width:94px; flex-shrink:0;" aria-label="<?php esc_attr_e( 'Phone Country Code', 'tpd-tool' ); ?>">
+										<?php foreach ( $phone_codes as $dial => $dial_lbl ) : ?>
+											<option value="<?php echo esc_attr( $dial ); ?>" <?php selected( $dial, '+1' ); ?>><?php echo esc_html( $dial . ' ' . preg_replace( '/\s*\([^)]*\)/', '', $dial_lbl ) ); ?></option>
+										<?php endforeach; ?>
+									</select>
+									<input type="tel" name="phone" id="tpd_supp_phone" required value="<?php echo esc_attr( $prefill_phone ); ?>" placeholder="<?php esc_attr_e( 'Enter Phone Number', 'tpd-tool' ); ?>" class="tpd-line-input" style="flex:1;">
+								</div>
 							</div>
 							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Email Address *', 'tpd-tool' ); ?></label>
-								<input type="email" name="email" id="tpd_supp_email" required value="<?php echo esc_attr( $prefill_email ); ?>" placeholder="<?php esc_attr_e( 'Enter Corporate Email Address', 'tpd-tool' ); ?>" class="tpd-line-input">
-							</div>
-						</div>
-
-						<div class="tpd-f-row-2">
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Username *', 'tpd-tool' ); ?></label>
-								<input type="text" name="username" id="tpd_supp_username" required value="<?php echo esc_attr( $prefill_username ); ?>" placeholder="<?php esc_attr_e( 'Example: SupplierPartner1', 'tpd-tool' ); ?>" class="tpd-line-input">
-							</div>
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Position/Title', 'tpd-tool' ); ?></label>
-								<input type="text" name="position_title" placeholder="<?php esc_attr_e( 'e.g. Director of Trade Sales / BDM', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<label><?php esc_html_e( 'Primary Email Address *', 'tpd-tool' ); ?></label>
+								<input type="email" name="email" id="tpd_supp_email" required value="<?php echo esc_attr( $prefill_email ); ?>" placeholder="<?php esc_attr_e( 'Enter Email Address', 'tpd-tool' ); ?>" class="tpd-line-input">
 							</div>
 						</div>
 
 						<div class="tpd-f-row-2">
 							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Supplier/Company Name *', 'tpd-tool' ); ?></label>
-								<input type="text" name="company_name" required placeholder="<?php esc_attr_e( 'Enter Supplier / Company Name', 'tpd-tool' ); ?>" class="tpd-line-input">
-							</div>
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Country *', 'tpd-tool' ); ?></label>
+								<label><?php esc_html_e( 'Country of Residence *', 'tpd-tool' ); ?></label>
 								<select name="country" class="tpd-line-select" required>
 									<option value=""><?php esc_html_e( 'Select Country', 'tpd-tool' ); ?></option>
 									<?php foreach ( $countries as $c_name ) : ?>
@@ -522,13 +538,12 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 									<?php endforeach; ?>
 								</select>
 							</div>
+							<div class="tpd-f-group">
+								<label><?php esc_html_e( 'Username *', 'tpd-tool' ); ?></label>
+								<input type="text" name="username" id="tpd_supp_username" required value="<?php echo esc_attr( $prefill_username ); ?>" placeholder="<?php esc_attr_e( 'Example: SupplierPartner1', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<small id="tpd-supp-username-status" style="display:none; font-size:11.5px; margin-top:4px; font-weight:600;"></small>
+							</div>
 						</div>
-
-						<?php
-						if ( class_exists( 'TPD_Tool_CPT' ) ) {
-							TPD_Tool_CPT::render_dynamic_fields_html( 'supplier_listing', 0, 0, 'registration' );
-						}
-						?>
 
 						<div style="margin-top:28px;">
 							<button type="button" class="tpd-btn-teal-outline tpd-wizard-next-btn" data-next="2">
@@ -537,11 +552,11 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 						</div>
 					</div>
 
-					<!-- STEP 2: PASSWORD, CONFIRM PASSWORD & PLAN -->
+					<!-- STEP 2: PASSWORD, CAPTCHA & LEGAL -->
 					<div class="tpd-step-pane tpd-wizard-pane" data-step="2" data-step-pane="2">
-						<h3 class="tpd-pane-heading"><?php esc_html_e( 'Supplier Registration — Security & Membership Plan', 'tpd-tool' ); ?></h3>
+						<h3 class="tpd-pane-heading"><?php esc_html_e( 'Account Security & Verification', 'tpd-tool' ); ?></h3>
 
-						<!-- Dual-Portal Credential Mode Selector (Shown when upgrading an Advisor email to also have Supplier access) -->
+						<!-- Dual-Portal Credential Mode Selector -->
 						<div id="tpd-supp-dual-cred-box" style="<?php echo $is_logged_in_advisor ? 'display:block;' : 'display:none;'; ?> background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:18px; margin-bottom:22px;">
 							<strong style="display:block; font-size:13.5px; color:#013243; margin-bottom:10px;">
 								<i class="fa-solid fa-key" style="color:#00798c;"></i> <?php esc_html_e( 'Dual-Dashboard Login Preference', 'tpd-tool' ); ?>
@@ -569,43 +584,59 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 							<div class="tpd-f-group">
 								<label id="tpd-supp-pwd-label"><?php esc_html_e( 'Password *', 'tpd-tool' ); ?></label>
 								<div style="position:relative;">
-									<input type="password" name="password" id="tpd_supplier_password" <?php echo $is_logged_in_advisor ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Enter Password (min 6 chars)', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
-									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;">
+									<input type="password" name="password" id="tpd_supplier_password" <?php echo $is_logged_in_advisor ? '' : 'required'; ?> placeholder="<?php esc_attr_e( '8+ chars, 1 uppercase, 1 lowercase, 1 number', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
+									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;" title="<?php esc_attr_e( 'Show / Hide Password', 'tpd-tool' ); ?>">
 										<i class="fa-solid fa-eye"></i>
 									</button>
 								</div>
+								<small style="color:#64748b; font-size:11px; margin-top:4px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+									<span><?php esc_html_e( 'Min 8 chars, 1 uppercase, 1 lowercase, 1 number.', 'tpd-tool' ); ?></span>
+									<a href="<?php echo esc_url( home_url( '/supplier-login/?forgot=1' ) ); ?>" style="color:#00798c; font-weight:700; text-decoration:none;"><?php esc_html_e( 'Forgot Password?', 'tpd-tool' ); ?></a>
+								</small>
 							</div>
 							<div class="tpd-f-group">
 								<label><?php esc_html_e( 'Confirm Password *', 'tpd-tool' ); ?></label>
 								<div style="position:relative;">
 									<input type="password" name="confirm_password" id="tpd_supplier_confirm_password" <?php echo $is_logged_in_advisor ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Confirm Password', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
-									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;">
+									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;" title="<?php esc_attr_e( 'Show / Hide Password', 'tpd-tool' ); ?>">
 										<i class="fa-solid fa-eye"></i>
 									</button>
 								</div>
 							</div>
 						</div>
 
-						<div class="tpd-f-group" style="margin-top:16px;">
-							<label><?php esc_html_e( 'Select Supplier Partner Plan', 'tpd-tool' ); ?></label>
-							<div class="tpd-plan-cards-row">
-								<?php
-								$first_p = true;
-								foreach ( $plans as $p_slug => $p_info ) :
-									$m_price = isset( $p_info['monthly_price'] ) ? (float) $p_info['monthly_price'] : 0;
-								?>
-									<label class="tpd-plan-card-option <?php echo $first_p ? 'selected' : ''; ?>">
-										<input type="radio" name="tier" class="tpd-plan-radio" value="<?php echo esc_attr( $p_slug ); ?>" data-monthly="<?php echo esc_attr( $m_price ); ?>" <?php checked( $first_p ); ?> style="margin-right:6px;">
-										<strong style="font-size:14.5px; color:#013243;"><?php echo esc_html( $p_info['name'] ); ?></strong>
-										<div style="font-size:17px; font-weight:800; color:#00798c; margin:6px 0;">
-											<?php echo $m_price <= 0 ? esc_html__( 'Free', 'tpd-tool' ) : '$' . esc_html( number_format( $m_price, 2 ) ) . '/mo'; ?>
-										</div>
-									</label>
-								<?php
-									$first_p = false;
-								endforeach;
-								?>
-							</div>
+						<!-- Automatic Approval & Listing Creation Notice -->
+						<div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:14px 16px; margin:16px 0; font-size:12.5px; color:#0f172a; line-height:1.5;">
+							<strong style="color:#00798c; display:block; margin-bottom:4px;"><i class="fa-solid fa-circle-check"></i> <?php esc_html_e( 'Instant Supplier Account Activation', 'tpd-tool' ); ?></strong>
+							<?php esc_html_e( 'Supplier Partner accounts are automatically approved. Create Basic partner listings for free (or claim existing listings) inside your dashboard. Contact our team to upgrade any listing to Standard or Premium.', 'tpd-tool' ); ?>
+						</div>
+
+						<!-- CAPTCHA -->
+						<div class="tpd-f-group" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; margin-bottom:16px;">
+							<?php if ( ! empty( $turnstile_key ) ) : ?>
+								<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( $turnstile_key ); ?>"></div>
+								<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+							<?php else : ?>
+								<label style="margin-bottom:4px;"><i class="fa-solid fa-shield-halved" style="color:#00798c;"></i> <?php echo esc_html( $captcha_ch['question'] ); ?> *</label>
+								<input type="hidden" name="tpd_captcha_token" value="<?php echo esc_attr( $captcha_ch['token'] ); ?>">
+								<input type="text" name="tpd_captcha_answer" required inputmode="numeric" placeholder="<?php esc_attr_e( 'Enter numeric answer', 'tpd-tool' ); ?>" class="tpd-line-input" style="max-width:220px;">
+							<?php endif; ?>
+						</div>
+
+						<!-- Agree to Terms & Conditions and Privacy Policy -->
+						<div class="tpd-f-group" style="margin-bottom:18px;">
+							<label style="display:flex; align-items:flex-start; gap:10px; font-size:13px; color:#334155; font-weight:500; cursor:pointer;">
+								<input type="checkbox" name="accept_terms" value="1" required style="margin-top:3px;">
+								<span>
+									<?php
+									printf(
+										wp_kses_post( __( 'I agree to the %1$s and %2$s *', 'tpd-tool' ) ),
+										'<a href="' . esc_url( $terms_url ) . '" target="_blank" style="color:#00798c; font-weight:700; text-decoration:underline;">' . esc_html__( 'Terms & Conditions', 'tpd-tool' ) . '</a>',
+										'<a href="' . esc_url( $privacy_url ) . '" target="_blank" style="color:#00798c; font-weight:700; text-decoration:underline;">' . esc_html__( 'Privacy Policy', 'tpd-tool' ) . '</a>'
+									);
+									?>
+								</span>
+							</label>
 						</div>
 
 						<div style="display:flex; gap:14px; margin-top:26px;">
@@ -777,7 +808,28 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 			if (s < targetStep) st.classList.add('done');
 			else if (s === targetStep) st.classList.add('active');
 		});
+		var card = form.closest('.tpd-split-card');
+		if (card) {
+			card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
 	}
+
+	// Password show/hide toggle
+	document.addEventListener('click', function(e) {
+		var toggleBtn = e.target.closest('.tpd-pwd-toggle-btn');
+		if (!toggleBtn) return;
+		e.preventDefault();
+		var wrap = toggleBtn.parentElement;
+		var inp = wrap ? wrap.querySelector('input') : null;
+		var icon = toggleBtn.querySelector('i');
+		if (!inp) return;
+		var isPwd = inp.type === 'password';
+		inp.type = isPwd ? 'text' : 'password';
+		if (icon) {
+			icon.classList.toggle('fa-eye', !isPwd);
+			icon.classList.toggle('fa-eye-slash', isPwd);
+		}
+	});
 
 	document.addEventListener('click', function(e) {
 		var nextBtn = e.target.closest('#tpd-supplier-registration-form .tpd-wizard-next-btn');
@@ -804,6 +856,11 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 			}
 
 			if (nextStep === 2 && emailInp) {
+				if (window.tpdSuppUsernameTaken) {
+					var unEl = document.getElementById('tpd_supp_username');
+					if (unEl) unEl.focus();
+					return;
+				}
 				checkSupplierEmail(emailInp.value.trim(), function(status) {
 					if (status !== 'same_role_exists') {
 						switchSupplierStep(nextStep);
@@ -824,6 +881,35 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 			switchSupplierStep(prevStep);
 		}
 	}, true);
+
+	window.tpdSuppUsernameTaken = false;
+	var suppUserInp = document.getElementById('tpd_supp_username');
+	var suppUserStat = document.getElementById('tpd-supp-username-status');
+	if (suppUserInp && suppUserStat) {
+		suppUserInp.addEventListener('blur', function() {
+			var val = suppUserInp.value.trim();
+			if (!val) {
+				suppUserStat.style.display = 'none';
+				window.tpdSuppUsernameTaken = false;
+				return;
+			}
+			var fd = new FormData();
+			fd.append('action', 'tpd_check_username');
+			fd.append('username', val);
+			fd.append('nonce', nonce);
+			fetch(ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+				.then(function(r) { return r.json(); })
+				.then(function(res) {
+					if (res.success && res.data) {
+						suppUserStat.style.display = 'block';
+						suppUserStat.textContent = res.data.message;
+						window.tpdSuppUsernameTaken = !res.data.available;
+						suppUserStat.style.color = res.data.available ? '#15803d' : '#dc2626';
+						suppUserInp.style.borderBottomColor = res.data.available ? '#334155' : '#dc2626';
+					}
+				});
+		});
+	}
 })();
 </script>
 

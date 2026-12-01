@@ -48,12 +48,13 @@ class TPD_Tool_Settings {
 		add_action( 'wp_ajax_tpd_admin_quick_create_content', array( __CLASS__, 'ajax_admin_quick_create_content' ) );
 		add_action( 'wp_ajax_tpd_admin_delete_post', array( __CLASS__, 'ajax_admin_delete_post' ) );
 
-		// User Self-Service Actions (Upgrade Plan, Change Password, Delete Own Account)
+		// User Self-Service Actions (Upgrade Plan, Change Password, Delete Own Account / Profile)
 		add_action( 'wp_ajax_tpd_user_upgrade_plan', array( __CLASS__, 'ajax_user_upgrade_plan' ) );
 		add_action( 'wp_ajax_tpd_user_update_account_security', array( __CLASS__, 'ajax_user_update_account_security' ) );
 		add_action( 'wp_ajax_tpd_update_user_password', array( __CLASS__, 'ajax_user_update_account_security' ) );
 		add_action( 'wp_ajax_tpd_delete_own_account', array( __CLASS__, 'ajax_delete_own_account' ) );
 		add_action( 'wp_ajax_tpd_user_delete_own_account', array( __CLASS__, 'ajax_delete_own_account' ) );
+		add_action( 'wp_ajax_tpd_delete_own_profile', array( __CLASS__, 'ajax_delete_own_profile' ) );
 	}
 
 	/**
@@ -139,90 +140,81 @@ class TPD_Tool_Settings {
 
 		// 3. Default Form Configuration (Advisor & Supplier)
 		$form_cfg = get_option( self::OPT_FORM_CONFIG );
-		if ( empty( $form_cfg ) || ! is_array( $form_cfg ) ) {
-			$form_cfg = array(
-				'advisor_steps'         => 3,
-				'supplier_steps'        => 2,
-				'advisor_title'         => 'Join as a Verified Travel Advisor',
-				'advisor_subtitle'      => 'Get discovered by high-intent travelers, connect directly with supplier BDMs, and grow your high-yield bookings.',
-				'supplier_title'        => 'Create Your Supplier Partner Account',
-				'supplier_subtitle'     => 'Register as a supplier representative to manage company listings, connect with advisors in the Virtual Office, and share trade resources.',
-				'require_accreditation' => 0,
-				'advisor_roles'         => array(
-					'Agency Owner',
-					'Travel Advisor - Independent Contractor',
-					'Travel Advisor - Employee',
-					'Agency Manager/Leader',
-					'Other',
+		if ( empty( $form_cfg ) || ! is_array( $form_cfg ) || empty( $form_cfg['spec_v2_aligned'] ) ) {
+			$existing_cfg = is_array( $form_cfg ) ? $form_cfg : array();
+			$form_cfg = array_merge(
+				array(
+					'advisor_steps'         => 3,
+					'supplier_steps'        => 2,
+					'advisor_title'         => 'Join as a Verified Travel Advisor',
+					'advisor_subtitle'      => 'Get discovered by high-intent travelers, connect directly with supplier BDMs, and grow your high-yield bookings.',
+					'supplier_title'        => 'Create Your Supplier Partner Account',
+					'supplier_subtitle'     => 'Register as a supplier representative to manage company listings, connect with advisors in the Virtual Office, and share trade resources.',
+					'require_accreditation' => 1,
+					'terms_url'             => home_url( '/terms-and-conditions/' ),
+					'privacy_url'           => home_url( '/privacy-policy/' ),
+					'google_places_api_key' => '',
+					'turnstile_site_key'    => '',
+					'turnstile_secret_key'  => '',
+					'advisor_roles'         => array(
+						'Agency Owner',
+						'Travel Advisor - Independent Contractor',
+						'Travel Advisor - Employee',
+						'Agency Manager/Leader',
+						'Other',
+					),
+					'agency_structures'     => array(
+						'Independent Agency (no host)',
+						'Host Agency',
+						'Hosted Agency',
+						'Franchise',
+						'Other',
+					),
+					'personal_sales_options' => array(
+						'$0-$250,000',
+						'$250,000-$500,000',
+						'$500,000-$750,000',
+						'$750,000-$1M',
+						'$1M-$1.5M',
+						'$1.5M-$2M',
+						'$2M-$5M',
+						'$5M-$10M',
+						'$10M+',
+					),
+					'agency_sales_options'  => array(
+						'$0-$250,000',
+						'$250,000-$500,000',
+						'$500,000-$1M',
+						'$1M-$3M',
+						'$3M-$5M',
+						'$5M-$10M',
+						'$10M-$15M',
+						'$15M-$20M',
+						'$20M+',
+					),
+					'countries'             => array(
+						'United States',
+						'Canada',
+						'United Kingdom',
+						'Australia',
+						'New Zealand',
+						'Germany',
+						'France',
+						'Italy',
+						'Spain',
+						'Switzerland',
+						'Mexico',
+						'United Arab Emirates',
+						'Singapore',
+						'Other',
+					),
 				),
-				'agency_structures'     => array(
-					'Independent Agency (no host)',
-					'Host Agency',
-					'Hosted Agency',
-					'Franchise',
-					'Other',
-				),
-				'consortia_options'     => array(
-					'Virtuoso',
-					'Signature Travel Network',
-					'Travel Leaders Network',
-					'Ensemble Travel Group',
-					'MAST Travel Network',
-					'WESTA',
-					'Other Consortia',
-				),
-				'host_agency_options'   => array(
-					'Avoya Travel',
-					'Travel Planners International (TPI)',
-					'OASIS Travel Network',
-					'KHM Travel Group',
-					'Nexion Travel Group',
-					'Cruise Planners',
-					'Dream Vacations',
-					'InteleTravel',
-					'Fora Travel',
-					'Outside Agents',
-					'Other Host',
-				),
-				'personal_sales_options' => array(
-					'$0-$250,000',
-					'$250,000-$500,000',
-					'$500,000-$750,000',
-					'$750,000-$1M',
-					'$1M-$1.5M',
-					'$1.5M-$2M',
-					'$2M-$5M',
-					'$5M-$10M',
-					'$10M+',
-				),
-				'agency_sales_options'  => array(
-					'$0-$250,000',
-					'$250,000-$500,000',
-					'$500,000-$1M',
-					'$1M-$3M',
-					'$3M-$5M',
-					'$5M-$10M',
-					'$10M-$15M',
-					'$15M-$20M',
-					'$20M+',
-				),
-				'countries'             => array(
-					'United States',
-					'Canada',
-					'United Kingdom',
-					'Australia',
-					'New Zealand',
-					'Germany',
-					'France',
-					'Italy',
-					'Spain',
-					'Switzerland',
-					'Mexico',
-					'United Arab Emirates',
-					'Singapore',
-					'Other',
-				),
+				$existing_cfg
 			);
+			$form_cfg['consortia_options']   = self::get_default_consortia_options();
+			$form_cfg['host_agency_options'] = self::get_default_host_agency_options();
+			$form_cfg['franchise_options']   = self::get_default_host_agency_options();
+			$form_cfg['spec_v2_aligned']     = 1;
 			update_option( self::OPT_FORM_CONFIG, $form_cfg );
 		}
 
@@ -441,6 +433,306 @@ class TPD_Tool_Settings {
 	public static function get_form_config() {
 		self::ensure_defaults();
 		return get_option( self::OPT_FORM_CONFIG, array() );
+	}
+
+	/**
+	 * Official Consortia Dropdown Options (13 options + Other)
+	 */
+	public static function get_default_consortia_options() {
+		return array(
+			'ABC Global Services',
+			'BCD',
+			'Ensemble Travel Group',
+			'Hickory Global Partners',
+			'Leisure Travel Alliance, Inc.',
+			'MAST Travel Network',
+			'NEST',
+			'Signature Travel Network',
+			'Travel Leaders Network',
+			'TRAVELSAVERS',
+			'Uniglobe Travel International',
+			'Virtuoso',
+			'WESTA',
+			'Other',
+		);
+	}
+
+	/**
+	 * Official Host Agency / Franchise Dropdown Options (52 hosts + Other)
+	 */
+	public static function get_default_host_agency_options() {
+		return array(
+			'1000 Mile Travel Group (Formerly MTravel)',
+			'AAA Host Agency',
+			'Altour',
+			'Andavo Travel',
+			'ATHome, Hosted by Atlas Travel',
+			'Avenue Two Travel',
+			'Avoya Travel Network',
+			'Brownell Travel',
+			'Cadence',
+			'CCRA Travel',
+			'Coastline Travel Advisors',
+			'Connoisseur Travel',
+			'Cruise Brothers',
+			'Cruise One',
+			'Cruise Planners',
+			'Cruise.com',
+			'Departure Lounge',
+			'Direct Travel',
+			'Dream Vacations',
+			"Dugan's Travels LLC",
+			'Envoyage',
+			'Expedia Cruises',
+			'Fora Travel',
+			'Frosch International Travel',
+			'Gifted Travel Network',
+			'Global Travel Collection',
+			'Incentive Connection Travel, Inc.',
+			'Independent by Liberty Travel',
+			'Inteletravel',
+			'KHM Travel Group',
+			'Largay Travel',
+			'Leisure Travel Alliance Central',
+			'Levarte Travel',
+			'Montecito Village Travel',
+			'NEST Plus',
+			'Nexion Travel Group',
+			'OASIS Travel Network',
+			'OutsideAgents.com',
+			'OvationNetwork',
+			'Pickles Travel Network',
+			'Plaza Travel',
+			'The Travel Society',
+			'Travel Edge',
+			'Travel Experts',
+			'Travel Planners International',
+			'Travel Quest Network',
+			'TravelStore',
+			'Travology',
+			'Uniglobe Travel Center',
+			'Vacation Planners',
+			'Valerie Wilson Travel, Inc.',
+			'WorldTravelService',
+			'Other',
+		);
+	}
+
+	/**
+	 * Official Grouped Destinations List (Includes all 5 African Sub-Regions + Major World Regions)
+	 */
+	public static function get_destinations_grouped() {
+		return array(
+			'Eastern Africa' => array(
+				'Burundi', 'Comoros', 'Djibouti', 'Eritrea', 'Ethiopia', 'Kenya',
+				'Madagascar', 'Malawi', 'Mauritius', 'Mayotte', 'Mozambique',
+				'Reunion', 'Rwanda', 'Seychelles', 'Somalia',
+				'Tanzania, United Republic of', 'Uganda', 'Zambia', 'Zimbabwe',
+			),
+			'Central Africa' => array(
+				'Angola', 'Cameroon', 'Central African Republic', 'Chad',
+				'Congo (Brazzaville)', 'Congo, Democratic Republic of the',
+				'Equatorial Guinea', 'Gabon', 'Sao Tome and Principe',
+			),
+			'Northern Africa' => array(
+				'Algeria', 'Egypt', 'Libyan Arab Jamahiriya', 'Morroco',
+				'South Sudan', 'Sudan', 'Tunisia', 'Western Sahara',
+			),
+			'Southern Africa' => array(
+				'Botswana', 'Eswatini', 'Lesotho', 'Namibia', 'South Africa',
+			),
+			'Western Africa' => array(
+				'Benin', 'Burkina Faso', 'Cape Verde', 'Gambia', 'Ghana',
+				'Guinea', 'Guinea-Bissau', 'Ivory Coast', 'Liberia', 'Mali',
+				'Mauritania', 'Niger', 'Nigeria', 'Saint Helena', 'Senegal',
+				'Sierra Leone', 'Togo',
+			),
+			'Europe & Mediterranean' => array(
+				'Western Europe', 'Mediterranean', 'Danube River', 'Italy', 'France',
+				'Spain', 'Portugal', 'Greece', 'Switzerland', 'United Kingdom & Ireland',
+				'Germany', 'Croatia', 'Iceland & Scandinavia', 'Central & Eastern Europe',
+			),
+			'Americas & Caribbean' => array(
+				'United States', 'Alaska', 'Hawaii', 'Canada', 'Caribbean',
+				'Mexico & Central America', 'South America', 'Galapagos',
+			),
+			'Asia, Pacific & Polar' => array(
+				'Japan & Asia', 'Southeast Asia', 'India & Indian Subcontinent',
+				'Middle East & Dubai', 'Australia & New Zealand', 'South Pacific',
+				'Antarctica & Polar',
+			),
+		);
+	}
+
+	/**
+	 * Flat Destinations List derived from grouped catalog
+	 */
+	public static function get_all_destinations_flat() {
+		$out = array();
+		foreach ( self::get_destinations_grouped() as $region => $places ) {
+			$out[] = $region;
+			foreach ( $places as $p ) {
+				$out[] = $p;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * Official 30 Supplier Types List
+	 */
+	public static function get_supplier_types_list() {
+		return array(
+			'Air Consolidators',
+			'Associations',
+			'Car Rental',
+			'Conferences / Events',
+			'Consortia',
+			'Cruise – Ocean',
+			'Cruise – River',
+			'Cruise – Expedition',
+			'Custom Land',
+			'Destination Management Company (DMC)',
+			'Domestic Air',
+			'Errors & Omissions Provider',
+			'Escorted Land',
+			'Franchise',
+			'Host Agency',
+			'Hotel / Resort',
+			'International Airline',
+			'Marketing / Branding',
+			'News / Media',
+			'Podcast',
+			'Rail / Train',
+			'Special Services / Miscellaneous',
+			"Technology (CRM’s, Itinerary Builders, etc.)",
+			'Theme Park',
+			'Tour Operator',
+			'Tourist Board / CVB',
+			'Transfer Company',
+			'Travel Attorney',
+			'Travel Education Center',
+			'Travel Protection / Travel Insurance',
+		);
+	}
+
+	/**
+	 * Official Travel Styles List
+	 */
+	public static function get_travel_styles_list() {
+		return array(
+			'Accessible',
+			'Adults Only',
+			'Adventure Travel',
+			'Air Travel',
+			'All Inclusive',
+			'Architecture',
+			'Arts & Culture',
+			'Babymoons',
+			'Bachelor Parties & Guys Getaways',
+			'Bachelorette Parties & Girls Getaways',
+			'Beach Vacations',
+			'Bespoke Travel',
+			'Business Travel',
+			'Car Travel',
+			'Casinos',
+			'Castles & Cathedrals',
+			'Christmas Markets',
+			'Climbing & Hiking & Backpacking',
+			'Couples & Romance',
+			'Cruises',
+			'Culinary & Foodie',
+			'Cycling',
+			'Destination Weddings',
+			'Disney Vacations',
+			'Dude Ranches',
+			'Eco-Tourism',
+			'Entertainment',
+			'Escorted Tours',
+			'Events',
+			'Expedition Cruises',
+			'Family Vacations',
+			'Festivals',
+			'Film & Broadcast',
+			'Fishing & Hunting',
+			'Food & Wine',
+			'LGBT Gay & Lesbian',
+			'Golf',
+			'Groups',
+			'Heritage',
+			'Historical Tours',
+			'Honeymoons',
+			'LGBT Honeymoons & Destination Weddings',
+			'Luxury',
+			'Luxury Cruises',
+			'Luxury Hotels',
+			'Meetings & Incentives',
+			'Military',
+			'Motorcoach Tours',
+			'Museums',
+			'National Parks',
+			'Nature',
+			'Nightlife',
+			'Ocean Cruises',
+			'Outdoor Activities & Sports',
+			'Overwater Bungalows',
+			'Pet Vacations',
+			'Rail & Train',
+			'Religious',
+			'Repositioning Cruises',
+			'River Cruises',
+			'Safari',
+			'Sailing & Boating',
+			'Scuba Diving',
+			'Singles & Solo',
+			'Ski & Winter',
+			'Small Ship Cruises',
+			'Spa & Fitness',
+			'Special Needs',
+			'Sports Travel',
+			'Student Groups',
+			'Sustainable Travel',
+			'Theater & Music',
+			'Theme Parks',
+			'Transatlantic Cruises',
+			'Universal Parks & Resort Vacations',
+			'Vacation Rentals',
+			'Villas',
+			'Wellness',
+			'World Cruises',
+			'Yacht Charters',
+		);
+	}
+
+	/**
+	 * Standard International Phone Country Codes
+	 */
+	public static function get_phone_country_codes() {
+		return array(
+			'+1'   => 'US / Canada (+1)',
+			'+44'  => 'United Kingdom (+44)',
+			'+61'  => 'Australia (+61)',
+			'+64'  => 'New Zealand (+64)',
+			'+33'  => 'France (+33)',
+			'+49'  => 'Germany (+49)',
+			'+39'  => 'Italy (+39)',
+			'+34'  => 'Spain (+34)',
+			'+351' => 'Portugal (+351)',
+			'+41'  => 'Switzerland (+41)',
+			'+31'  => 'Netherlands (+31)',
+			'+353' => 'Ireland (+353)',
+			'+52'  => 'Mexico (+52)',
+			'+55'  => 'Brazil (+55)',
+			'+27'  => 'South Africa (+27)',
+			'+254' => 'Kenya (+254)',
+			'+20'  => 'Egypt (+20)',
+			'+212' => 'Morocco (+212)',
+			'+971' => 'UAE (+971)',
+			'+65'  => 'Singapore (+65)',
+			'+81'  => 'Japan (+81)',
+			'+91'  => 'India (+91)',
+			'+92'  => 'Pakistan (+92)',
+		);
 	}
 
 	public static function get_custom_fields( $target = 'all' ) {
@@ -1031,12 +1323,22 @@ class TPD_Tool_Settings {
 		$cfg['supplier_title']        = isset( $_POST['supplier_title'] ) ? sanitize_text_field( wp_unslash( $_POST['supplier_title'] ) ) : $cfg['supplier_title'];
 		$cfg['supplier_subtitle']     = isset( $_POST['supplier_subtitle'] ) ? sanitize_text_field( wp_unslash( $_POST['supplier_subtitle'] ) ) : $cfg['supplier_subtitle'];
 		$cfg['require_accreditation'] = ! empty( $_POST['require_accreditation'] ) ? 1 : 0;
+		if ( isset( $_POST['terms_url'] ) ) {
+			$cfg['terms_url'] = esc_url_raw( wp_unslash( $_POST['terms_url'] ) );
+		}
+		if ( isset( $_POST['privacy_url'] ) ) {
+			$cfg['privacy_url'] = esc_url_raw( wp_unslash( $_POST['privacy_url'] ) );
+		}
+		if ( isset( $_POST['google_places_api_key'] ) ) {
+			$cfg['google_places_api_key'] = sanitize_text_field( wp_unslash( $_POST['google_places_api_key'] ) );
+		}
 
 		$list_fields = array(
 			'advisor_roles',
 			'agency_structures',
 			'consortia_options',
 			'host_agency_options',
+			'franchise_options',
 			'personal_sales_options',
 			'agency_sales_options',
 			'countries',
@@ -1408,8 +1710,8 @@ class TPD_Tool_Settings {
 			wp_send_json_error( array( 'message' => __( 'The current password you entered is incorrect.', 'tpd-tool' ) ) );
 		}
 
-		if ( empty( $new_pass ) || strlen( $new_pass ) < 8 ) {
-			wp_send_json_error( array( 'message' => __( 'New password must be at least 8 characters long.', 'tpd-tool' ) ) );
+		if ( empty( $new_pass ) || strlen( $new_pass ) < 8 || ! preg_match( '/[A-Z]/', $new_pass ) || ! preg_match( '/[a-z]/', $new_pass ) || ! preg_match( '/[0-9]/', $new_pass ) ) {
+			wp_send_json_error( array( 'message' => __( 'New password must be at least 8 characters and include at least 1 uppercase letter, 1 lowercase letter, and 1 number.', 'tpd-tool' ) ) );
 		}
 		if ( $new_pass !== $confirm ) {
 			wp_send_json_error( array( 'message' => __( 'New passwords do not match.', 'tpd-tool' ) ) );
@@ -1435,7 +1737,67 @@ class TPD_Tool_Settings {
 	}
 
 	/**
-	 * AJAX: User Self-Service Account Deletion
+	 * Verify password against primary or portal-specific hashes for the given user.
+	 */
+	private static function verify_user_password_any_portal( $user, $password ) {
+		if ( ! $user || '' === (string) $password ) {
+			return false;
+		}
+		if ( wp_check_password( $password, $user->user_pass, $user->ID ) ) {
+			return true;
+		}
+		foreach ( array( 'tpd_advisor_password_hash', 'tpd_supplier_password_hash' ) as $mk ) {
+			$h = get_user_meta( $user->ID, $mk, true );
+			if ( ! empty( $h ) && wp_check_password( $password, $h, $user->ID ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * AJAX: Delete Public Advisor Profile Only (keeps WP user account active)
+	 */
+	public static function ajax_delete_own_profile() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+		$user_id = get_current_user_id();
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
+		}
+
+		$password  = isset( $_POST['current_password'] ) ? (string) wp_unslash( $_POST['current_password'] ) : ( isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : '' );
+		$confirmed = ! empty( $_POST['confirm_delete'] );
+		$user      = get_userdata( $user_id );
+
+		if ( ! $confirmed ) {
+			wp_send_json_error( array( 'message' => __( 'Please confirm that you want to delete your directory profile.', 'tpd-tool' ) ) );
+		}
+		if ( ! self::verify_user_password_any_portal( $user, $password ) ) {
+			wp_send_json_error( array( 'message' => __( 'Incorrect password. Please enter your current password to delete your profile.', 'tpd-tool' ) ) );
+		}
+
+		$linked = get_posts( array(
+			'post_type'      => 'travel_advisor',
+			'posts_per_page' => -1,
+			'meta_key'       => 'tpd_assigned_user',
+			'meta_value'     => $user_id,
+			'fields'         => 'ids',
+		) );
+		foreach ( $linked as $pid ) {
+			wp_delete_post( $pid, true );
+		}
+
+		delete_user_meta( $user_id, 'tpd_profile_handle' );
+		delete_user_meta( $user_id, 'tpd_bio_title' );
+		delete_user_meta( $user_id, 'tpd_bio' );
+
+		wp_send_json_success( array(
+			'message' => __( 'Your public Travel Advisor directory profile has been removed. Your account login remains active.', 'tpd-tool' ),
+		) );
+	}
+
+	/**
+	 * AJAX: User Self-Service Account Deletion (Requires Password + Explicit Confirmation)
 	 */
 	public static function ajax_delete_own_account() {
 		check_ajax_referer( 'tpd_nonce', 'nonce' );
@@ -1445,6 +1807,17 @@ class TPD_Tool_Settings {
 		}
 		if ( current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => 'Administrator accounts cannot be deleted from the frontend portal.' ) );
+		}
+
+		$password  = isset( $_POST['current_password'] ) ? (string) wp_unslash( $_POST['current_password'] ) : ( isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : '' );
+		$confirmed = ! empty( $_POST['confirm_delete'] );
+		$user      = get_userdata( $user_id );
+
+		if ( ! $confirmed ) {
+			wp_send_json_error( array( 'message' => __( 'Please confirm permanent account deletion.', 'tpd-tool' ) ) );
+		}
+		if ( ! self::verify_user_password_any_portal( $user, $password ) ) {
+			wp_send_json_error( array( 'message' => __( 'Incorrect password. Enter your current password to permanently delete your account.', 'tpd-tool' ) ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/user.php';

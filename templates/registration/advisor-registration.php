@@ -8,12 +8,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$form_cfg     = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_form_config() : array();
-$plans        = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_plans( 'advisor' ) : array();
-$payments     = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_payment_settings() : array();
-$steps_mode   = isset( $form_cfg['advisor_steps'] ) && 2 === (int) $form_cfg['advisor_steps'] ? 2 : 3;
-$currency_sym = isset( $payments['currency_symbol'] ) ? $payments['currency_symbol'] : '$';
-$countries    = ! empty( $form_cfg['countries'] ) ? $form_cfg['countries'] : array( 'United States', 'Canada', 'United Kingdom', 'Australia', 'Germany', 'France', 'Italy', 'Spain', 'Mexico', 'Other' );
+$form_cfg      = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_form_config() : array();
+$plans         = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_plans( 'advisor' ) : array();
+$payments      = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_payment_settings() : array();
+$steps_mode    = isset( $form_cfg['advisor_steps'] ) && 2 === (int) $form_cfg['advisor_steps'] ? 2 : 3;
+$currency_sym  = isset( $payments['currency_symbol'] ) ? $payments['currency_symbol'] : '$';
+$countries     = ! empty( $form_cfg['countries'] ) ? $form_cfg['countries'] : array( 'United States', 'Canada', 'United Kingdom', 'Australia', 'Germany', 'France', 'Italy', 'Spain', 'Mexico', 'Other' );
+$phone_codes   = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_phone_country_codes() : array( '+1' => 'US / Canada (+1)' );
+$roles_opts    = ! empty( $form_cfg['advisor_roles'] ) ? $form_cfg['advisor_roles'] : array( 'Agency Owner', 'Travel Advisor - Independent Contractor', 'Travel Advisor - Employee', 'Agency Manager/Leader', 'Other' );
+$struct_opts   = ! empty( $form_cfg['agency_structures'] ) ? $form_cfg['agency_structures'] : array( 'Independent Agency (no host)', 'Host Agency', 'Hosted Agency', 'Franchise', 'Other' );
+$pers_sales    = ! empty( $form_cfg['personal_sales_options'] ) ? $form_cfg['personal_sales_options'] : array( '$0-$250,000', '$250,000-$500,000', '$500,000-$750,000', '$750,000-$1M', '$1M-$1.5M', '$1.5M-$2M', '$2M-$5M', '$5M-$10M', '$10M+' );
+$ag_sales      = ! empty( $form_cfg['agency_sales_options'] ) ? $form_cfg['agency_sales_options'] : array( '$0-$250,000', '$250,000-$500,000', '$500,000-$1M', '$1M-$3M', '$3M-$5M', '$5M-$10M', '$10M-$15M', '$15M-$20M', '$20M+' );
+$consort_opts  = ! empty( $form_cfg['consortia_options'] ) ? (array) $form_cfg['consortia_options'] : TPD_Tool_Settings::get_default_consortia_options();
+$host_opts     = ! empty( $form_cfg['host_agency_options'] ) ? (array) $form_cfg['host_agency_options'] : TPD_Tool_Settings::get_default_host_agency_options();
+$franch_opts   = ! empty( $form_cfg['franchise_options'] ) ? (array) $form_cfg['franchise_options'] : TPD_Tool_Settings::get_default_host_agency_options();
+foreach ( array( 'roles_opts', 'struct_opts', 'consort_opts', 'host_opts', 'franch_opts' ) as $opt_var ) {
+	if ( ! in_array( 'Other', $$opt_var, true ) ) {
+		${$opt_var}[] = 'Other';
+	}
+}
+$terms_url     = ! empty( $form_cfg['terms_url'] ) ? $form_cfg['terms_url'] : home_url( '/terms-and-conditions/' );
+$privacy_url   = ! empty( $form_cfg['privacy_url'] ) ? $form_cfg['privacy_url'] : home_url( '/privacy-policy/' );
+$gplaces_key   = ! empty( $form_cfg['google_places_api_key'] ) ? $form_cfg['google_places_api_key'] : '';
+$turnstile_key = ! empty( $form_cfg['turnstile_site_key'] ) && ! empty( $form_cfg['turnstile_secret_key'] ) ? $form_cfg['turnstile_site_key'] : '';
+$captcha_ch    = TPD_Tool_Registration::generate_captcha_challenge();
 
 $is_standalone = ! did_action( 'wp_head' );
 if ( $is_standalone ) {
@@ -159,27 +177,35 @@ if ( $is_standalone ) {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: center;
-		padding: 48px 32px;
-		background: #ffffff;
+		justify-content: flex-start;
+		padding: 48px 32px 56px;
+		background: #f8fafc;
 		box-sizing: border-box;
 	}
 	.tpd-split-card-wrap {
 		width: 100%;
-		max-width: 680px;
+		max-width: 700px;
 	}
 	.tpd-split-card {
 		background: #ffffff;
 		border-radius: 14px;
-		padding: 40px 46px;
-		box-shadow: 0 10px 40px rgba(1, 50, 67, 0.07);
-		border: 1px solid #f1f5f9;
+		padding: 38px 46px;
+		box-shadow: 0 12px 36px rgba(1, 50, 67, 0.08);
+		border: 1px solid #e2e8f0;
+	}
+	.tpd-pane-kicker {
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #00798c;
+		margin: 0 0 6px;
 	}
 	.tpd-pane-heading {
-		font-size: 16px;
-		font-weight: 600;
-		color: #00798c;
-		margin: 0 0 26px;
+		font-size: 18px;
+		font-weight: 700;
+		color: #013243;
+		margin: 0 0 24px;
 	}
 	.tpd-step-pane {
 		display: none;
@@ -195,43 +221,123 @@ if ( $is_standalone ) {
 	.tpd-f-row-2 {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 28px;
-		margin-bottom: 22px;
+		gap: 26px;
+		align-items: start;
+		margin-bottom: 20px;
 	}
 	.tpd-f-group {
 		display: flex;
 		flex-direction: column;
-		margin-bottom: 22px;
+		margin-bottom: 20px;
 	}
 	.tpd-f-row-2 .tpd-f-group {
 		margin-bottom: 0;
 	}
-	.tpd-f-group label {
+	.tpd-f-group > label,
+	.tpd-f-label {
 		font-size: 13.5px;
 		font-weight: 600;
 		color: #00798c;
-		margin-bottom: 6px;
+		margin-bottom: 5px;
+		display: block;
 	}
-	.tpd-line-input,
-	.tpd-line-select {
-		border: none;
-		border-bottom: 1.5px solid #334155;
-		border-radius: 0;
-		padding: 10px 2px;
-		font-size: 14px;
-		color: #0f172a;
-		background: transparent;
+	form.tpd-reg-form input.tpd-line-input,
+	form.tpd-reg-form select.tpd-line-select {
+		border: none !important;
+		border-bottom: 1.5px solid #cbd5e1 !important;
+		border-radius: 0 !important;
+		padding: 9px 2px !important;
+		font-size: 14px !important;
+		line-height: 1.4 !important;
+		color: #0f172a !important;
+		background: transparent !important;
 		width: 100%;
-		outline: none;
+		height: auto !important;
+		min-height: 40px;
+		outline: none !important;
+		box-shadow: none !important;
 		transition: border-color 0.2s;
 		box-sizing: border-box;
 	}
-	.tpd-line-input::placeholder {
+	form.tpd-reg-form input.tpd-line-input::placeholder {
 		color: #94a3b8;
+		opacity: 1;
 	}
-	.tpd-line-input:focus,
-	.tpd-line-select:focus {
-		border-bottom-color: #00798c;
+	form.tpd-reg-form input.tpd-line-input:focus,
+	form.tpd-reg-form select.tpd-line-select:focus {
+		border-bottom-color: #00798c !important;
+	}
+	/* Horizontal Checkbox + Control Rows (matches classic Step 2 layout) */
+	.tpd-check-select-list {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		margin: 18px 0 22px;
+	}
+	.tpd-check-select-row {
+		display: grid;
+		grid-template-columns: minmax(175px, 0.44fr) 1fr;
+		gap: 18px;
+		align-items: start;
+		min-height: 44px;
+		padding: 4px 0;
+	}
+	.tpd-check-select-left {
+		display: flex;
+		align-items: center;
+		gap: 11px;
+		min-height: 40px;
+		font-size: 13.5px;
+		font-weight: 600;
+		color: #013243;
+		cursor: pointer;
+		margin: 0 !important;
+		user-select: none;
+	}
+	.tpd-check-select-left input[type="checkbox"],
+	input.tpd-teal-checkbox {
+		appearance: none;
+		-webkit-appearance: none;
+		width: 18px !important;
+		height: 18px !important;
+		min-width: 18px;
+		border: 1.5px solid #94a3b8 !important;
+		border-radius: 4px !important;
+		background: #ffffff !important;
+		cursor: pointer;
+		position: relative;
+		margin: 0 !important;
+		transition: all 0.15s ease;
+		flex-shrink: 0;
+	}
+	.tpd-check-select-left input[type="checkbox"]:checked,
+	input.tpd-teal-checkbox:checked {
+		background: #00798c !important;
+		border-color: #00798c !important;
+	}
+	.tpd-check-select-left input[type="checkbox"]:checked::after,
+	input.tpd-teal-checkbox:checked::after {
+		content: '';
+		position: absolute;
+		left: 5px;
+		top: 2px;
+		width: 4px;
+		height: 9px;
+		border: solid #ffffff;
+		border-width: 0 2px 2px 0;
+		transform: rotate(45deg);
+	}
+	.tpd-check-select-right {
+		min-height: 40px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+	.tpd-check-placeholder-hint {
+		font-size: 12.5px;
+		color: #94a3b8;
+		padding: 9px 2px;
+		border-bottom: 1px dashed #e2e8f0;
 	}
 	.tpd-btn-teal-outline {
 		display: inline-flex;
@@ -281,8 +387,11 @@ if ( $is_standalone ) {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
 		margin-top: 22px;
 		padding-top: 14px;
+		border-top: 1px solid #f1f5f9;
 		font-size: 13px;
 		color: #013243;
 		font-weight: 600;
@@ -295,9 +404,10 @@ if ( $is_standalone ) {
 	.tpd-bottom-switch-bar {
 		display: block;
 		width: 100%;
-		margin-top: 22px;
+		margin-top: 20px;
 		padding: 13px 20px;
 		text-align: center;
+		background: #ffffff;
 		border: 1.5px solid #00798c;
 		border-radius: 5px;
 		color: #00798c;
@@ -356,6 +466,7 @@ if ( $is_standalone ) {
 		.tpd-v-step { padding-bottom: 0; }
 		.tpd-v-step::after { display: none; }
 		.tpd-f-row-2 { grid-template-columns: 1fr; gap: 18px; }
+		.tpd-check-select-row { grid-template-columns: 1fr; gap: 6px; }
 		.tpd-split-card { padding: 28px 22px; }
 	}
 </style>
@@ -454,6 +565,7 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 				<form id="tpd-advisor-registration-form" class="tpd-reg-form" method="post" novalidate>
 					<input type="hidden" name="action" value="tpd_register_advisor">
 					<input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'tpd_nonce' ) ); ?>">
+					<input type="hidden" name="tpd_form_submitted" value="1">
 					<input type="hidden" name="confirm_cross_role" id="tpd_adv_confirm_cross_role" value="<?php echo $is_logged_in_supplier ? '1' : '0'; ?>">
 
 					<!-- Cross-Role Detection Prompt Banner -->
@@ -487,6 +599,7 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 
 					<!-- STEP 1: TELL US ABOUT YOURSELF -->
 					<div class="tpd-step-pane tpd-wizard-pane active" data-step="1" data-step-pane="1">
+						<p class="tpd-pane-kicker"><?php esc_html_e( 'Advisor Registration', 'tpd-tool' ); ?></p>
 						<h3 class="tpd-pane-heading"><?php esc_html_e( 'Tell Us About Yourself', 'tpd-tool' ); ?></h3>
 
 						<div class="tpd-f-row-2">
@@ -503,11 +616,18 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 						<div class="tpd-f-row-2">
 							<div class="tpd-f-group">
 								<label><?php esc_html_e( 'Phone Number *', 'tpd-tool' ); ?></label>
-								<input type="tel" name="phone" id="tpd_adv_phone" required value="<?php echo esc_attr( $prefill_phone ); ?>" placeholder="<?php esc_attr_e( 'Enter Phone Number Here', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<div style="display:flex; gap:10px; align-items:flex-end;">
+									<select name="phone_country_code" class="tpd-line-select" style="width:94px; flex-shrink:0;" aria-label="<?php esc_attr_e( 'Phone Country Code', 'tpd-tool' ); ?>">
+										<?php foreach ( $phone_codes as $dial => $dial_lbl ) : ?>
+											<option value="<?php echo esc_attr( $dial ); ?>" <?php selected( $dial, '+1' ); ?>><?php echo esc_html( $dial . ' ' . preg_replace( '/\s*\([^)]*\)/', '', $dial_lbl ) ); ?></option>
+										<?php endforeach; ?>
+									</select>
+									<input type="tel" name="phone" id="tpd_adv_phone" required value="<?php echo esc_attr( $prefill_phone ); ?>" placeholder="<?php esc_attr_e( 'Enter Phone Number', 'tpd-tool' ); ?>" class="tpd-line-input" style="flex:1;">
+								</div>
 							</div>
 							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Username *', 'tpd-tool' ); ?></label>
-								<input type="text" name="username" id="tpd_adv_username" required value="<?php echo esc_attr( $prefill_username ); ?>" placeholder="<?php esc_attr_e( 'Example: TravelPro123', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<label><?php esc_html_e( 'Email Address *', 'tpd-tool' ); ?></label>
+								<input type="email" name="email" id="tpd_adv_email" required value="<?php echo esc_attr( $prefill_email ); ?>" placeholder="<?php esc_attr_e( 'Enter Email Address', 'tpd-tool' ); ?>" class="tpd-line-input">
 							</div>
 						</div>
 
@@ -517,9 +637,18 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 								<input type="text" name="profile_handle" id="tpd_adv_handle" required value="<?php echo esc_attr( $prefill_username ); ?>" placeholder="<?php esc_attr_e( 'Example: JaneDoe1', 'tpd-tool' ); ?>" class="tpd-line-input">
 							</div>
 							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Email Address *', 'tpd-tool' ); ?></label>
-								<input type="email" name="email" id="tpd_adv_email" required value="<?php echo esc_attr( $prefill_email ); ?>" placeholder="<?php esc_attr_e( 'Enter Email Address', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<label><?php esc_html_e( 'Username *', 'tpd-tool' ); ?></label>
+								<input type="text" name="username" id="tpd_adv_username" required value="<?php echo esc_attr( $prefill_username ); ?>" placeholder="<?php esc_attr_e( 'Example: TravelPro123', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<small id="tpd-adv-username-status" style="display:none; font-size:11.5px; margin-top:4px; font-weight:600;"></small>
 							</div>
+						</div>
+
+						<div class="tpd-f-group">
+							<label><?php esc_html_e( 'Advisor Location *', 'tpd-tool' ); ?></label>
+							<input type="text" name="location" id="tpd_advisor_location_input" required placeholder="<?php esc_attr_e( 'Enter street address, city, state', 'tpd-tool' ); ?>" class="tpd-line-input" autocomplete="street-address">
+							<small style="color:#64748b; font-size:11.5px; margin-top:5px;">
+								<i class="fa-solid fa-location-dot" style="color:#00798c;"></i> <?php esc_html_e( 'Note: for location services only, will not be displayed.', 'tpd-tool' ); ?>
+							</small>
 						</div>
 
 						<div style="margin-top:28px;">
@@ -529,81 +658,193 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 						</div>
 					</div>
 
-					<!-- STEP 2: ADVISOR REGISTRATION (AGENCY & CREDENTIALS) -->
+					<!-- STEP 2: ADVISOR REGISTRATION (Classic Single-Column + Horizontal Checkbox/Dropdown Layout) -->
 					<div class="tpd-step-pane tpd-wizard-pane" data-step="2" data-step-pane="2">
-						<h3 class="tpd-pane-heading"><?php esc_html_e( 'Advisor Registration — Agency & Credentials', 'tpd-tool' ); ?></h3>
+						<p class="tpd-pane-kicker"><?php esc_html_e( 'Advisor Registration', 'tpd-tool' ); ?></p>
+
+						<div class="tpd-f-group">
+							<label><?php esc_html_e( 'Agency Name *', 'tpd-tool' ); ?></label>
+							<input type="text" name="agency_name" required placeholder="<?php esc_attr_e( 'Enter Agency Name', 'tpd-tool' ); ?>" class="tpd-line-input">
+						</div>
+
+						<div class="tpd-f-group">
+							<label><?php esc_html_e( 'Advisor Country *', 'tpd-tool' ); ?></label>
+							<select name="country" class="tpd-line-select" required>
+								<option value=""><?php esc_html_e( 'Select Country', 'tpd-tool' ); ?></option>
+								<?php foreach ( $countries as $c_name ) : ?>
+									<option value="<?php echo esc_attr( $c_name ); ?>"><?php echo esc_html( $c_name ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+
+						<div class="tpd-f-group">
+							<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+								<label style="margin-bottom:0;"><?php esc_html_e( 'Agency Address *', 'tpd-tool' ); ?></label>
+								<button type="button" id="tpd-btn-same-address" style="background:#f0fdfa; color:#00798c; border:1px solid #99f6e4; border-radius:6px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer;">
+									<i class="fa-solid fa-copy"></i> <?php esc_html_e( 'Same address as advisor', 'tpd-tool' ); ?>
+								</button>
+							</div>
+							<input type="text" name="agency_address" id="tpd_agency_address_input" required placeholder="<?php esc_attr_e( 'Enter Agency Address', 'tpd-tool' ); ?>" class="tpd-line-input" style="margin-top:4px;">
+						</div>
+
+						<div class="tpd-f-group">
+							<label><?php esc_html_e( 'When did you become a travel advisor?', 'tpd-tool' ); ?></label>
+							<select name="years_experience" class="tpd-line-select">
+								<option value=""><?php esc_html_e( 'Select Year', 'tpd-tool' ); ?></option>
+								<?php for ( $yr = (int) gmdate( 'Y' ); $yr >= 1975; $yr-- ) : ?>
+									<option value="<?php echo esc_attr( $yr ); ?>"><?php echo esc_html( $yr ); ?></option>
+								<?php endfor; ?>
+							</select>
+						</div>
+
+						<div class="tpd-f-group">
+							<label><?php esc_html_e( 'Select your role in the agency *', 'tpd-tool' ); ?></label>
+							<select name="business_structure" id="tpd_adv_role_select" class="tpd-line-select" required>
+								<option value=""><?php esc_html_e( 'Select Your Role', 'tpd-tool' ); ?></option>
+								<?php foreach ( $roles_opts as $ro ) : ?>
+									<option value="<?php echo esc_attr( $ro ); ?>"><?php echo esc_html( $ro ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<input type="text" name="role_other" id="tpd_adv_role_other" placeholder="<?php esc_attr_e( 'Please enter your role *', 'tpd-tool' ); ?>" class="tpd-line-input" style="display:none; margin-top:8px;">
+						</div>
+
+						<div class="tpd-f-group">
+							<label><?php esc_html_e( 'Select your business structure *', 'tpd-tool' ); ?></label>
+							<select name="agency_structure" id="tpd_adv_structure_select" class="tpd-line-select" required>
+								<option value=""><?php esc_html_e( 'Select Business Structure', 'tpd-tool' ); ?></option>
+								<?php foreach ( $struct_opts as $so ) : ?>
+									<option value="<?php echo esc_attr( $so ); ?>"><?php echo esc_html( $so ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<input type="text" name="agency_structure_other" id="tpd_adv_structure_other" placeholder="<?php esc_attr_e( 'Please enter your business structure *', 'tpd-tool' ); ?>" class="tpd-line-input" style="display:none; margin-top:8px;">
+						</div>
 
 						<div class="tpd-f-row-2">
 							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Agency / Company Name *', 'tpd-tool' ); ?></label>
-								<input type="text" name="agency_name" required placeholder="<?php esc_attr_e( 'Enter Agency Name', 'tpd-tool' ); ?>" class="tpd-line-input">
-							</div>
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Country *', 'tpd-tool' ); ?></label>
-								<select name="country" class="tpd-line-select" required>
-									<option value=""><?php esc_html_e( 'Select Country', 'tpd-tool' ); ?></option>
-									<?php foreach ( $countries as $c_name ) : ?>
-										<option value="<?php echo esc_attr( $c_name ); ?>" <?php selected( $c_name, 'United States' ); ?>><?php echo esc_html( $c_name ); ?></option>
+								<label><?php esc_html_e( 'How many advisors are part of your agency? *', 'tpd-tool' ); ?></label>
+								<select name="agency_advisors_count" class="tpd-line-select" required>
+									<option value=""><?php esc_html_e( 'Select Agency Size', 'tpd-tool' ); ?></option>
+									<?php foreach ( array( 'Just me', '2-5', '6-9', '10-24', '25-50', '50-99', '100+' ) as $ac ) : ?>
+										<option value="<?php echo esc_attr( $ac ); ?>"><?php echo esc_html( $ac ); ?></option>
 									<?php endforeach; ?>
 								</select>
 							</div>
-						</div>
-
-						<div class="tpd-f-row-2">
 							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'City & State / Province *', 'tpd-tool' ); ?></label>
-								<input type="text" name="location" id="tpd_advisor_location_input" required placeholder="<?php esc_attr_e( 'e.g. Miami, FL', 'tpd-tool' ); ?>" class="tpd-line-input">
-							</div>
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Street Address (Not Publicized)', 'tpd-tool' ); ?></label>
-								<input type="text" name="agency_address" id="tpd_agency_address_input" placeholder="<?php esc_attr_e( 'Enter Street Address', 'tpd-tool' ); ?>" class="tpd-line-input">
-							</div>
-						</div>
-
-						<div class="tpd-f-row-2">
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'When did you begin in the travel industry? *', 'tpd-tool' ); ?></label>
-								<select name="years_experience" class="tpd-line-select" required>
-									<?php for ( $yr = (int) gmdate( 'Y' ); $yr >= 1980; $yr-- ) : ?>
-										<option value="<?php echo esc_attr( $yr ); ?>" <?php selected( $yr, 2018 ); ?>><?php echo esc_html( $yr ); ?></option>
-									<?php endfor; ?>
-								</select>
-							</div>
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'How many clients do you book per year? *', 'tpd-tool' ); ?></label>
-								<select name="clients_per_year" class="tpd-line-select" required>
-									<option value="1 to 50">1 to 50</option>
-									<option value="51 to 100">51 to 100</option>
-									<option value="101 to 250">101 to 250</option>
+								<label><?php esc_html_e( 'How many clients do you book per year?', 'tpd-tool' ); ?></label>
+								<select name="clients_per_year" class="tpd-line-select">
+									<option value=""><?php esc_html_e( 'Select Client Count', 'tpd-tool' ); ?></option>
+									<option value="1-50">1-50</option>
+									<option value="51-100">51-100</option>
+									<option value="101-250">101-250</option>
 									<option value="250+">250+</option>
 								</select>
 							</div>
 						</div>
 
-						<div class="tpd-f-row-2">
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Previous Year (GROSS) Travel Sales Volume *', 'tpd-tool' ); ?></label>
-								<select name="sales_volume" class="tpd-line-select" required>
-									<option value="$0 - $100,000">$0 - $100,000</option>
-									<option value="$100,000 - $250,000">$100,000 - $250,000</option>
-									<option value="$250,000 - $500,000">$250,000 - $500,000</option>
-									<option value="$500,000 - $1,000,000">$500,000 - $1,000,000</option>
-									<option value="$1,000,000+">$1,000,000+</option>
-								</select>
-							</div>
-							<div class="tpd-f-group">
-								<label><?php esc_html_e( 'Host Agency / Consortia Affiliation', 'tpd-tool' ); ?></label>
-								<input type="text" name="host_agency" placeholder="<?php esc_attr_e( 'e.g. Virtuoso, KHM Travel, Independent', 'tpd-tool' ); ?>" class="tpd-line-input">
-							</div>
+						<div class="tpd-f-group">
+							<label><?php esc_html_e( 'What is your PERSONAL estimated annual sales volume for this year? *', 'tpd-tool' ); ?></label>
+							<select name="sales_volume" class="tpd-line-select" required>
+								<option value=""><?php esc_html_e( 'Select Personal Sales Volume', 'tpd-tool' ); ?></option>
+								<?php foreach ( $pers_sales as $ps ) : ?>
+									<option value="<?php echo esc_attr( $ps ); ?>"><?php echo esc_html( $ps ); ?></option>
+								<?php endforeach; ?>
+							</select>
 						</div>
 
 						<div class="tpd-f-group">
-							<label><?php esc_html_e( 'Industry Certifications (Optional)', 'tpd-tool' ); ?></label>
-							<div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:6px;">
-								<input type="text" name="clia_num" placeholder="CLIA #" class="tpd-line-input">
-								<input type="text" name="iata_num" placeholder="IATA #" class="tpd-line-input">
-								<input type="text" name="arc_num" placeholder="ARC #" class="tpd-line-input">
-								<input type="text" name="true_num" placeholder="TRUE #" class="tpd-line-input">
+							<label><?php esc_html_e( 'What is your AGENCY estimated annual sales volume for this year? *', 'tpd-tool' ); ?></label>
+							<select name="agency_sales_volume" class="tpd-line-select" required>
+								<option value=""><?php esc_html_e( 'Select Agency Sales Volume', 'tpd-tool' ); ?></option>
+								<?php foreach ( $ag_sales as $as ) : ?>
+									<option value="<?php echo esc_attr( $as ); ?>"><?php echo esc_html( $as ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+
+						<!-- Horizontal Checkbox + Control List (Matches Old Screenshot Layout) -->
+						<div class="tpd-check-select-list">
+							<!-- Consortia -->
+							<div class="tpd-check-select-row">
+								<label class="tpd-check-select-left">
+									<input type="checkbox" name="has_consortia" value="1" class="tpd-teal-checkbox tpd-toggle-affiliation" data-target="tpd-wrap-consortia">
+									<span><?php esc_html_e( 'Consortia', 'tpd-tool' ); ?></span>
+								</label>
+								<div class="tpd-check-select-right">
+									<div id="tpd-wrap-consortia" style="display:none;">
+										<select name="consortia" class="tpd-line-select tpd-other-toggle-select" data-other-input="tpd_adv_consortia_other">
+											<option value=""><?php esc_html_e( 'Select Consortia', 'tpd-tool' ); ?></option>
+											<?php foreach ( $consort_opts as $co ) : ?>
+												<option value="<?php echo esc_attr( $co ); ?>"><?php echo esc_html( $co ); ?></option>
+											<?php endforeach; ?>
+										</select>
+										<input type="text" name="consortia_other" id="tpd_adv_consortia_other" placeholder="<?php esc_attr_e( 'Please enter your consortia', 'tpd-tool' ); ?>" class="tpd-line-input" style="display:none; margin-top:8px;">
+									</div>
+								</div>
+							</div>
+
+							<!-- Host Agency -->
+							<div class="tpd-check-select-row">
+								<label class="tpd-check-select-left">
+									<input type="checkbox" name="has_host" value="1" class="tpd-teal-checkbox tpd-toggle-affiliation" data-target="tpd-wrap-host">
+									<span><?php esc_html_e( 'Host Agency', 'tpd-tool' ); ?></span>
+								</label>
+								<div class="tpd-check-select-right">
+									<div id="tpd-wrap-host" style="display:none;">
+										<select name="host_agency" class="tpd-line-select tpd-other-toggle-select" data-other-input="tpd_adv_host_other">
+											<option value=""><?php esc_html_e( 'Select Host Agency', 'tpd-tool' ); ?></option>
+											<?php foreach ( $host_opts as $ho ) : ?>
+												<option value="<?php echo esc_attr( $ho ); ?>"><?php echo esc_html( $ho ); ?></option>
+											<?php endforeach; ?>
+										</select>
+										<input type="text" name="host_agency_other" id="tpd_adv_host_other" placeholder="<?php esc_attr_e( 'Please enter your host agency', 'tpd-tool' ); ?>" class="tpd-line-input" style="display:none; margin-top:8px;">
+									</div>
+								</div>
+							</div>
+
+							<!-- Franchise -->
+							<div class="tpd-check-select-row">
+								<label class="tpd-check-select-left">
+									<input type="checkbox" name="has_franchise" value="1" class="tpd-teal-checkbox tpd-toggle-affiliation" data-target="tpd-wrap-franchise">
+									<span><?php esc_html_e( 'Franchise', 'tpd-tool' ); ?></span>
+								</label>
+								<div class="tpd-check-select-right">
+									<div id="tpd-wrap-franchise" style="display:none;">
+										<select name="franchise" class="tpd-line-select tpd-other-toggle-select" data-other-input="tpd_adv_franchise_other">
+											<option value=""><?php esc_html_e( 'Select Franchise', 'tpd-tool' ); ?></option>
+											<?php foreach ( $franch_opts as $fo ) : ?>
+												<option value="<?php echo esc_attr( $fo ); ?>"><?php echo esc_html( $fo ); ?></option>
+											<?php endforeach; ?>
+										</select>
+										<input type="text" name="franchise_other" id="tpd_adv_franchise_other" placeholder="<?php esc_attr_e( 'Please enter your franchise', 'tpd-tool' ); ?>" class="tpd-line-input" style="display:none; margin-top:8px;">
+									</div>
+								</div>
+							</div>
+
+							<!-- Industry Accreditation Rows (ARC#, CLIA#, IATA, TRUE) -->
+							<div id="tpd-accreditation-group">
+								<p class="tpd-f-label" style="margin:6px 0 8px;">
+									<?php esc_html_e( 'Industry Accreditation Type *', 'tpd-tool' ); ?>
+									<small style="color:#64748b; font-weight:500;">(<?php esc_html_e( 'Check all that apply & add number', 'tpd-tool' ); ?>)</small>
+								</p>
+								<?php
+								$accr_items = array(
+									array( 'chk' => 'has_arc',  'inp' => 'arc_num',  'label' => 'ARC#' ),
+									array( 'chk' => 'has_clia', 'inp' => 'clia_num', 'label' => 'CLIA#' ),
+									array( 'chk' => 'has_iata', 'inp' => 'iata_num', 'label' => 'IATA' ),
+									array( 'chk' => 'has_true', 'inp' => 'true_num', 'label' => 'TRUE' ),
+								);
+								foreach ( $accr_items as $ai ) :
+								?>
+									<div class="tpd-check-select-row">
+										<label class="tpd-check-select-left">
+											<input type="checkbox" name="<?php echo esc_attr( $ai['chk'] ); ?>" value="1" class="tpd-teal-checkbox tpd-accr-chk" data-target="<?php echo esc_attr( 'tpd_' . $ai['inp'] ); ?>">
+											<span><?php echo esc_html( $ai['label'] ); ?></span>
+										</label>
+										<div class="tpd-check-select-right">
+											<input type="text" name="<?php echo esc_attr( $ai['inp'] ); ?>" id="<?php echo esc_attr( 'tpd_' . $ai['inp'] ); ?>" placeholder="<?php esc_attr_e( 'Add Number', 'tpd-tool' ); ?>" class="tpd-line-input" style="display:none;">
+										</div>
+									</div>
+								<?php endforeach; ?>
 							</div>
 						</div>
 
@@ -617,40 +858,47 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 							<div class="tpd-f-row-2" style="margin-top:18px;">
 								<div class="tpd-f-group">
 									<label><?php esc_html_e( 'Password *', 'tpd-tool' ); ?></label>
-									<input type="password" name="password" <?php echo $is_logged_in_supplier ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Create Password (min 6 chars)', 'tpd-tool' ); ?>" class="tpd-line-input">
+									<div style="position:relative;">
+										<input type="password" name="password" <?php echo $is_logged_in_supplier ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Enter Password (8+ chars)', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
+										<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;"><i class="fa-solid fa-eye"></i></button>
+									</div>
 								</div>
 								<div class="tpd-f-group">
 									<label><?php esc_html_e( 'Confirm Password *', 'tpd-tool' ); ?></label>
-									<input type="password" name="confirm_password" <?php echo $is_logged_in_supplier ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Confirm Password', 'tpd-tool' ); ?>" class="tpd-line-input">
+									<div style="position:relative;">
+										<input type="password" name="confirm_password" <?php echo $is_logged_in_supplier ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Confirm Password', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
+										<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;"><i class="fa-solid fa-eye"></i></button>
+									</div>
 								</div>
 							</div>
 							<input type="hidden" name="tier" value="basic">
 							<div style="display:flex; gap:14px; margin-top:26px;">
 								<button type="button" class="tpd-btn-teal-outline tpd-wizard-prev-btn" data-prev="1" style="flex:1;">
-									<i class="fa-solid fa-caret-left"></i> <?php esc_html_e( 'PREVIOUS', 'tpd-tool' ); ?>
+									<i class="fa-solid fa-caret-left"></i> <?php esc_html_e( 'PREVIOUS STEP', 'tpd-tool' ); ?>
 								</button>
-								<button type="submit" class="tpd-btn-teal-solid" style="flex:2;">
+								<button type="submit" class="tpd-btn-teal-solid" style="flex:1.4;">
 									<?php esc_html_e( 'COMPLETE REGISTRATION', 'tpd-tool' ); ?> <i class="fa-solid fa-check"></i>
 								</button>
 							</div>
 						<?php else : ?>
 							<div style="display:flex; gap:14px; margin-top:26px;">
 								<button type="button" class="tpd-btn-teal-outline tpd-wizard-prev-btn" data-prev="1" style="flex:1;">
-									<i class="fa-solid fa-caret-left"></i> <?php esc_html_e( 'PREVIOUS', 'tpd-tool' ); ?>
+									<i class="fa-solid fa-caret-left"></i> <?php esc_html_e( 'PREVIOUS STEP', 'tpd-tool' ); ?>
 								</button>
-								<button type="button" class="tpd-btn-teal-outline tpd-wizard-next-btn" data-next="3" style="flex:2;">
+								<button type="button" class="tpd-btn-teal-outline tpd-wizard-next-btn" data-next="3" style="flex:1;">
 									<?php esc_html_e( 'NEXT STEP', 'tpd-tool' ); ?> <i class="fa-solid fa-caret-right"></i>
 								</button>
 							</div>
 						<?php endif; ?>
 					</div>
 
-					<!-- STEP 3: ONE FINAL STEP (PASSWORD, PLAN & CHECKOUT) -->
+					<!-- STEP 3: ONE FINAL STEP (Password, Plan, CAPTCHA & Legal) -->
 					<?php if ( 3 === $steps_mode ) : ?>
 					<div class="tpd-step-pane tpd-wizard-pane" data-step="3" data-step-pane="3">
-						<h3 class="tpd-pane-heading"><?php esc_html_e( 'One Final Step — Account Security & Plan', 'tpd-tool' ); ?></h3>
+						<p class="tpd-pane-kicker"><?php esc_html_e( 'One Final Step', 'tpd-tool' ); ?></p>
+						<h3 class="tpd-pane-heading"><?php esc_html_e( 'Account Creation & Membership Plan', 'tpd-tool' ); ?></h3>
 
-						<!-- Dual-Portal Credential Mode Selector (Shown when upgrading a Supplier email to also have Advisor access) -->
+						<!-- Dual-Portal Credential Mode Selector -->
 						<div id="tpd-adv-dual-cred-box" style="<?php echo $is_logged_in_supplier ? 'display:block;' : 'display:none;'; ?> background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:18px; margin-bottom:22px;">
 							<strong style="display:block; font-size:13.5px; color:#013243; margin-bottom:10px;">
 								<i class="fa-solid fa-key" style="color:#00798c;"></i> <?php esc_html_e( 'Dual-Dashboard Login Preference', 'tpd-tool' ); ?>
@@ -678,25 +926,40 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 							<div class="tpd-f-group">
 								<label id="tpd-adv-pwd-label"><?php esc_html_e( 'Password *', 'tpd-tool' ); ?></label>
 								<div style="position:relative;">
-									<input type="password" name="password" id="tpd_advisor_password" <?php echo $is_logged_in_supplier ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Enter Password (min 6 chars)', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
-									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;">
+									<input type="password" name="password" id="tpd_advisor_password" <?php echo $is_logged_in_supplier ? '' : 'required'; ?> placeholder="<?php esc_attr_e( '8+ chars, 1 uppercase, 1 lowercase, 1 number', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
+									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;" title="<?php esc_attr_e( 'Show / Hide Password', 'tpd-tool' ); ?>">
 										<i class="fa-solid fa-eye"></i>
 									</button>
 								</div>
+								<small style="color:#64748b; font-size:11px; margin-top:4px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+									<span><?php esc_html_e( 'Min 8 chars, 1 uppercase, 1 lowercase, 1 number.', 'tpd-tool' ); ?></span>
+									<a href="<?php echo esc_url( home_url( '/advisor-login/?forgot=1' ) ); ?>" style="color:#00798c; font-weight:700; text-decoration:none;"><?php esc_html_e( 'Forgot Password?', 'tpd-tool' ); ?></a>
+								</small>
 							</div>
 							<div class="tpd-f-group">
 								<label><?php esc_html_e( 'Confirm Password *', 'tpd-tool' ); ?></label>
 								<div style="position:relative;">
 									<input type="password" name="confirm_password" id="tpd_advisor_confirm_password" <?php echo $is_logged_in_supplier ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Confirm Password', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
-									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;">
+									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b;" title="<?php esc_attr_e( 'Show / Hide Password', 'tpd-tool' ); ?>">
 										<i class="fa-solid fa-eye"></i>
 									</button>
 								</div>
 							</div>
 						</div>
 
+						<!-- Choose Your Advisor Membership Plan * (MONTHLY / ANNUALLY switcher) -->
 						<div class="tpd-f-group" style="margin-top:16px;">
-							<label><?php esc_html_e( 'Choose Your Advisor Membership Plan', 'tpd-tool' ); ?></label>
+							<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+								<label style="margin-bottom:0;"><?php esc_html_e( 'Choose Your Advisor Membership Plan *', 'tpd-tool' ); ?></label>
+								<div class="tpd-billing-switch" style="display:inline-flex; background:#f1f5f9; border-radius:8px; padding:3px; border:1px solid #cbd5e1;">
+									<button type="button" class="tpd-billing-cycle-btn active" data-cycle="Month" style="border:none; background:#00798c; color:#fff; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:6px; cursor:pointer;">
+										<?php esc_html_e( 'Monthly', 'tpd-tool' ); ?>
+									</button>
+									<button type="button" class="tpd-billing-cycle-btn" data-cycle="Year" style="border:none; background:transparent; color:#475569; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:6px; cursor:pointer;">
+										<?php esc_html_e( 'Annually (Save!)', 'tpd-tool' ); ?>
+									</button>
+								</div>
+							</div>
 							<div class="tpd-plan-cards-row">
 								<?php
 								$first_plan = true;
@@ -706,13 +969,13 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 									$features = isset( $p_info['features_list'] ) ? (array) $p_info['features_list'] : ( isset( $p_info['features'] ) ? (array) $p_info['features'] : array() );
 								?>
 									<label class="tpd-plan-card-option <?php echo $first_plan ? 'selected' : ''; ?>">
-										<input type="radio" name="tier" class="tpd-plan-radio" value="<?php echo esc_attr( $p_slug ); ?>" data-monthly="<?php echo esc_attr( $m_price ); ?>" <?php checked( $first_plan ); ?> style="margin-right:6px;">
+										<input type="radio" name="tier" class="tpd-plan-radio" value="<?php echo esc_attr( $p_slug ); ?>" data-monthly="<?php echo esc_attr( $m_price ); ?>" data-yearly="<?php echo esc_attr( $y_price ); ?>" <?php checked( $first_plan ); ?> style="margin-right:6px;">
 										<strong style="font-size:14.5px; color:#013243;"><?php echo esc_html( $p_info['name'] ); ?></strong>
-										<div style="font-size:17px; font-weight:800; color:#00798c; margin:6px 0;">
+										<div class="tpd-plan-price-display" data-monthly-label="<?php echo esc_attr( $m_price <= 0 ? __( 'Free', 'tpd-tool' ) : $currency_sym . number_format( $m_price, 2 ) . '/mo' ); ?>" data-yearly-label="<?php echo esc_attr( $y_price <= 0 ? __( 'Free', 'tpd-tool' ) : $currency_sym . number_format( $y_price, 0 ) . '/yr' ); ?>" style="font-size:17px; font-weight:800; color:#00798c; margin:6px 0;">
 											<?php echo $m_price <= 0 ? esc_html__( 'Free', 'tpd-tool' ) : esc_html( $currency_sym . number_format( $m_price, 2 ) . '/mo' ); ?>
 										</div>
 										<ul style="list-style:none; padding:0; margin:6px 0 0; font-size:11.5px; color:#475569;">
-											<?php foreach ( array_slice( $features, 0, 3 ) as $f_line ) : ?>
+											<?php foreach ( array_slice( $features, 0, 4 ) as $f_line ) : ?>
 												<li style="margin-bottom:3px;"><i class="fa-solid fa-check" style="color:#0d9488;"></i> <?php echo esc_html( $f_line ); ?></li>
 											<?php endforeach; ?>
 										</ul>
@@ -737,7 +1000,7 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 								</div>
 								<div class="tpd-f-group">
 									<label><?php esc_html_e( 'Billing Cycle', 'tpd-tool' ); ?></label>
-									<select name="billing_cycle" class="tpd-line-select">
+									<select name="billing_cycle" id="tpd_adv_billing_cycle_select" class="tpd-line-select">
 										<option value="Month">Monthly Billing</option>
 										<option value="Year">Annual Billing</option>
 									</select>
@@ -745,11 +1008,40 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 							</div>
 						</div>
 
+						<!-- CAPTCHA -->
+						<div class="tpd-f-group" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; margin-bottom:16px;">
+							<?php if ( ! empty( $turnstile_key ) ) : ?>
+								<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( $turnstile_key ); ?>"></div>
+								<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+							<?php else : ?>
+								<label style="margin-bottom:4px;"><i class="fa-solid fa-shield-halved" style="color:#00798c;"></i> <?php echo esc_html( $captcha_ch['question'] ); ?> *</label>
+								<input type="hidden" name="tpd_captcha_token" value="<?php echo esc_attr( $captcha_ch['token'] ); ?>">
+								<input type="text" name="tpd_captcha_answer" required inputmode="numeric" placeholder="<?php esc_attr_e( 'Enter numeric answer', 'tpd-tool' ); ?>" class="tpd-line-input" style="max-width:220px;">
+							<?php endif; ?>
+						</div>
+
+						<!-- Agree to Terms & Conditions and Privacy Policy -->
+						<div class="tpd-f-group" style="margin-bottom:18px;">
+							<label style="display:flex; align-items:flex-start; gap:10px; font-size:13px; color:#334155; font-weight:500; cursor:pointer;">
+								<input type="checkbox" name="accept_terms" value="1" required style="margin-top:3px;">
+								<span>
+									<?php
+									printf(
+										/* translators: 1: Terms link, 2: Privacy link */
+										wp_kses_post( __( 'I agree to the %1$s and %2$s *', 'tpd-tool' ) ),
+										'<a href="' . esc_url( $terms_url ) . '" target="_blank" style="color:#00798c; font-weight:700; text-decoration:underline;">' . esc_html__( 'Terms & Conditions', 'tpd-tool' ) . '</a>',
+										'<a href="' . esc_url( $privacy_url ) . '" target="_blank" style="color:#00798c; font-weight:700; text-decoration:underline;">' . esc_html__( 'Privacy Policy', 'tpd-tool' ) . '</a>'
+									);
+									?>
+								</span>
+							</label>
+						</div>
+
 						<div style="display:flex; gap:14px; margin-top:24px;">
 							<button type="button" class="tpd-btn-teal-outline tpd-wizard-prev-btn" data-prev="2" style="flex:1;">
-								<i class="fa-solid fa-caret-left"></i> <?php esc_html_e( 'PREVIOUS', 'tpd-tool' ); ?>
+								<i class="fa-solid fa-caret-left"></i> <?php esc_html_e( 'PREVIOUS STEP', 'tpd-tool' ); ?>
 							</button>
-							<button type="submit" class="tpd-btn-teal-solid" id="tpd-advisor-reg-btn" style="flex:2;">
+							<button type="submit" class="tpd-btn-teal-solid" id="tpd-advisor-reg-btn" style="flex:1.4;">
 								<?php esc_html_e( 'COMPLETE REGISTRATION', 'tpd-tool' ); ?> <i class="fa-solid fa-caret-right"></i>
 							</button>
 						</div>
@@ -921,7 +1213,28 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 			if (s < targetStep) st.classList.add('done');
 			else if (s === targetStep) st.classList.add('active');
 		});
+		var card = form.closest('.tpd-split-card');
+		if (card) {
+			card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
 	}
+
+	// Password show/hide toggle
+	document.addEventListener('click', function(e) {
+		var toggleBtn = e.target.closest('.tpd-pwd-toggle-btn');
+		if (!toggleBtn) return;
+		e.preventDefault();
+		var wrap = toggleBtn.parentElement;
+		var inp = wrap ? wrap.querySelector('input') : null;
+		var icon = toggleBtn.querySelector('i');
+		if (!inp) return;
+		var isPwd = inp.type === 'password';
+		inp.type = isPwd ? 'text' : 'password';
+		if (icon) {
+			icon.classList.toggle('fa-eye', !isPwd);
+			icon.classList.toggle('fa-eye-slash', isPwd);
+		}
+	});
 
 	document.addEventListener('click', function(e) {
 		var nextBtn = e.target.closest('#tpd-advisor-registration-form .tpd-wizard-next-btn');
@@ -948,12 +1261,36 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 			}
 
 			if (nextStep === 2 && emailInp) {
+				if (window.tpdAdvUsernameTaken) {
+					var unEl = document.getElementById('tpd_adv_username');
+					if (unEl) unEl.focus();
+					return;
+				}
 				checkAdvisorEmail(emailInp.value.trim(), function(status) {
 					if (status !== 'same_role_exists') {
 						switchAdvisorStep(nextStep);
 					}
 				});
 				return;
+			}
+
+			if (nextStep === 3) {
+				var anyAccr = false;
+				document.querySelectorAll('.tpd-accr-chk').forEach(function(chk) {
+					if (chk.checked) {
+						var inpId = chk.getAttribute('data-target');
+						var inp = document.getElementById(inpId);
+						if (inp && inp.value.trim()) {
+							anyAccr = true;
+						}
+					}
+				});
+				if (!anyAccr) {
+					var ag = document.getElementById('tpd-accreditation-group');
+					if (ag) ag.scrollIntoView({ behavior: 'smooth', block: 'center' });
+					alert('<?php echo esc_js( __( 'Please select at least one Industry Accreditation Type (CLIA, IATA, ARC, or TRUE) and enter your number.', 'tpd-tool' ) ); ?>');
+					return;
+				}
 			}
 
 			switchAdvisorStep(nextStep);
@@ -968,8 +1305,152 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 			switchAdvisorStep(prevStep);
 		}
 	}, true);
+
+	// Instant Username Availability Check
+	window.tpdAdvUsernameTaken = false;
+	var advUserInp = document.getElementById('tpd_adv_username');
+	var advUserStat = document.getElementById('tpd-adv-username-status');
+	if (advUserInp && advUserStat) {
+		advUserInp.addEventListener('blur', function() {
+			var val = advUserInp.value.trim();
+			if (!val) {
+				advUserStat.style.display = 'none';
+				window.tpdAdvUsernameTaken = false;
+				return;
+			}
+			var fd = new FormData();
+			fd.append('action', 'tpd_check_username');
+			fd.append('username', val);
+			fd.append('nonce', nonce);
+			fetch(ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+				.then(function(r) { return r.json(); })
+				.then(function(res) {
+					if (res.success && res.data) {
+						advUserStat.style.display = 'block';
+						advUserStat.textContent = res.data.message;
+						window.tpdAdvUsernameTaken = !res.data.available;
+						advUserStat.style.color = res.data.available ? '#15803d' : '#dc2626';
+						advUserInp.style.borderBottomColor = res.data.available ? '#334155' : '#dc2626';
+					}
+				});
+		});
+	}
+
+	// Same address as advisor button
+	var sameAddrBtn = document.getElementById('tpd-btn-same-address');
+	if (sameAddrBtn) {
+		sameAddrBtn.addEventListener('click', function() {
+			var src = document.getElementById('tpd_advisor_location_input');
+			var dst = document.getElementById('tpd_agency_address_input');
+			if (src && dst && src.value.trim()) {
+				dst.value = src.value.trim();
+				dst.style.borderBottomColor = '#0d9488';
+			} else if (src) {
+				src.focus();
+			}
+		});
+	}
+
+	// Role & Agency Structure "Other (fill in)" toggles
+	function bindOtherToggle(selectId, inputId) {
+		var sel = document.getElementById(selectId);
+		var inp = document.getElementById(inputId);
+		if (!sel || !inp) return;
+		sel.addEventListener('change', function() {
+			if (sel.value === 'Other') {
+				inp.style.display = 'block';
+				inp.required = true;
+			} else {
+				inp.style.display = 'none';
+				inp.required = false;
+				inp.value = '';
+			}
+		});
+	}
+	bindOtherToggle('tpd_adv_role_select', 'tpd_adv_role_other');
+	bindOtherToggle('tpd_adv_structure_select', 'tpd_adv_structure_other');
+
+	// Consortia, Host, Franchise checkbox -> dropdown + Other free-text
+	document.querySelectorAll('.tpd-toggle-affiliation').forEach(function(chk) {
+		function syncBox() {
+			var box = document.getElementById(chk.getAttribute('data-target'));
+			if (!box) return;
+			box.style.display = chk.checked ? 'block' : 'none';
+			var sel = box.querySelector('select');
+			if (!chk.checked && sel) {
+				sel.value = '';
+				var otherEl = document.getElementById(sel.getAttribute('data-other-input'));
+				if (otherEl) {
+					otherEl.style.display = 'none';
+					otherEl.value = '';
+					otherEl.required = false;
+				}
+			}
+		}
+		chk.addEventListener('change', syncBox);
+		syncBox();
+	});
+	document.querySelectorAll('.tpd-other-toggle-select').forEach(function(sel) {
+		sel.addEventListener('change', function() {
+			var otherEl = document.getElementById(sel.getAttribute('data-other-input'));
+			if (!otherEl) return;
+			var isOther = (sel.value === 'Other');
+			otherEl.style.display = isOther ? 'block' : 'none';
+			otherEl.required = isOther;
+			if (!isOther) otherEl.value = '';
+			else otherEl.focus();
+		});
+	});
+
+	// Accreditation checkboxes -> Add Number text input
+	document.querySelectorAll('.tpd-accr-chk').forEach(function(chk) {
+		function syncAccr() {
+			var inp = document.getElementById(chk.getAttribute('data-target'));
+			if (!inp) return;
+			inp.style.display = chk.checked ? 'block' : 'none';
+			inp.required = chk.checked;
+			if (!chk.checked) inp.value = '';
+		}
+		chk.addEventListener('change', function() {
+			syncAccr();
+			if (chk.checked) {
+				var inp = document.getElementById(chk.getAttribute('data-target'));
+				if (inp) inp.focus();
+			}
+		});
+		syncAccr();
+	});
+
+	// Monthly / Annually billing toggle on Plan Cards
+	document.querySelectorAll('.tpd-billing-cycle-btn').forEach(function(btn) {
+		btn.addEventListener('click', function() {
+			var cycle = btn.getAttribute('data-cycle');
+			document.querySelectorAll('.tpd-billing-cycle-btn').forEach(function(b) {
+				var active = (b === btn);
+				b.classList.toggle('active', active);
+				b.style.background = active ? '#00798c' : 'transparent';
+				b.style.color = active ? '#fff' : '#475569';
+			});
+			document.querySelectorAll('.tpd-plan-price-display').forEach(function(el) {
+				el.textContent = (cycle === 'Year') ? el.getAttribute('data-yearly-label') : el.getAttribute('data-monthly-label');
+			});
+			var cycleSel = document.getElementById('tpd_adv_billing_cycle_select');
+			if (cycleSel) cycleSel.value = cycle;
+		});
+	});
 })();
 </script>
+<?php if ( ! empty( $gplaces_key ) ) : ?>
+<script>
+window.tpdInitAdvisorPlaces = function() {
+	var inp = document.getElementById('tpd_advisor_location_input');
+	if (inp && typeof google !== 'undefined' && google.maps && google.maps.places) {
+		new google.maps.places.Autocomplete(inp, { types: ['address'] });
+	}
+};
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=<?php echo esc_attr( $gplaces_key ); ?>&libraries=places&callback=tpdInitAdvisorPlaces" async defer></script>
+<?php endif; ?>
 
 <?php include TPD_TOOL_DIR . 'templates/shared/checkout-modal.php'; ?>
 

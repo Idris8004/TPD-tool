@@ -190,4 +190,160 @@ class SecurityAuditTest extends LmsTestCase {
 		), 'tpd_chat_nonce' );
 		$this->assertSame( false, ! empty( $chat['success'] ), wp_json_encode( $chat ) );
 	}
+
+	public function test_spec_master_lists_and_tiers() {
+		$stypes = TPD_Tool_Settings::get_supplier_types_list();
+		$styles = TPD_Tool_Settings::get_travel_styles_list();
+		$dests  = TPD_Tool_Settings::get_destinations_grouped();
+		$cons   = TPD_Tool_Settings::get_default_consortia_options();
+		$hosts  = TPD_Tool_Settings::get_default_host_agency_options();
+
+		$this->assertSame( 30, count( $stypes ) );
+		$this->assertSame( 80, count( $styles ) );
+		$this->assertTrue( isset( $dests['Eastern Africa'] ) );
+		$this->assertTrue( isset( $dests['Western Africa'] ) );
+		$this->assertTrue( count( $cons ) >= 13 );
+		$this->assertTrue( count( $hosts ) >= 52 );
+	}
+
+	public function test_registration_password_strength_captcha_and_supplier_user_only() {
+		$this->assertTrue( is_string( TPD_Tool_Registration::validate_password_strength( 'weakpass' ) ) );
+		$this->assertTrue( true === TPD_Tool_Registration::validate_password_strength( 'StrongPass1' ) );
+
+		wp_set_current_user( 0 );
+		$res_fail_terms = $this->ajax( array( 'TPD_Tool_Registration', 'ajax_register_supplier' ), array(
+			'tpd_form_submitted' => '1',
+			'first_name'         => 'Spec',
+			'last_name'          => 'Supplier',
+			'email'              => 'spec_supp_' . wp_rand( 1000, 9999 ) . '@example.test',
+			'password'           => 'StrongPass1',
+			'confirm_password'   => 'StrongPass1',
+		) );
+		$this->assertSame( false, ! empty( $res_fail_terms['success'] ), wp_json_encode( $res_fail_terms ) );
+
+		$challenge = TPD_Tool_Registration::generate_captcha_challenge();
+		preg_match( '/(\d+)\s*\+\s*(\d+)/', $challenge['question'], $m );
+		$answer = (int) $m[1] + (int) $m[2];
+
+		$res_supp = $this->ajax( array( 'TPD_Tool_Registration', 'ajax_register_supplier' ), array(
+			'tpd_form_submitted' => '1',
+			'first_name'         => 'Clean',
+			'last_name'          => 'Rep',
+			'email'              => 'clean_rep_' . wp_rand( 1000, 9999 ) . '@example.test',
+			'username'           => 'cleanrep_' . wp_rand( 1000, 9999 ),
+			'phone'              => '5551234567',
+			'country'            => 'United States',
+			'password'           => 'StrongPass1',
+			'confirm_password'   => 'StrongPass1',
+			'accept_terms'       => '1',
+			'tpd_captcha_token'  => $challenge['token'],
+			'tpd_captcha_answer' => (string) $answer,
+		) );
+		$this->assertTrue( ! empty( $res_supp['success'] ), wp_json_encode( $res_supp ) );
+		$new_uid = (int) $res_supp['data']['user_id'];
+		$this->assertSame( 'basic', tpd_get_user_tier( $new_uid ) );
+
+		$created_listings = get_posts( array(
+			'post_type'      => 'supplier_listing',
+			'author'         => $new_uid,
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+		) );
+		$this->assertSame( 0, count( $created_listings ), 'Supplier registration must be user-only and not auto-create a CPT.' );
+	}
+
+	public function test_advisor_tier_caps_and_profile_vs_account_delete_passwords() {
+		$adv = $this->make_user( 'travel_advisor' );
+		update_user_meta( $adv, 'tpd_user_tier', 'basic' );
+		wp_set_password( 'InitPass123', $adv );
+		wp_set_current_user( $adv );
+
+		$save = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_save_advisor_profile' ), array(
+			'first_name'       => 'Cap',
+			'last_name'        => 'Tester',
+			'email'            => get_userdata( $adv )->user_email,
+			'destinations'     => array( 'Kenya', 'Egypt', 'Morocco', 'Benin', 'Ghana', 'Togo', 'Mali' ),
+			'group_pages_json' => wp_json_encode( array( array( 'title' => 'Hacked Group' ) ) ),
+		) );
+		$this->assertTrue( ! empty( $save['success'] ), wp_json_encode( $save ) );
+
+		$adv_posts = get_posts( array(
+			'post_type'      => 'travel_advisor',
+			'meta_key'       => 'tpd_assigned_user',
+			'meta_value'     => $adv,
+			'fields'         => 'ids',
+		) );
+		$this->assertNotEmpty( $adv_posts );
+		$apid = $adv_posts[0];
+		$this->post_ids[] = $apid;
+
+		$terms = wp_get_object_terms( $apid, 'travel_destination', array( 'fields' => 'names' ) );
+		$this->assertSame( 5, count( $terms ), 'Basic plan must cap destinations to 5.' );
+		$this->assertTrue( empty( get_post_meta( $apid, 'tpd_group_pages', true ) ), 'Basic plan must not save Premium group pages.' );
+
+		// Review reply blocked on Basic
+		$rev_basic = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_advisor_review_action' ), array(
+			'review_op' => 'reply',
+			'review_id' => 'rev1',
+			'note'      => 'Thanks!',
+		) );
+		$this->assertSame( false, ! empty( $rev_basic['success'] ) );
+
+		// Wrong password fails Delete Public Profile
+		$del_bad = $this->ajax( array( 'TPD_Tool_Settings', 'ajax_delete_own_profile' ), array(
+			'current_password' => 'WrongPass1',
+			'confirm_delete'   => '1',
+		) );
+		$this->assertSame( false, ! empty( $del_bad['success'] ) );
+
+		// Valid password deletes CPT profile only, user still exists
+		$del_ok = $this->ajax( array( 'TPD_Tool_Settings', 'ajax_delete_own_profile' ), array(
+			'current_password' => 'InitPass123',
+			'confirm_delete'   => '1',
+		) );
+		$this->assertTrue( ! empty( $del_ok['success'] ), wp_json_encode( $del_ok ) );
+		$this->assertSame( null, get_post( $apid ) );
+		$this->assertTrue( get_userdata( $adv ) instanceof WP_User );
+	}
+
+	public function test_supplier_basic_listing_admin_guard_and_team_desc_cap() {
+		$supp_admin = $this->make_user( 'supplier' );
+		$supp_rep   = $this->make_user( 'supplier' );
+		wp_set_current_user( $supp_admin );
+
+		$create = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_create_basic_supplier_listing' ), array(
+			'company_name'  => 'Oceanic Lines Test',
+			'supplier_type' => 'Cruise – Ocean',
+		) );
+		$this->assertTrue( ! empty( $create['success'] ), wp_json_encode( $create ) );
+		$lid = (int) $create['data']['listing_id'];
+		$this->post_ids[] = $lid;
+		$this->assertSame( 'basic', TPD_Tool_Tiers::get_listing_tier( $lid ) );
+
+		// Upgrade listing to Standard so Team Members & extra slots unlock
+		update_post_meta( $lid, '_tpd_listing_tier', 'standard' );
+		update_post_meta( $lid, 'tpd_user_tier', 'standard' );
+
+		$add_team = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_manage_team_member' ), array(
+			'listing_id'       => $lid,
+			'assigned_user_id' => $supp_rep,
+			'member_name'      => 'Rep Member',
+			'title'            => 'Regional BDM',
+			'description'      => 'This description is way longer than thirty characters',
+		) );
+		$this->assertTrue( ! empty( $add_team['success'] ), wp_json_encode( $add_team ) );
+		$saved_team = get_post_meta( $lid, '_tpd_team_members', true );
+		$this->assertTrue( strlen( $saved_team[0]['description'] ) <= 30 );
+
+		// Non-admin team member can view listing data, but CANNOT save Manage Your Content
+		wp_set_current_user( $supp_rep );
+		$this->assertTrue( TPD_Tool_Profile_Editor::can_user_access_listing( $lid, $supp_rep ) );
+		$this->assertSame( false, TPD_Tool_Profile_Editor::is_user_listing_admin( $lid, $supp_rep ) );
+
+		$denied = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_save_supplier_listing' ), array(
+			'listing_id'   => $lid,
+			'company_name' => 'Hijacked Name',
+		) );
+		$this->assertSame( false, ! empty( $denied['success'] ) );
+	}
 }
