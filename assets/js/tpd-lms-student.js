@@ -795,7 +795,7 @@
 		if (params.get('lms_course')) {
 			setTimeout(function () {
 				$('.tpd-tab-link[data-view="resources"]').first().trigger('click');
-				openCourse(params.get('lms_course'));
+				openCourse(params.get('lms_course'), Number(params.get('lms_lesson')) || null);
 			}, 300);
 		}
 	});

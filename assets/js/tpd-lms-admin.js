@@ -537,7 +537,8 @@
 		var c = state.tree.course;
 		return '<div class="tpd-sa-card tpd-lms-curriculum">' +
 			'<div class="tpd-lms-bar"><h3 class="tpd-sa-card-title">Curriculum</h3>' +
-			'<span class="tpd-lms-bar-actions"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-go="students"><i class="fa-solid fa-users"></i> Students (' + c.student_count + ')</button>' +
+			'<span class="tpd-lms-bar-actions"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-preview-course title="Open the course as advisors see it, in a new tab"><i class="fa-solid fa-eye"></i> Preview course</button>' +
+			'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-go="students"><i class="fa-solid fa-users"></i> Students (' + c.student_count + ')</button>' +
 			'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-go="quiz_report"><i class="fa-solid fa-chart-column"></i> Quiz and survey results</button>' +
 			'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-go="assignments"><i class="fa-solid fa-inbox"></i> Assignments' + (c.pending_assignments ? ' <span class="tpd-lms-count">' + c.pending_assignments + '</span>' : '') + '</button>' +
 			'<span class="tpd-lms-badge is-' + esc(c.status) + '">' + (c.status === 'published' ? 'Published' : 'Draft') + '</span></span></div>' +
@@ -593,7 +594,9 @@
 			'</div>' +
 			checkbox('is_preview', 'Free preview', l.is_preview, 'Anyone can open this lesson before enrolling.') +
 			'<div class="tpd-lms-form-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue"><i class="fa-solid fa-floppy-disk"></i> Save lesson</button> ' +
+			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-preview-lesson title="Saves, then opens this lesson as advisors see it, in a new tab"><i class="fa-solid fa-eye"></i> Save &amp; preview</button> ' +
 			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="course">Back to curriculum</button></div>' +
+			'<p class="tpd-lms-help">Preview opens the real advisor player. Draft courses and lessons are visible only to course managers; quizzes and surveys can be viewed but not answered.</p>' +
 			'</form></div>' +
 			(side ? '<div>' + side + '</div>' : '') +
 			'</div>'
@@ -1234,6 +1237,38 @@
 		return data;
 	}
 
+	/**
+	 * Save the open lesson form. Resolves after the lesson and curriculum are saved and redrawn;
+	 * rejects (after showing the error) when the save fails.
+	 */
+	function saveLesson($f, $b) {
+		if (recorder) { notify('Stop the recording before saving.', 'error'); return $.Deferred().reject().promise(); }
+		var data = formData($f);
+		data.content = editorValue('tpd-lms-lesson-content');
+		data.lesson_id = state.lesson.lesson.id;
+		var settings = collectSettings(state.lesson.lesson.type, $f);
+		if (settings) data.settings = JSON.stringify(settings);
+		Object.keys(data).forEach(function (k) { if (k.indexOf('s_') === 0) delete data[k]; });
+		busy($b, true);
+		return api('lesson_save', data).then(function (detail) {
+			state.lesson = detail;
+			return api('course_get', { course_id: state.tree.course.id });
+		}).then(function (tree) {
+			state.tree = tree;
+			renderLesson();
+		}, function (msg) {
+			busy($b, false);
+			notify(msg, 'error');
+			return $.Deferred().reject(msg).promise();
+		});
+	}
+
+	/** The advisor player for this course, opened at a lesson (or at the course start). */
+	function previewUrl(lessonId) {
+		var url = tpdLmsAdmin.playerUrl + (tpdLmsAdmin.playerUrl.indexOf('?') === -1 ? '?' : '&') + 'lms_course=' + encodeURIComponent(state.tree.course.slug);
+		return lessonId ? url + '&lms_lesson=' + encodeURIComponent(lessonId) : url;
+	}
+
 	/* ------------------------------------------------------------------ */
 	/* Events                                                              */
 	/* ------------------------------------------------------------------ */
@@ -1538,23 +1573,24 @@
 			})
 			.on('submit', '[data-form=lesson]', function (e) {
 				e.preventDefault();
-				var $f = $(this), $b = $f.find('[type=submit]');
-				var data = formData($f);
-				data.content = editorValue('tpd-lms-lesson-content');
-				data.lesson_id = state.lesson.lesson.id;
-				var settings = collectSettings(state.lesson.lesson.type, $f);
-				if (settings) data.settings = JSON.stringify(settings);
-				Object.keys(data).forEach(function (k) { if (k.indexOf('s_') === 0) delete data[k]; });
-				if (recorder) { notify('Stop the recording before saving.', 'error'); return; }
-				busy($b, true);
-				api('lesson_save', data).then(function (detail) {
-					state.lesson = detail;
-					return api('course_get', { course_id: state.tree.course.id });
-				}).then(function (tree) {
-					state.tree = tree;
-					notify('Lesson saved.');
-					renderLesson();
-				}, function (msg) { busy($b, false); notify(msg, 'error'); });
+				var $f = $(this);
+				saveLesson($f, $f.find('[type=submit]')).then(function () { notify('Lesson saved.'); });
+			})
+			.on('click', '[data-preview-lesson]', function () {
+				var $f = $(this).closest('form');
+				if (!$f[0].reportValidity()) return;
+				// Open the tab now, while the click still counts as the user's, so pop-up blockers allow it.
+				var win = window.open('', '_blank');
+				if (win) win.document.write('<p style="font-family:sans-serif;padding:24px;color:#475569">Saving the lesson, then opening the preview…</p>');
+				var id = state.lesson.lesson.id;
+				saveLesson($f, $(this)).then(function () {
+					var url = previewUrl(id);
+					if (win && !win.closed) { win.location.href = url; notify('Lesson saved. The preview opened in a new tab.'); }
+					else { notify('Lesson saved. Your browser blocked the new tab: allow pop-ups for this site, or open ' + url, 'error'); }
+				}, function () { if (win) win.close(); });
+			})
+			.on('click', '[data-preview-course]', function () {
+				if (!window.open(previewUrl(null), '_blank')) notify('Your browser blocked the new tab. Allow pop-ups for this site and try again.', 'error');
 			})
 			.on('click', '[data-add-files]', function () {
 				var $list = $(this).siblings('[data-files]');

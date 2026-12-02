@@ -102,6 +102,8 @@ class TPD_LMS_Admin {
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'tpd_admin_nonce' ),
 			'tiers'   => self::tier_choices(),
+			// Lesson and course previews open the real advisor player (it opens drafts for course managers).
+			'playerUrl' => home_url( '/advisor-dashboard/' ),
 		) );
 	}
 
