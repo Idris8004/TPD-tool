@@ -69,6 +69,7 @@ class TPD_LMS_Admin {
 		}
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_wp_admin' ), 20 );
+		add_action( 'template_redirect', array( __CLASS__, 'render_preview' ), 1 );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -102,9 +103,30 @@ class TPD_LMS_Admin {
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'tpd_admin_nonce' ),
 			'tiers'   => self::tier_choices(),
-			// Lesson and course previews open the real advisor player (it opens drafts for course managers).
-			'playerUrl' => home_url( '/advisor-dashboard/' ),
+			// Lesson and course previews: the advisor player on its own page (render_preview()).
+			'previewUrl' => add_query_arg( 'tpd_lms_preview', '1', home_url( '/' ) ),
 		) );
+	}
+
+	/**
+	 * ?tpd_lms_preview=1&lms_course=SLUG&lms_lesson=ID: the course player alone, for
+	 * LMS Studio's preview window. Super admins only; drafts and locks as in the portal.
+	 */
+	public static function render_preview() {
+		if ( empty( $_GET['tpd_lms_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		if ( ! is_user_logged_in() ) {
+			auth_redirect();
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Only super admins can preview courses.', 'tpd-tool' ), esc_html__( 'Course preview', 'tpd-tool' ), array( 'response' => 403 ) );
+		}
+		nocache_headers();
+		header( 'X-Frame-Options: SAMEORIGIN' );
+		header( 'X-Robots-Tag: noindex, nofollow' );
+		include TPD_TOOL_DIR . 'templates/lms/admin/preview.php';
+		exit;
 	}
 
 	private static function tier_choices() {

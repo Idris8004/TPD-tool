@@ -537,7 +537,7 @@
 		var c = state.tree.course;
 		return '<div class="tpd-sa-card tpd-lms-curriculum">' +
 			'<div class="tpd-lms-bar"><h3 class="tpd-sa-card-title">Curriculum</h3>' +
-			'<span class="tpd-lms-bar-actions"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-preview-course title="Open the course as advisors see it, in a new tab"><i class="fa-solid fa-eye"></i> Preview course</button>' +
+			'<span class="tpd-lms-bar-actions"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-preview-course title="Show the course as advisors see it"><i class="fa-solid fa-eye"></i> Preview course</button>' +
 			'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-go="students"><i class="fa-solid fa-users"></i> Students (' + c.student_count + ')</button>' +
 			'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-go="quiz_report"><i class="fa-solid fa-chart-column"></i> Quiz and survey results</button>' +
 			'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-go="assignments"><i class="fa-solid fa-inbox"></i> Assignments' + (c.pending_assignments ? ' <span class="tpd-lms-count">' + c.pending_assignments + '</span>' : '') + '</button>' +
@@ -594,7 +594,7 @@
 			'</div>' +
 			checkbox('is_preview', 'Free preview', l.is_preview, 'Anyone can open this lesson before enrolling.') +
 			'<div class="tpd-lms-form-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue"><i class="fa-solid fa-floppy-disk"></i> Save lesson</button> ' +
-			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-preview-lesson title="Saves, then opens this lesson as advisors see it, in a new tab"><i class="fa-solid fa-eye"></i> Save &amp; preview</button> ' +
+			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-preview-lesson title="Saves, then shows this lesson as advisors see it"><i class="fa-solid fa-eye"></i> Save &amp; preview</button> ' +
 			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="course">Back to curriculum</button></div>' +
 			'<p class="tpd-lms-help">Preview opens the real advisor player. Draft courses and lessons are visible only to course managers; quizzes and surveys can be viewed but not answered.</p>' +
 			'</form></div>' +
@@ -1263,10 +1263,37 @@
 		});
 	}
 
-	/** The advisor player for this course, opened at a lesson (or at the course start). */
+	/** The preview page for this course, opened at a lesson (or at the course start). */
 	function previewUrl(lessonId) {
-		var url = tpdLmsAdmin.playerUrl + (tpdLmsAdmin.playerUrl.indexOf('?') === -1 ? '?' : '&') + 'lms_course=' + encodeURIComponent(state.tree.course.slug);
+		var url = tpdLmsAdmin.previewUrl + (tpdLmsAdmin.previewUrl.indexOf('?') === -1 ? '?' : '&') + 'lms_course=' + encodeURIComponent(state.tree.course.slug);
 		return lessonId ? url + '&lms_lesson=' + encodeURIComponent(lessonId) : url;
+	}
+
+	var PREVIEW_SIZES = { desktop: { label: 'Desktop', icon: 'fa-desktop', width: '' }, tablet: { label: 'Tablet', icon: 'fa-tablet-screen-button', width: '820px' }, phone: { label: 'Phone', icon: 'fa-mobile-screen-button', width: '390px' } };
+
+	/** Full-screen preview window inside LMS Studio: the advisor player in a frame, with screen sizes. */
+	function openPreview(lessonId, title) {
+		closePreview();
+		var url = previewUrl(lessonId);
+		var sizes = Object.keys(PREVIEW_SIZES).map(function (k) {
+			var s = PREVIEW_SIZES[k];
+			return '<button type="button" class="tpd-lms-pv-size' + (k === 'desktop' ? ' is-on' : '') + '" data-pv-size="' + k + '" aria-pressed="' + (k === 'desktop') + '"><i class="fa-solid ' + s.icon + '"></i> ' + s.label + '</button>';
+		}).join('');
+		$('body').addClass('tpd-lms-pv-open').append(
+			'<div class="tpd-lms-pv" role="dialog" aria-modal="true" aria-label="Preview">' +
+			'<div class="tpd-lms-pv-bar"><div class="tpd-lms-pv-title"><i class="fa-solid fa-eye"></i> Preview <span>' + esc(title || state.tree.course.title) + '</span> <small>As advisors see it</small></div>' +
+			'<div class="tpd-lms-pv-sizes" role="group" aria-label="Screen size">' + sizes + '</div>' +
+			'<div class="tpd-lms-pv-actions"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-pv-reload title="Reload the preview"><i class="fa-solid fa-rotate-right"></i></button> ' +
+			'<a class="tpd-btn tpd-btn-xs tpd-btn-outline" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> New tab</a> ' +
+			'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-darkblue" data-pv-close><i class="fa-solid fa-xmark"></i> Close</button></div></div>' +
+			'<div class="tpd-lms-pv-stage"><iframe class="tpd-lms-pv-frame" src="' + esc(url) + '" title="Course preview"></iframe></div></div>'
+		);
+		$('.tpd-lms-pv [data-pv-close]').trigger('focus');
+	}
+
+	function closePreview() {
+		$('.tpd-lms-pv').remove();
+		$('body').removeClass('tpd-lms-pv-open');
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -1579,18 +1606,26 @@
 			.on('click', '[data-preview-lesson]', function () {
 				var $f = $(this).closest('form');
 				if (!$f[0].reportValidity()) return;
-				// Open the tab now, while the click still counts as the user's, so pop-up blockers allow it.
-				var win = window.open('', '_blank');
-				if (win) win.document.write('<p style="font-family:sans-serif;padding:24px;color:#475569">Saving the lesson, then opening the preview…</p>');
 				var id = state.lesson.lesson.id;
 				saveLesson($f, $(this)).then(function () {
-					var url = previewUrl(id);
-					if (win && !win.closed) { win.location.href = url; notify('Lesson saved. The preview opened in a new tab.'); }
-					else { notify('Lesson saved. Your browser blocked the new tab: allow pop-ups for this site, or open ' + url, 'error'); }
-				}, function () { if (win) win.close(); });
+					notify('Lesson saved.');
+					openPreview(id, state.lesson.lesson.title);
+				});
 			})
-			.on('click', '[data-preview-course]', function () {
-				if (!window.open(previewUrl(null), '_blank')) notify('Your browser blocked the new tab. Allow pop-ups for this site and try again.', 'error');
+			.on('click', '[data-preview-course]', function () { openPreview(null); })
+			.on('click', '[data-pv-close]', closePreview)
+			.on('click', '[data-pv-reload]', function () {
+				var f = $('.tpd-lms-pv-frame')[0];
+				if (f) f.src = f.src;
+			})
+			.on('click', '[data-pv-size]', function () {
+				var k = $(this).data('pv-size');
+				$('.tpd-lms-pv-size').removeClass('is-on').attr('aria-pressed', 'false');
+				$(this).addClass('is-on').attr('aria-pressed', 'true');
+				$('.tpd-lms-pv-frame').css('width', PREVIEW_SIZES[k].width || '100%');
+			})
+			.on('keydown', function (e) {
+				if (e.key === 'Escape' && $('.tpd-lms-pv').length) closePreview();
 			})
 			.on('click', '[data-add-files]', function () {
 				var $list = $(this).siblings('[data-files]');
