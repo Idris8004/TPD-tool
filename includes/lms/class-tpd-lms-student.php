@@ -41,6 +41,11 @@ class TPD_LMS_Student {
 		if ( ! in_array( $uri, array( 'advisor-dashboard', 'advisor-portal', 'supplier-dashboard', 'supplier-portal' ), true ) && ! is_page( array( 'advisor-dashboard', 'supplier-dashboard' ) ) ) {
 			return;
 		}
+		self::enqueue_player_assets();
+	}
+
+	/** The course player's script and styles (advisor dashboards and the LMS Studio preview page). */
+	public static function enqueue_player_assets() {
 		$js  = TPD_TOOL_DIR . 'assets/js/tpd-lms-student.js';
 		$css = TPD_TOOL_DIR . 'assets/css/tpd-lms.css';
 		wp_enqueue_style( 'tpd-lms', TPD_TOOL_URL . 'assets/css/tpd-lms.css', array(), file_exists( $css ) ? filemtime( $css ) : TPD_TOOL_VERSION );
