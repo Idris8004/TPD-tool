@@ -447,6 +447,7 @@ class TPD_Tool_Shortcodes {
 				'columns'     => 4,
 				'button_text' => __( 'View Event', 'tpd-tool' ),
 				'class'       => '',
+				'mode'        => 'grid',
 			),
 			$atts,
 			'tpd_events_list'
@@ -461,6 +462,7 @@ class TPD_Tool_Shortcodes {
 			'columns'     => absint( $atts['columns'] ) ?: 4,
 			'button_text' => $atts['button_text'],
 			'extra_class' => sanitize_html_class( $atts['class'] ),
+			'mode'        => sanitize_key( $atts['mode'] ),
 		) ) : '';
 	}
 

@@ -816,21 +816,43 @@ class TPD_Tool_CPT {
 
 	public static function render_event_meta_box( $post ) {
 		wp_nonce_field( 'tpd_save_cpt_meta', 'tpd_cpt_meta_nonce' );
-		$pid = $post->ID;
+		$pid       = $post->ID;
+		$start_val = get_post_meta( $pid, '_tpd_event_start_date', true ) ?: get_post_meta( $pid, '_tpd_event_date', true ) ?: gmdate( 'Y-m-d' );
+		$end_val   = get_post_meta( $pid, '_tpd_event_end_date', true ) ?: $start_val;
+		$is_feat   = ( 'yes' === get_post_meta( $pid, '_tpd_event_featured', true ) );
 		?>
-		<div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:16px; padding:10px 0;">
+		<div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; padding:10px 0;">
 			<div>
-				<label style="font-weight:600; display:block; margin-bottom:4px;"><?php esc_html_e( 'Event Date (YYYY-MM-DD)', 'tpd-tool' ); ?></label>
-				<input type="date" name="_tpd_event_date" value="<?php echo esc_attr( get_post_meta( $pid, '_tpd_event_date', true ) ?: gmdate( 'Y-m-d' ) ); ?>" style="width:100%; padding:7px;">
+				<label style="font-weight:600; display:block; margin-bottom:4px;"><?php esc_html_e( 'Start Date (YYYY-MM-DD)', 'tpd-tool' ); ?></label>
+				<input type="date" name="_tpd_event_start_date" value="<?php echo esc_attr( $start_val ); ?>" style="width:100%; padding:7px;">
+			</div>
+			<div>
+				<label style="font-weight:600; display:block; margin-bottom:4px;"><?php esc_html_e( 'End Date (YYYY-MM-DD)', 'tpd-tool' ); ?></label>
+				<input type="date" name="_tpd_event_end_date" value="<?php echo esc_attr( $end_val ); ?>" style="width:100%; padding:7px;">
 			</div>
 			<div>
 				<label style="font-weight:600; display:block; margin-bottom:4px;"><?php esc_html_e( 'Event Time (e.g. 2:00 PM EST)', 'tpd-tool' ); ?></label>
 				<input type="text" name="_tpd_event_time" value="<?php echo esc_attr( get_post_meta( $pid, '_tpd_event_time', true ) ?: '2:00 PM EST' ); ?>" style="width:100%; padding:7px;">
 			</div>
 			<div>
+				<label style="font-weight:600; display:block; margin-bottom:4px;"><?php esc_html_e( 'Location / Venue', 'tpd-tool' ); ?></label>
+				<input type="text" name="_tpd_event_location" value="<?php echo esc_attr( get_post_meta( $pid, '_tpd_event_location', true ) ?: 'Virtual' ); ?>" style="width:100%; padding:7px;">
+			</div>
+			<div>
 				<label style="font-weight:600; display:block; margin-bottom:4px;"><?php esc_html_e( 'Series / Host Label', 'tpd-tool' ); ?></label>
 				<input type="text" name="_tpd_event_series" value="<?php echo esc_attr( get_post_meta( $pid, '_tpd_event_series', true ) ?: 'TARC Partner Webinar' ); ?>" style="width:100%; padding:7px;">
 			</div>
+			<div>
+				<label style="font-weight:600; display:block; margin-bottom:4px;"><?php esc_html_e( 'External Registration URL (optional)', 'tpd-tool' ); ?></label>
+				<input type="url" name="_tpd_event_url" value="<?php echo esc_attr( get_post_meta( $pid, '_tpd_event_url', true ) ); ?>" placeholder="https://..." style="width:100%; padding:7px;">
+			</div>
+		</div>
+		<div style="margin-top:8px;">
+			<input type="hidden" name="_tpd_event_featured_present" value="1">
+			<label style="font-weight:600; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+				<input type="checkbox" name="_tpd_event_featured" value="yes" <?php checked( $is_feat ); ?>>
+				<?php esc_html_e( 'Mark as Featured Event', 'tpd-tool' ); ?>
+			</label>
 		</div>
 		<?php
 	}
@@ -885,7 +907,8 @@ class TPD_Tool_CPT {
 
 		$catalog = self::get_master_field_catalog();
 		$all_meta_keys = array(
-			'tpd_featured_supplier', '_tpd_event_date', '_tpd_event_time', '_tpd_event_series',
+			'tpd_featured_supplier', '_tpd_event_date', '_tpd_event_start_date', '_tpd_event_end_date',
+			'_tpd_event_time', '_tpd_event_location', '_tpd_event_series', '_tpd_event_url',
 			'_tpd_traveler_name', '_tpd_destination', '_tpd_budget',
 		);
 		foreach ( array( 'advisor', 'supplier', 'event' ) as $grp ) {
@@ -908,11 +931,20 @@ class TPD_Tool_CPT {
 			}
 		}
 
-		if ( 'tpd_event' === $post->post_type && ! empty( $_POST['_tpd_event_date'] ) ) {
-			$ts = strtotime( sanitize_text_field( wp_unslash( $_POST['_tpd_event_date'] ) ) );
-			if ( $ts ) {
-				update_post_meta( $post_id, '_tpd_event_month', strtoupper( gmdate( 'M', $ts ) ) );
-				update_post_meta( $post_id, '_tpd_event_day', gmdate( 'd', $ts ) );
+		if ( 'tpd_event' === $post->post_type ) {
+			if ( isset( $_POST['_tpd_event_featured_present'] ) ) {
+				update_post_meta( $post_id, '_tpd_event_featured', ! empty( $_POST['_tpd_event_featured'] ) ? 'yes' : 'no' );
+			}
+			$ev_date_src = ! empty( $_POST['_tpd_event_start_date'] )
+				? sanitize_text_field( wp_unslash( $_POST['_tpd_event_start_date'] ) )
+				: ( ! empty( $_POST['_tpd_event_date'] ) ? sanitize_text_field( wp_unslash( $_POST['_tpd_event_date'] ) ) : '' );
+			if ( $ev_date_src ) {
+				update_post_meta( $post_id, '_tpd_event_date', $ev_date_src );
+				$ts = strtotime( $ev_date_src );
+				if ( $ts ) {
+					update_post_meta( $post_id, '_tpd_event_month', strtoupper( gmdate( 'M', $ts ) ) );
+					update_post_meta( $post_id, '_tpd_event_day', gmdate( 'd', $ts ) );
+				}
 			}
 		}
 	}

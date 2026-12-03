@@ -47,7 +47,21 @@ class TPD_Tool_Core {
 		wp_enqueue_style( 'tpd-chat-style', TPD_TOOL_URL . 'assets/css/tpd-chat.css', array( 'tpd-tool-style' ), $chat_ver );
 
 		// Scripts
-		wp_enqueue_script( 'tpd-dashboard-js', TPD_TOOL_URL . 'assets/js/tpd-dashboard.js', array( 'jquery' ), $dash_ver, true );
+		$form_cfg   = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_form_config() : array();
+		$places_key = ! empty( $form_cfg['google_places_api_key'] ) ? sanitize_text_field( $form_cfg['google_places_api_key'] ) : '';
+		$dash_deps  = array( 'jquery' );
+		if ( '' !== $places_key ) {
+			wp_enqueue_script(
+				'tpd-google-places',
+				'https://maps.googleapis.com/maps/api/js?key=' . rawurlencode( $places_key ) . '&libraries=places',
+				array(),
+				null,
+				true
+			);
+			$dash_deps[] = 'tpd-google-places';
+		}
+
+		wp_enqueue_script( 'tpd-dashboard-js', TPD_TOOL_URL . 'assets/js/tpd-dashboard.js', $dash_deps, $dash_ver, true );
 		wp_enqueue_script( 'tpd-chat-js', TPD_TOOL_URL . 'assets/js/tpd-chat.js', array( 'jquery' ), $chat_js_ver, true );
 		wp_enqueue_script( 'tpd-admin-js', TPD_TOOL_URL . 'assets/js/tpd-admin.js', array( 'jquery' ), $adm_ver, true );
 
@@ -59,16 +73,17 @@ class TPD_Tool_Core {
 
 		$is_admin_user    = TPD_Tool_Roles::is_admin( $current_uid );
 		$localize_payload = array(
-			'ajax_url'    => admin_url( 'admin-ajax.php' ),
-			'nonce'       => wp_create_nonce( 'tpd_nonce' ),
-			'chat_nonce'  => wp_create_nonce( 'tpd_chat_nonce' ),
-			'admin_nonce' => $is_admin_user ? wp_create_nonce( 'tpd_admin_nonce' ) : '',
-			'site_url'    => home_url(),
-			'user_id'     => $current_uid,
-			'user_tier'   => tpd_get_user_tier( $current_uid ),
-			'is_advisor'  => TPD_Tool_Roles::is_advisor( $current_uid ),
-			'is_supplier' => TPD_Tool_Roles::is_supplier( $current_uid ),
-			'is_admin'    => $is_admin_user,
+			'ajax_url'       => admin_url( 'admin-ajax.php' ),
+			'nonce'          => wp_create_nonce( 'tpd_nonce' ),
+			'chat_nonce'     => wp_create_nonce( 'tpd_chat_nonce' ),
+			'admin_nonce'    => $is_admin_user ? wp_create_nonce( 'tpd_admin_nonce' ) : '',
+			'site_url'       => home_url(),
+			'user_id'        => $current_uid,
+			'user_tier'      => tpd_get_user_tier( $current_uid ),
+			'is_advisor'     => TPD_Tool_Roles::is_advisor( $current_uid ),
+			'is_supplier'    => TPD_Tool_Roles::is_supplier( $current_uid ),
+			'is_admin'       => $is_admin_user,
+			'places_enabled' => ( '' !== $places_key ),
 		);
 
 		wp_localize_script( 'tpd-dashboard-js', 'tpd_data', $localize_payload );

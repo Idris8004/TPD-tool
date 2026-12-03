@@ -285,14 +285,27 @@ class TPD_Tool_Profile_Editor {
 			$franchise = '';
 		}
 
-		$list_consortia = ! empty( $_POST['list_consortia'] ) ? 'yes' : 'no';
-		$list_host      = ! empty( $_POST['list_host'] ) ? 'yes' : 'no';
-		$list_franchise = ! empty( $_POST['list_franchise'] ) ? 'yes' : 'no';
+		$parse_yn = function( $key, $default = 'no' ) {
+			if ( ! isset( $_POST[ $key ] ) ) {
+				return $default;
+			}
+			$v = strtolower( sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
+			if ( '' === $v ) {
+				return $default;
+			}
+			return in_array( $v, array( '1', 'yes', 'true', 'on' ), true ) ? 'yes' : 'no';
+		};
+		$list_consortia = $parse_yn( 'list_consortia', 'no' );
+		$list_host      = $parse_yn( 'list_host', 'no' );
+		$list_franchise = $parse_yn( 'list_franchise', 'no' );
 
-		$clia_num           = isset( $_POST['clia_number'] ) ? sanitize_text_field( wp_unslash( $_POST['clia_number'] ) ) : '';
-		$iata_num           = isset( $_POST['iata_number'] ) ? sanitize_text_field( wp_unslash( $_POST['iata_number'] ) ) : '';
-		$arc_num            = isset( $_POST['arc_number'] ) ? sanitize_text_field( wp_unslash( $_POST['arc_number'] ) ) : '';
-		$true_num           = isset( $_POST['true_number'] ) ? sanitize_text_field( wp_unslash( $_POST['true_number'] ) ) : '';
+		$adv_limits_pre = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_advisor_limits( $user_id ) : array( 'max_specialties' => 5 );
+		$max_spec_cap   = max( 1, (int) ( $adv_limits_pre['max_specialties'] ?? 5 ) );
+
+		$clia_num           = ( isset( $_POST['acc_clia_present'] ) && empty( $_POST['acc_clia_checked'] ) ) ? '' : ( isset( $_POST['clia_number'] ) ? sanitize_text_field( wp_unslash( $_POST['clia_number'] ) ) : '' );
+		$iata_num           = ( isset( $_POST['acc_iata_present'] ) && empty( $_POST['acc_iata_checked'] ) ) ? '' : ( isset( $_POST['iata_number'] ) ? sanitize_text_field( wp_unslash( $_POST['iata_number'] ) ) : '' );
+		$arc_num            = ( isset( $_POST['acc_arc_present'] ) && empty( $_POST['acc_arc_checked'] ) ) ? '' : ( isset( $_POST['arc_number'] ) ? sanitize_text_field( wp_unslash( $_POST['arc_number'] ) ) : '' );
+		$true_num           = ( isset( $_POST['acc_true_present'] ) && empty( $_POST['acc_true_checked'] ) ) ? '' : ( isset( $_POST['true_number'] ) ? sanitize_text_field( wp_unslash( $_POST['true_number'] ) ) : '' );
 		$about_me_title     = isset( $_POST['about_me_title'] ) ? sanitize_text_field( wp_unslash( $_POST['about_me_title'] ) ) : '';
 		$bio                = isset( $_POST['bio'] ) ? wp_kses_post( wp_unslash( $_POST['bio'] ) ) : '';
 		$review_description = isset( $_POST['review_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['review_description'] ) ) : '';
@@ -303,7 +316,14 @@ class TPD_Tool_Profile_Editor {
 		$clients_per_year   = isset( $_POST['clients_per_year'] ) ? sanitize_text_field( wp_unslash( $_POST['clients_per_year'] ) ) : '';
 		$sales_volume       = isset( $_POST['sales_volume'] ) ? sanitize_text_field( wp_unslash( $_POST['sales_volume'] ) ) : '';
 		$sales_volume_goal  = isset( $_POST['sales_volume_goal'] ) ? sanitize_text_field( wp_unslash( $_POST['sales_volume_goal'] ) ) : '';
-		$pref_suppliers     = isset( $_POST['preferred_suppliers'] ) ? sanitize_text_field( wp_unslash( $_POST['preferred_suppliers'] ) ) : '';
+		if ( isset( $_POST['preferred_suppliers_list'] ) && is_array( $_POST['preferred_suppliers_list'] ) ) {
+			$supp_arr       = array_slice( array_values( array_filter( array_map( 'sanitize_text_field', wp_unslash( $_POST['preferred_suppliers_list'] ) ) ) ), 0, $max_spec_cap );
+			$pref_suppliers = implode( ', ', $supp_arr );
+		} else {
+			$raw_supp       = isset( $_POST['preferred_suppliers'] ) ? sanitize_text_field( wp_unslash( $_POST['preferred_suppliers'] ) ) : '';
+			$supp_parts     = array_slice( array_values( array_filter( array_map( 'trim', explode( ',', $raw_supp ) ) ) ), 0, $max_spec_cap );
+			$pref_suppliers = implode( ', ', $supp_parts );
+		}
 		$travel_types       = isset( $_POST['travel_types'] ) ? sanitize_text_field( wp_unslash( $_POST['travel_types'] ) ) : '';
 		$home_airports      = isset( $_POST['home_airports'] ) ? sanitize_text_field( wp_unslash( $_POST['home_airports'] ) ) : '';
 		$country            = isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : 'United States';

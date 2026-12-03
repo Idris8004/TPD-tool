@@ -243,12 +243,15 @@
 
 			$('#tpd-directory-results-grid .tpd-supplier-profile-card').each(function() {
 				var $card = $(this);
-				var title = ($card.data('title') || '').toLowerCase();
-				var cat = ($card.data('cat') || '').toLowerCase();
+				var title = ($card.attr('data-title') || '').toLowerCase();
+				var cat = ($card.attr('data-cat') || '').toLowerCase();
+				var dest = ($card.attr('data-dest') || '').toLowerCase();
+				var style = ($card.attr('data-style') || '').toLowerCase();
 				var fullText = $card.text().toLowerCase();
+				var hay = title + ' ' + cat + ' ' + dest + ' ' + style + ' ' + fullText;
 
-				var matchesKeyword = (!keyword || title.indexOf(keyword) !== -1 || fullText.indexOf(keyword) !== -1);
-				var matchesCategory = (!category || cat.indexOf(category) !== -1 || fullText.indexOf(category) !== -1);
+				var matchesKeyword = (!keyword || hay.indexOf(keyword) !== -1);
+				var matchesCategory = (!category || cat.indexOf(category) !== -1 || hay.indexOf(category) !== -1);
 
 				if (matchesKeyword && matchesCategory) {
 					$card.show();
@@ -712,7 +715,7 @@
 			var file = this.files[0];
 			if (!file) return;
 			uploadMediaFile(file, function(url) {
-				$('#tpd-preview-headshot').attr('src', url);
+				$('#tpd-preview-headshot, #tpd-tab2-preview-headshot').attr('src', url);
 				$('#tpd_headshot_url').val(url);
 				$('.tpd-user-avatar-sm, .tpd-topbar-avatar img').attr('src', url);
 				showToast('<i class="fa-solid fa-camera"></i> Profile photo uploaded! Click Submit & Save Profile to apply.');
@@ -2269,55 +2272,78 @@
 			}, 3500);
 		}
 
-		// 22. Upcoming Events Card Click / Modal Handler
-		$(document).on('click', '.tpd-event-btn-view', function(e) {
-			var href = $(this).attr('href');
-			var link = $(this).data('link');
+		// 22. Upcoming Events Hub, Interactive Calendar, Event Detail Modal & Add to Calendar (.ics + Google)
+		function downloadIcsEvent(title, startIso, endIso, loc, desc) {
+			var s = (startIso || '').replace(/-/g, '') || '20261028';
+			var e = (endIso || startIso || '').replace(/-/g, '') || s;
+			var uid = 'tpd-' + s + '-' + Math.floor(Math.random() * 100000) + '@tarc';
+			var clean = function(str) {
+				return String(str || '').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+			};
+			var ics = [
+				'BEGIN:VCALENDAR',
+				'VERSION:2.0',
+				'PRODID:-//Travel Partner Directory//TPD Events//EN',
+				'BEGIN:VEVENT',
+				'UID:' + uid,
+				'DTSTART;VALUE=DATE:' + s,
+				'DTEND;VALUE=DATE:' + e,
+				'SUMMARY:' + clean(title),
+				'LOCATION:' + clean(loc || 'Virtual'),
+				'DESCRIPTION:' + clean(desc),
+				'END:VEVENT',
+				'END:VCALENDAR'
+			].join('\r\n');
+			var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+			var url = URL.createObjectURL(blob);
+			var a = document.createElement('a');
+			a.href = url;
+			a.download = (title || 'tpd-event').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.ics';
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+		}
 
-			// If it's a valid external URL, let it open normally
-			if (link && link !== '#' && link !== 'javascript:void(0);' && href && href !== '#' && href !== 'javascript:void(0);') {
-				return;
-			}
+		function escHtml(str) {
+			return $('<div>').text(str || '').html();
+		}
 
-			e.preventDefault();
-			var title = $(this).data('title') || 'Upcoming Event';
-			var start = $(this).data('start') || '';
-			var end   = $(this).data('end') || '';
-			var loc   = $(this).data('loc') || '';
-			var desc  = $(this).data('desc') || '';
-			var img   = $(this).data('img') || '';
+		function openEventDetailModal(ev) {
+			var isReg = String(ev.registered) === '1';
+			var extUrl = (ev.link && ev.link !== '#' && ev.link !== ev.permalink) ? ev.link : '';
+			var regLabel = isReg ? '<i class="fa-solid fa-check"></i> Registered' : '<i class="fa-solid fa-ticket"></i> Register Now';
+			var regBtn = '<button type="button" class="tpd-btn tpd-btn-primary tpd-event-modal-register" data-event-id="' + escHtml(ev.id) + '" data-ext-url="' + escHtml(extUrl) + '" ' + (isReg && !extUrl ? 'disabled' : '') + ' style="background:#00798c;border-color:#00798c;color:#fff;padding:9px 18px;border-radius:8px;font-weight:700;cursor:pointer;">' + regLabel + '</button>';
+			var gcalBtn = ev.gcal
+				? '<a href="' + escHtml(ev.gcal) + '" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-outline" style="border:1px solid #00798c;color:#00798c;background:#fff;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:12.5px;"><i class="fa-regular fa-calendar-plus"></i> Google Calendar</a>'
+				: '';
+			var icsBtn = '<button type="button" class="tpd-btn tpd-btn-outline tpd-download-ics-btn" data-title="' + escHtml(ev.title) + '" data-start-iso="' + escHtml(ev.start_iso) + '" data-end-iso="' + escHtml(ev.end_iso) + '" data-loc="' + escHtml(ev.loc) + '" data-desc="' + escHtml(ev.desc) + '" style="border:1px solid #cbd5e1;background:#fff;color:#0f172a;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12.5px;"><i class="fa-solid fa-download"></i> Add (.ICS)</button>';
+			var permaLinkBtn = ev.permalink
+				? '<a href="' + escHtml(ev.permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#00798c;font-size:12.5px;font-weight:700;text-decoration:underline;margin-right:auto;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Full Event Page</a>'
+				: '';
 
-			var targetUrl = (link && link !== '#') ? link : '#';
-			var actionBtnHtml = (targetUrl && targetUrl !== '#') 
-				? '<a href="' + targetUrl + '" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-primary" style="background:#00798c;border-color:#00798c;color:#fff;padding:9px 20px;border-radius:8px;font-weight:700;text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Register Now</a>'
-				: '<button type="button" class="tpd-btn tpd-btn-primary tpd-event-modal-add-cal" style="background:#00798c;border-color:#00798c;color:#fff;padding:9px 20px;border-radius:8px;font-weight:700;cursor:pointer;"><i class="fa-solid fa-calendar-plus"></i> Add to Calendar</button>';
-
-			var modalHtml = 
+			var modalHtml =
 				'<div class="tpd-event-modal-backdrop" id="tpd-active-event-modal">' +
 					'<div class="tpd-event-modal-dialog">' +
 						'<button type="button" class="tpd-event-modal-close" aria-label="Close">&times;</button>' +
-						'<div class="tpd-event-modal-banner" style="background-image: url(\'' + img + '\');">' +
-							'<h3>' + title + '</h3>' +
+						'<div class="tpd-event-modal-banner" style="background-image: url(\'' + escHtml(ev.img) + '\');">' +
+							'<h3>' + escHtml(ev.title || 'Upcoming Event') + '</h3>' +
 						'</div>' +
 						'<div class="tpd-event-modal-content">' +
+							(ev.series ? '<div style="margin-bottom:10px;"><span style="background:#e0f2fe;color:#0369a1;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;">' + escHtml(ev.series) + '</span></div>' : '') +
 							'<div class="tpd-event-modal-meta-grid">' +
-								'<div class="tpd-event-modal-meta-item">' +
-									'<span>Start Date</span>' +
-									'<strong>' + (start || 'TBD') + '</strong>' +
-								'</div>' +
-								'<div class="tpd-event-modal-meta-item">' +
-									'<span>End Date</span>' +
-									'<strong>' + (end || 'TBD') + '</strong>' +
-								'</div>' +
-								'<div class="tpd-event-modal-meta-item">' +
-									'<span>Location</span>' +
-									'<strong><i class="fa-solid fa-location-dot"></i> ' + (loc || 'Virtual') + '</strong>' +
-								'</div>' +
+								'<div class="tpd-event-modal-meta-item"><span>Start Date</span><strong>' + escHtml(ev.start || 'TBD') + '</strong></div>' +
+								'<div class="tpd-event-modal-meta-item"><span>End Date</span><strong>' + escHtml(ev.end || 'TBD') + '</strong></div>' +
+								'<div class="tpd-event-modal-meta-item"><span>Time</span><strong>' + escHtml(ev.time || 'All Day') + '</strong></div>' +
+								'<div class="tpd-event-modal-meta-item"><span>Location</span><strong><i class="fa-solid fa-location-dot"></i> ' + escHtml(ev.loc || 'Virtual') + '</strong></div>' +
 							'</div>' +
-							'<p class="tpd-event-modal-desc-text">' + (desc || 'Join industry leaders and peers at this premier travel conference.') + '</p>' +
-							'<div class="tpd-event-modal-actions">' +
-								'<button type="button" class="tpd-btn tpd-btn-outline tpd-event-modal-close-btn" style="border:1px solid #cbd5e1;background:#fff;padding:9px 18px;border-radius:8px;font-weight:600;cursor:pointer;">Close</button>' +
-								actionBtnHtml +
+							'<p class="tpd-event-modal-desc-text">' + escHtml(ev.desc || 'Join industry leaders and peers at this premier travel conference.') + '</p>' +
+							'<div class="tpd-event-modal-actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;">' +
+								permaLinkBtn +
+								icsBtn +
+								gcalBtn +
+								regBtn +
+								'<button type="button" class="tpd-btn tpd-btn-outline tpd-event-modal-close-btn" style="border:1px solid #cbd5e1;background:#fff;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;">Close</button>' +
 							'</div>' +
 						'</div>' +
 					'</div>' +
@@ -2325,6 +2351,33 @@
 
 			$('#tpd-active-event-modal').remove();
 			$('body').append(modalHtml);
+		}
+
+		$(document).on('click', '.tpd-event-btn-view', function(e) {
+			var $el = $(this);
+			var openModal = ($el.attr('data-open-modal') === '1');
+			var link = $el.attr('data-link') || $el.attr('href');
+			if (!openModal && link && link !== '#' && link !== 'javascript:void(0);') {
+				return;
+			}
+			e.preventDefault();
+			openEventDetailModal({
+				id: $el.attr('data-event-id') || '',
+				title: $el.attr('data-title') || 'Upcoming Event',
+				start: $el.attr('data-start') || '',
+				end: $el.attr('data-end') || '',
+				start_iso: $el.attr('data-start-iso') || '',
+				end_iso: $el.attr('data-end-iso') || '',
+				time: $el.attr('data-time') || 'All Day',
+				series: $el.attr('data-series') || '',
+				loc: $el.attr('data-loc') || 'Virtual',
+				desc: $el.attr('data-desc') || '',
+				img: $el.attr('data-img') || '',
+				link: link || '',
+				permalink: $el.attr('data-permalink') || '',
+				gcal: $el.attr('data-gcal') || '',
+				registered: $el.attr('data-registered') || '0'
+			});
 		});
 
 		$(document).on('click', '.tpd-event-modal-close, .tpd-event-modal-close-btn', function(e) {
@@ -2338,10 +2391,138 @@
 			}
 		});
 
-		$(document).on('click', '.tpd-event-modal-add-cal', function(e) {
+		$(document).on('click', '.tpd-download-ics-btn', function(e) {
 			e.preventDefault();
-			$(this).html('<i class="fa-solid fa-check"></i> Added to Calendar').prop('disabled', true);
-			showToast('<i class="fa-solid fa-calendar-check"></i> Event saved to your calendar!');
+			var $b = $(this);
+			downloadIcsEvent($b.attr('data-title'), $b.attr('data-start-iso'), $b.attr('data-end-iso'), $b.attr('data-loc'), $b.attr('data-desc'));
+			showToast('<i class="fa-solid fa-calendar-check"></i> Calendar (.ics) file downloaded!');
+		});
+
+		$(document).on('click', '.tpd-event-modal-register, .tpd-single-event-register-btn', function(e) {
+			e.preventDefault();
+			var $btn = $(this);
+			var evId = $btn.attr('data-event-id');
+			var extUrl = $btn.attr('data-ext-url') || '';
+			$btn.prop('disabled', true);
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', {
+				action: 'tpd_register_event',
+				event_id: evId,
+				nonce: (typeof tpd_data !== 'undefined' ? tpd_data.nonce : '')
+			}, function(res) {
+				if (res && res.success) {
+					$btn.html('<i class="fa-solid fa-check"></i> Registered');
+					$('.tpd-event-btn-view[data-event-id="' + evId + '"]').attr('data-registered', '1');
+					showToast('<i class="fa-solid fa-calendar-check"></i> ' + (res.data.message || 'Registered for event!'));
+					if (extUrl && extUrl !== '#') {
+						window.open(extUrl, '_blank', 'noopener,noreferrer');
+					}
+				} else {
+					$btn.prop('disabled', false);
+					showError((res && res.data && res.data.message) ? res.data.message : 'Registration failed.');
+				}
+			});
+		});
+
+		// Events Hub Tabs + Monthly Calendar Grid Renderer
+		var calDateState = (function() {
+			var $hub = $('#tpd-events-hub-root');
+			var raw = $hub.attr('data-events');
+			if (raw) {
+				try {
+					var arr = JSON.parse(raw);
+					if (arr.length && arr[0].start_iso) {
+						var parts = arr[0].start_iso.split('-');
+						if (parts.length === 3) {
+							return { year: parseInt(parts[0], 10), month: parseInt(parts[1], 10) - 1 };
+						}
+					}
+				} catch (err) {}
+			}
+			var now = new Date();
+			return { year: now.getFullYear(), month: now.getMonth() };
+		})();
+
+		function renderEventsCalendar() {
+			var $hub = $('#tpd-events-hub-root');
+			var $grid = $('#tpd-events-calendar-grid');
+			if (!$hub.length || !$grid.length) return;
+			var events = [];
+			try { events = JSON.parse($hub.attr('data-events') || '[]'); } catch (err) {}
+			var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+			var dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+			$('#tpd-cal-month-title').text(monthNames[calDateState.month] + ' ' + calDateState.year);
+
+			var firstDay = new Date(calDateState.year, calDateState.month, 1).getDay();
+			var daysInMonth = new Date(calDateState.year, calDateState.month + 1, 0).getDate();
+			var html = '';
+			for (var d = 0; d < 7; d++) {
+				html += '<div style="background:#013243;color:#fff;font-size:11.5px;font-weight:700;padding:8px 6px;text-align:center;">' + dayNames[d] + '</div>';
+			}
+			for (var blank = 0; blank < firstDay; blank++) {
+				html += '<div style="min-height:92px;background:#f8fafc;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;"></div>';
+			}
+			for (var day = 1; day <= daysInMonth; day++) {
+				var mm = String(calDateState.month + 1).padStart(2, '0');
+				var dd = String(day).padStart(2, '0');
+				var iso = calDateState.year + '-' + mm + '-' + dd;
+				var dayEvents = events.filter(function(ev) {
+					return ev.start_iso && ev.end_iso && iso >= ev.start_iso && iso <= ev.end_iso;
+				});
+				html += '<div style="min-height:92px;padding:6px;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;background:#fff;vertical-align:top;">';
+				html += '<div style="font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px;">' + day + '</div>';
+				dayEvents.forEach(function(ev) {
+					html += '<button type="button" class="tpd-cal-event-pill" data-event-id="' + escHtml(ev.id) + '" style="display:block;width:100%;text-align:left;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;border-radius:4px;padding:3px 5px;font-size:10.5px;font-weight:700;margin-bottom:3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + escHtml(ev.title) + '">' + escHtml(ev.title) + '</button>';
+				});
+				html += '</div>';
+			}
+			$grid.html(html);
+		}
+		renderEventsCalendar();
+
+		$(document).on('click', '.tpd-events-mode-btn', function() {
+			var mode = $(this).attr('data-ev-mode');
+			$('.tpd-events-mode-btn').removeClass('active').css({ background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1' });
+			$(this).addClass('active').css({ background: '#00798c', color: '#fff', border: 'none' });
+			$('.tpd-ev-hub-section').hide();
+			if (mode === 'all') {
+				$('.tpd-ev-hub-section[data-ev-section="featured"], .tpd-ev-hub-section[data-ev-section="popular"], .tpd-ev-hub-section[data-ev-section="all"]').show();
+			} else if (mode === 'calendar') {
+				renderEventsCalendar();
+				$('.tpd-ev-hub-section[data-ev-section="calendar"]').show();
+			} else {
+				$('.tpd-ev-hub-section[data-ev-section="' + mode + '"]').show();
+			}
+		});
+
+		$(document).on('click', '#tpd-cal-prev-month', function() {
+			calDateState.month--;
+			if (calDateState.month < 0) { calDateState.month = 11; calDateState.year--; }
+			renderEventsCalendar();
+		});
+		$(document).on('click', '#tpd-cal-next-month', function() {
+			calDateState.month++;
+			if (calDateState.month > 11) { calDateState.month = 0; calDateState.year++; }
+			renderEventsCalendar();
+		});
+		$(document).on('click', '#tpd-cal-today-btn', function() {
+			var now = new Date();
+			calDateState.year = now.getFullYear();
+			calDateState.month = now.getMonth();
+			renderEventsCalendar();
+		});
+		$(document).on('click', '.tpd-cal-event-pill', function() {
+			var evId = String($(this).attr('data-event-id'));
+			var events = [];
+			try { events = JSON.parse($('#tpd-events-hub-root').attr('data-events') || '[]'); } catch (err) {}
+			var match = events.find(function(x) { return String(x.id) === evId; });
+			if (match) openEventDetailModal(match);
+		});
+		$(document).on('input keyup', '#tpd-events-hub-search', function() {
+			var q = ($(this).val() || '').toLowerCase().trim();
+			$('#tpd-events-hub-root .tpd-event-card').each(function() {
+				var hay = ($(this).attr('data-search') || '') + ' ' + $(this).text().toLowerCase();
+				$(this).toggle(!q || hay.indexOf(q) !== -1);
+			});
 		});
 
 		// 23. Resources & Tools Hub (My Resources / All Resources, Filtering)
@@ -2667,6 +2848,65 @@
 			$('#tpd-dest-selected-cnt').text($wrap.find('.tpd-adv-dest-cb:checked').length);
 			$('#tpd-style-selected-cnt').text($wrap.find('.tpd-adv-style-cb:checked').length);
 		});
+
+		// Accreditation Checkboxes Toggle Paired Number Inputs
+		$(document).on('change', '.tpd-acc-toggle-cb', function() {
+			var target = $(this).attr('data-target');
+			if (target) {
+				if (this.checked) {
+					$(target).slideDown(120).focus();
+				} else {
+					$(target).slideUp(120).val('');
+				}
+			}
+		});
+
+		// Mutually Exclusive Yes / No Affiliation Checkboxes (Tab 2)
+		$(document).on('change', '.tpd-yn-checkbox', function() {
+			var $group = $(this).closest('.tpd-yn-group');
+			var $all = $group.find('.tpd-yn-checkbox');
+			if (this.checked) {
+				$all.not(this).prop('checked', false);
+			} else {
+				$all.not(this).prop('checked', true);
+			}
+		});
+
+		// Travel Specialties > Suppliers Picker Sync & Cap
+		$(document).on('input keyup', '#tpd-adv-supp-picker-search', function() {
+			var q = ($(this).val() || '').toLowerCase().trim();
+			$('#tpd-adv-supp-picker-list .tpd-adv-supp-opt').each(function() {
+				var nm = $(this).attr('data-name') || '';
+				$(this).toggle(!q || nm.indexOf(q) !== -1);
+			});
+		});
+
+		$(document).on('change', '.tpd-adv-supp-cb', function() {
+			var $wrap = $('#tpd-adv-specialties-wrap');
+			var maxSpecs = parseInt($wrap.attr('data-max-specialties') || '5', 10);
+			var checkedVals = $('.tpd-adv-supp-cb:checked').map(function() { return $(this).val(); }).get();
+			if (checkedVals.length > maxSpecs) {
+				$(this).prop('checked', false);
+				showError('Maximum ' + maxSpecs + ' preferred suppliers allowed on your current plan.');
+				return;
+			}
+			$('#tpd-adv-pref-suppliers-input').val(checkedVals.join(', '));
+			$('#tpd-supp-selected-cnt').text(checkedVals.length);
+		});
+
+		$(document).on('input', '#tpd-adv-pref-suppliers-input', function() {
+			var items = ($(this).val() || '').split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+			$('#tpd-supp-selected-cnt').text(items.length);
+		});
+
+		// Google Places Autocomplete Binding for Advisor Location & Agency Address
+		if (window.google && google.maps && google.maps.places) {
+			$('.tpd-places-autocomplete').each(function() {
+				try {
+					new google.maps.places.Autocomplete(this, { types: ['geocode'] });
+				} catch (e) {}
+			});
+		}
 
 		// Advisor 12-Tab Repeaters (Promotions, Blogs, Highlight Videos/Albums, FAQs, Group Pages, Custom Links)
 		$(document).on('click', '#tpd-add-adv-promo-btn', function() {

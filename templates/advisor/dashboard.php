@@ -58,12 +58,15 @@ $events             = TPD_Tool_Events::get_upcoming_events( 4 );
 $ads_cfg            = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_ad_banners() : array();
 $all_plans          = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_plans( 'advisor' ) : array();
 $faqs               = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_faqs() : array();
+$form_cfg           = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_form_config() : array();
 
 // Fetch Real Supplier Listings from CPT
 $supplier_posts = get_posts( array(
 	'post_type'      => 'supplier_listing',
-	'posts_per_page' => 12,
+	'posts_per_page' => -1,
 	'post_status'    => 'publish',
+	'orderby'        => 'title',
+	'order'          => 'ASC',
 ) );
 
 // Fetch Real News / Blogs from supplier_blog CPT
@@ -775,17 +778,21 @@ $news_posts = get_posts( array(
 				$list_host        = get_user_meta( $current_user_id, 'tpd_list_host', true ) ?: 'yes';
 				$list_franchise   = get_user_meta( $current_user_id, 'tpd_list_franchise', true ) ?: 'yes';
 
-				$bus_struct       = get_user_meta( $current_user_id, 'tpd_business_structure', true ) ?: 'Independent Contractor';
-				$agency_struct    = get_user_meta( $current_user_id, 'tpd_agency_structure', true ) ?: 'LLC';
-				$agency_adv_cnt   = get_user_meta( $current_user_id, 'tpd_agency_advisors_count', true ) ?: '1';
-				$agency_sales_vol = get_user_meta( $current_user_id, 'tpd_agency_sales_volume', true ) ?: 'Less than $100,000';
+				$bus_struct       = get_user_meta( $current_user_id, 'tpd_business_structure', true ) ?: 'Travel Advisor - Independent Contractor';
+				$agency_struct    = get_user_meta( $current_user_id, 'tpd_agency_structure', true ) ?: 'Independent Agency (no host)';
+				$agency_adv_cnt   = get_user_meta( $current_user_id, 'tpd_agency_advisors_count', true ) ?: 'Just me';
+				if ( '1' === $agency_adv_cnt ) {
+					$agency_adv_cnt = 'Just me';
+				}
+				$agency_sales_vol = get_user_meta( $current_user_id, 'tpd_agency_sales_volume', true ) ?: '$0-$250,000';
 
 				$consult_fee      = get_user_meta( $current_user_id, 'tpd_consultation_fee', true ) ?: 'yes';
 				$year_started     = get_user_meta( $current_user_id, 'tpd_years_experience', true ) ?: '2018';
 				$group_spec       = get_user_meta( $current_user_id, 'tpd_group_travel_spec', true ) ?: 'Group travel (10+ rooms or 20+ people)';
-				$clients_per_yr   = get_user_meta( $current_user_id, 'tpd_clients_per_year', true ) ?: '1 to 50';
-				$prev_gross_sales = get_user_meta( $current_user_id, 'tpd_personal_sales_volume', true ) ?: '$100,000 - $250,000';
-				$goal_gross_sales = get_user_meta( $current_user_id, 'tpd_sales_volume_goal', true ) ?: '$250,000 - $500,000';
+				$clients_per_yr   = get_user_meta( $current_user_id, 'tpd_clients_per_year', true ) ?: '1-50';
+				$clients_per_yr   = str_replace( ' to ', '-', $clients_per_yr );
+				$prev_gross_sales = get_user_meta( $current_user_id, 'tpd_personal_sales_volume', true ) ?: '$0-$250,000';
+				$goal_gross_sales = get_user_meta( $current_user_id, 'tpd_sales_volume_goal', true ) ?: '$250,000-$500,000';
 				$pref_suppliers   = get_user_meta( $current_user_id, 'tpd_preferred_suppliers', true ) ?: '';
 				$travel_types_str = get_user_meta( $current_user_id, 'tpd_travel_types', true ) ?: '';
 				$airports_str     = get_user_meta( $current_user_id, 'tpd_home_airports', true ) ?: '';
@@ -830,12 +837,28 @@ $news_posts = get_posts( array(
 				if ( is_wp_error( $saved_dests ) ) $saved_dests = array();
 				if ( is_wp_error( $saved_styles ) ) $saved_styles = array();
 
-				$phone_codes     = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_phone_country_codes() : array( '+1' => 'US / CA (+1)' );
-				$consortia_opts  = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_default_consortia_options() : array( 'Virtuoso', 'Other' );
-				$host_opts       = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_default_host_agency_options() : array( 'Fora Travel', 'Other' );
-				$dest_groups     = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_destinations_grouped() : array();
-				$all_styles_list = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_travel_styles_list() : array();
-				$sales_brackets  = array( 'Less than $100,000', '$100,000 - $250,000', '$250,000 - $500,000', '$500,000 - $1,000,000', '$1,000,000 - $5,000,000', '$5,000,000+' );
+				$phone_codes             = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_phone_country_codes() : array( '+1' => 'US / CA (+1)' );
+				$consortia_opts          = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_default_consortia_options() : array( 'Virtuoso', 'Other' );
+				$host_opts               = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_default_host_agency_options() : array( 'Fora Travel', 'Other' );
+				$dest_groups             = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_destinations_grouped() : array();
+				$all_styles_list         = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_travel_styles_list() : array();
+				$supp_types_list         = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_supplier_types_list() : array();
+				$personal_sales_brackets = ! empty( $form_cfg['personal_sales_options'] ) && is_array( $form_cfg['personal_sales_options'] )
+					? $form_cfg['personal_sales_options']
+					: array( '$0-$250,000', '$250,000-$500,000', '$500,000-$750,000', '$750,000-$1M', '$1M-$1.5M', '$1.5M-$2M', '$2M-$5M', '$5M-$10M', '$10M+' );
+				$agency_sales_brackets   = ! empty( $form_cfg['agency_sales_options'] ) && is_array( $form_cfg['agency_sales_options'] )
+					? $form_cfg['agency_sales_options']
+					: array( '$0-$250,000', '$250,000-$500,000', '$500,000-$1M', '$1M-$3M', '$3M-$5M', '$5M-$10M', '$10M-$15M', '$15M-$20M', '$20M+' );
+				$role_presets            = array_values( array_diff(
+					! empty( $form_cfg['advisor_roles'] ) && is_array( $form_cfg['advisor_roles'] ) ? $form_cfg['advisor_roles'] : array( 'Agency Owner', 'Travel Advisor - Independent Contractor', 'Travel Advisor - Employee', 'Agency Manager/Leader' ),
+					array( 'Other' )
+				) );
+				$ag_presets              = array_values( array_diff(
+					! empty( $form_cfg['agency_structures'] ) && is_array( $form_cfg['agency_structures'] ) ? $form_cfg['agency_structures'] : array( 'Independent Agency (no host)', 'Host Agency', 'Hosted Agency', 'Franchise' ),
+					array( 'Other' )
+				) );
+				$advisors_cnt_opts       = array( 'Just me', '2-5', '6-9', '10-24', '25-50', '50-99', '100+' );
+				$clients_opts            = array( '1-50', '51-100', '101-250', '250+' );
 
 				$preset_banners = array(
 					'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=1200&auto=format&fit=crop&q=80',
@@ -973,13 +996,17 @@ $news_posts = get_posts( array(
 
 							<div class="tpd-form-grid-2">
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'Advisor Location *', 'tpd-tool' ); ?> <small style="color:#0f766e;"><?php esc_html_e( '(Only City/State/Country is shown publicly)', 'tpd-tool' ); ?></small></label>
-									<input type="text" name="location" id="tpd-dash-advisor-location" value="<?php echo esc_attr( $location ); ?>" placeholder="<?php esc_attr_e( 'City, State, Country', 'tpd-tool' ); ?>" class="tpd-input tpd-places-autocomplete" style="background:#f1f5f9;">
+									<label><?php esc_html_e( 'Advisor Location *', 'tpd-tool' ); ?></label>
+									<input type="text" name="location" id="tpd-dash-advisor-location" value="<?php echo esc_attr( $location ); ?>" placeholder="<?php esc_attr_e( 'Enter full address', 'tpd-tool' ); ?>" class="tpd-input tpd-places-autocomplete" style="background:#f1f5f9;">
+									<small style="display:block; margin-top:4px; color:#64748b; font-size:11.5px;"><?php esc_html_e( 'Note: for location services only, will not be displayed.', 'tpd-tool' ); ?></small>
 								</div>
 								<div class="tpd-form-group mb-3">
 									<label><?php esc_html_e( 'Country of Residence *', 'tpd-tool' ); ?></label>
 									<select name="country" class="tpd-select" style="background:#f1f5f9;">
-										<?php foreach ( array( 'United States', 'Canada', 'United Kingdom', 'Australia', 'Mexico', 'Germany', 'France', 'Italy', 'Spain', 'Other' ) as $c_opt ) : ?>
+										<?php
+										$country_opts = ! empty( $form_cfg['countries'] ) && is_array( $form_cfg['countries'] ) ? $form_cfg['countries'] : array( 'United States', 'Canada', 'United Kingdom', 'Australia', 'Mexico', 'Germany', 'France', 'Italy', 'Spain', 'Other' );
+										foreach ( $country_opts as $c_opt ) :
+										?>
 											<option value="<?php echo esc_attr( $c_opt ); ?>" <?php selected( $adv_country, $c_opt ); ?>><?php echo esc_html( $c_opt ); ?></option>
 										<?php endforeach; ?>
 									</select>
@@ -988,15 +1015,15 @@ $news_posts = get_posts( array(
 
 							<div class="tpd-form-grid-2">
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'Travel Agency Name *', 'tpd-tool' ); ?></label>
+									<label><?php esc_html_e( 'Agency Name *', 'tpd-tool' ); ?></label>
 									<input type="text" name="agency_name" value="<?php echo esc_attr( $agency_name ); ?>" class="tpd-input" style="background:#f1f5f9;">
 								</div>
 								<div class="tpd-form-group mb-3">
 									<div style="display:flex; justify-content:space-between; align-items:center;">
-										<label style="margin:0;"><?php esc_html_e( 'Agency Location / Address *', 'tpd-tool' ); ?></label>
+										<label style="margin:0;"><?php esc_html_e( 'Agency Address *', 'tpd-tool' ); ?></label>
 										<button type="button" id="tpd-dash-copy-advisor-addr" class="tpd-btn tpd-btn-sm tpd-btn-outline" style="padding:2px 8px; font-size:11px;"><?php esc_html_e( 'Same address as advisor', 'tpd-tool' ); ?></button>
 									</div>
-									<input type="text" name="agency_address" id="tpd-dash-agency-address" value="<?php echo esc_attr( $agency_address ?: $location ); ?>" class="tpd-input tpd-places-autocomplete" style="background:#f1f5f9; margin-top:4px;">
+									<input type="text" name="agency_address" id="tpd-dash-agency-address" value="<?php echo esc_attr( $agency_address ?: $location ); ?>" placeholder="<?php esc_attr_e( 'Enter agency address', 'tpd-tool' ); ?>" class="tpd-input tpd-places-autocomplete" style="background:#f1f5f9; margin-top:4px;">
 								</div>
 							</div>
 
@@ -1013,8 +1040,8 @@ $news_posts = get_posts( array(
 
 							<div class="tpd-form-grid-2">
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'Role in Agency', 'tpd-tool' ); ?></label>
-									<?php $role_presets = array( 'Business Owner', 'Co-Owner', 'Independent Contractor', 'Employee' ); $is_role_other = $bus_struct && ! in_array( $bus_struct, $role_presets, true ); ?>
+									<label><?php esc_html_e( 'Your Role *', 'tpd-tool' ); ?></label>
+									<?php $is_role_other = $bus_struct && ! in_array( $bus_struct, $role_presets, true ); ?>
 									<select name="business_structure" id="tpd-dash-role-select" class="tpd-select" style="background:#f1f5f9;">
 										<?php foreach ( $role_presets as $rp ) : ?>
 											<option value="<?php echo esc_attr( $rp ); ?>" <?php selected( $bus_struct, $rp ); ?>><?php echo esc_html( $rp ); ?></option>
@@ -1024,8 +1051,8 @@ $news_posts = get_posts( array(
 									<input type="text" name="role_other" id="tpd-dash-role-other" value="<?php echo esc_attr( $is_role_other ? $bus_struct : '' ); ?>" placeholder="<?php esc_attr_e( 'Specify Role', 'tpd-tool' ); ?>" class="tpd-input" style="margin-top:6px; <?php echo $is_role_other ? '' : 'display:none;'; ?>">
 								</div>
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'Agency Structure', 'tpd-tool' ); ?></label>
-									<?php $ag_presets = array( 'LLC', 'C-Corp', 'S-Corp', 'Sole Proprietor', 'Partnership' ); $is_ag_other = $agency_struct && ! in_array( $agency_struct, $ag_presets, true ); ?>
+									<label><?php esc_html_e( 'Agency Structure *', 'tpd-tool' ); ?></label>
+									<?php $is_ag_other = $agency_struct && ! in_array( $agency_struct, $ag_presets, true ); ?>
 									<select name="agency_structure" id="tpd-dash-agstruct-select" class="tpd-select" style="background:#f1f5f9;">
 										<?php foreach ( $ag_presets as $ap ) : ?>
 											<option value="<?php echo esc_attr( $ap ); ?>" <?php selected( $agency_struct, $ap ); ?>><?php echo esc_html( $ap ); ?></option>
@@ -1038,17 +1065,17 @@ $news_posts = get_posts( array(
 
 							<div class="tpd-form-grid-2">
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'How many advisors in your agency?', 'tpd-tool' ); ?></label>
+									<label><?php esc_html_e( 'How many advisors are part of your agency? *', 'tpd-tool' ); ?></label>
 									<select name="agency_advisors_count" class="tpd-select" style="background:#f1f5f9;">
-										<?php foreach ( array( '1', '2-5', '6-15', '16-50', '51+' ) as $acnt ) : ?>
+										<?php foreach ( $advisors_cnt_opts as $acnt ) : ?>
 											<option value="<?php echo esc_attr( $acnt ); ?>" <?php selected( $agency_adv_cnt, $acnt ); ?>><?php echo esc_html( $acnt ); ?></option>
 										<?php endforeach; ?>
 									</select>
 								</div>
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'Year Entered Travel Industry', 'tpd-tool' ); ?></label>
+									<label><?php esc_html_e( 'What year did you begin in the travel industry?', 'tpd-tool' ); ?></label>
 									<select name="years_experience" class="tpd-select" style="background:#f1f5f9;">
-										<?php for ( $yr = (int) gmdate( 'Y' ); $yr >= 1975; $yr-- ) : ?>
+										<?php for ( $yr = (int) gmdate( 'Y' ); $yr >= 1965; $yr-- ) : ?>
 											<option value="<?php echo esc_attr( $yr ); ?>" <?php selected( (string) $year_started, (string) $yr ); ?>><?php echo esc_html( $yr ); ?></option>
 										<?php endfor; ?>
 									</select>
@@ -1057,17 +1084,17 @@ $news_posts = get_posts( array(
 
 							<div class="tpd-form-grid-2">
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'Personal Annual Sales Volume', 'tpd-tool' ); ?></label>
+									<label><?php esc_html_e( 'What is your PERSONAL estimated annual sales volume for this year? *', 'tpd-tool' ); ?> <small style="color:#64748b;"><?php esc_html_e( '(not listed on profile)', 'tpd-tool' ); ?></small></label>
 									<select name="sales_volume" class="tpd-select" style="background:#f1f5f9;">
-										<?php foreach ( $sales_brackets as $sb ) : ?>
+										<?php foreach ( $personal_sales_brackets as $sb ) : ?>
 											<option value="<?php echo esc_attr( $sb ); ?>" <?php selected( $prev_gross_sales, $sb ); ?>><?php echo esc_html( $sb ); ?></option>
 										<?php endforeach; ?>
 									</select>
 								</div>
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'Agency Annual Sales Volume', 'tpd-tool' ); ?></label>
+									<label><?php esc_html_e( 'What is your AGENCY estimated annual sales volume for this year? *', 'tpd-tool' ); ?></label>
 									<select name="agency_sales_volume" class="tpd-select" style="background:#f1f5f9;">
-										<?php foreach ( $sales_brackets as $sb ) : ?>
+										<?php foreach ( $agency_sales_brackets as $sb ) : ?>
 											<option value="<?php echo esc_attr( $sb ); ?>" <?php selected( $agency_sales_vol, $sb ); ?>><?php echo esc_html( $sb ); ?></option>
 										<?php endforeach; ?>
 									</select>
@@ -1078,15 +1105,15 @@ $news_posts = get_posts( array(
 								<div class="tpd-form-group mb-3">
 									<label><?php esc_html_e( 'Annual Sales Volume Goal', 'tpd-tool' ); ?></label>
 									<select name="sales_volume_goal" class="tpd-select" style="background:#f1f5f9;">
-										<?php foreach ( $sales_brackets as $sb ) : ?>
+										<?php foreach ( $personal_sales_brackets as $sb ) : ?>
 											<option value="<?php echo esc_attr( $sb ); ?>" <?php selected( $goal_gross_sales, $sb ); ?>><?php echo esc_html( $sb ); ?></option>
 										<?php endforeach; ?>
 									</select>
 								</div>
 								<div class="tpd-form-group mb-3">
-									<label><?php esc_html_e( 'Clients Booked Per Year', 'tpd-tool' ); ?></label>
+									<label><?php esc_html_e( 'How many clients do you book per year?', 'tpd-tool' ); ?> <small style="color:#64748b;"><?php esc_html_e( '(not listed on profile)', 'tpd-tool' ); ?></small></label>
 									<select name="clients_per_year" class="tpd-select" style="background:#f1f5f9;">
-										<?php foreach ( array( '1 to 50', '51 to 100', '101 to 250', '250+' ) as $cpy ) : ?>
+										<?php foreach ( $clients_opts as $cpy ) : ?>
 											<option value="<?php echo esc_attr( $cpy ); ?>" <?php selected( $clients_per_yr, $cpy ); ?>><?php echo esc_html( $cpy ); ?></option>
 										<?php endforeach; ?>
 									</select>
@@ -1160,20 +1187,25 @@ $news_posts = get_posts( array(
 							</div>
 
 							<div class="tpd-form-group mb-3">
-								<label style="font-weight:700;"><?php esc_html_e( 'Industry Accreditations', 'tpd-tool' ); ?></label>
+								<label style="font-weight:700;"><?php esc_html_e( 'Industry Accreditation Type (Check all that apply) *', 'tpd-tool' ); ?></label>
 								<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:8px;">
 									<?php
-									$certs = array(
-										array( 'label' => 'CLIA', 'name' => 'clia_number', 'val' => $clia_num ),
-										array( 'label' => 'IATA', 'name' => 'iata_number', 'val' => $iata_num ),
-										array( 'label' => 'ARC',  'name' => 'arc_number',  'val' => $arc_num ),
-										array( 'label' => 'TRUE', 'name' => 'true_number', 'val' => $true_num ),
+									$acc_fields = array(
+										'clia' => array( 'label' => __( 'CLIA #', 'tpd-tool' ), 'name' => 'clia_number', 'val' => $clia_num ),
+										'iata' => array( 'label' => __( 'IATA #', 'tpd-tool' ), 'name' => 'iata_number', 'val' => $iata_num ),
+										'arc'  => array( 'label' => __( 'ARC #', 'tpd-tool' ),  'name' => 'arc_number',  'val' => $arc_num ),
+										'true' => array( 'label' => __( 'TRUE #', 'tpd-tool' ), 'name' => 'true_number', 'val' => $true_num ),
 									);
-									foreach ( $certs as $ct ) :
+									foreach ( $acc_fields as $ak => $acfg ) :
+										$is_acc_checked = ( '' !== trim( (string) $acfg['val'] ) );
 									?>
-										<div style="display:flex; align-items:center; gap:8px;">
-											<strong style="width:46px; font-size:12.5px;"><?php echo esc_html( $ct['label'] ); ?></strong>
-											<input type="text" name="<?php echo esc_attr( $ct['name'] ); ?>" value="<?php echo esc_attr( $ct['val'] ); ?>" placeholder="<?php echo esc_attr( $ct['label'] . ' #' ); ?>" class="tpd-input" style="background:#f1f5f9;">
+										<div style="border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; background:#f8fafc;">
+											<input type="hidden" name="acc_<?php echo esc_attr( $ak ); ?>_present" value="1">
+											<label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; color:#0f172a; margin-bottom:6px; cursor:pointer;">
+												<input type="checkbox" class="tpd-acc-toggle-cb" name="acc_<?php echo esc_attr( $ak ); ?>_checked" value="1" data-target="#tpd-acc-input-<?php echo esc_attr( $ak ); ?>" <?php checked( $is_acc_checked ); ?>>
+												<span><?php echo esc_html( $acfg['label'] ); ?></span>
+											</label>
+											<input type="text" id="tpd-acc-input-<?php echo esc_attr( $ak ); ?>" name="<?php echo esc_attr( $acfg['name'] ); ?>" value="<?php echo esc_attr( $acfg['val'] ); ?>" placeholder="<?php echo esc_attr( sprintf( __( 'Enter %s', 'tpd-tool' ), $acfg['label'] ) ); ?>" class="tpd-input" style="background:#ffffff; <?php echo $is_acc_checked ? '' : 'display:none;'; ?>">
 										</div>
 									<?php endforeach; ?>
 								</div>
@@ -1184,21 +1216,79 @@ $news_posts = get_posts( array(
 						<div id="tpd-acct-sec-my-listing" class="tpd-acct-section" data-sec-pane="my-listing" style="display:none;">
 							<h4 style="margin:0 0 14px; font-size:15.5px; font-weight:800; color:#0f172a;"><?php esc_html_e( '2. Public Directory Listing & Specialties', 'tpd-tool' ); ?></h4>
 
-							<!-- Public Visibility Switches -->
-							<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 18px; margin-bottom:18px;">
-								<strong style="display:block; font-size:13px; color:#0f172a; margin-bottom:8px;"><?php esc_html_e( 'Public Profile Affiliation Visibility & Fees', 'tpd-tool' ); ?></strong>
-								<div style="display:flex; flex-wrap:wrap; gap:18px;">
-									<label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600;">
-										<input type="checkbox" name="list_consortia" value="1" <?php checked( $list_consortia, 'yes' ); ?>> <?php esc_html_e( 'List Consortia publicly', 'tpd-tool' ); ?>
-									</label>
-									<label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600;">
-										<input type="checkbox" name="list_host" value="1" <?php checked( $list_host, 'yes' ); ?>> <?php esc_html_e( 'List Host Agency publicly', 'tpd-tool' ); ?>
-									</label>
-									<label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600;">
-										<input type="checkbox" name="list_franchise" value="1" <?php checked( $list_franchise, 'yes' ); ?>> <?php esc_html_e( 'List Franchise publicly', 'tpd-tool' ); ?>
-									</label>
+							<!-- Logo / Profile Picture Upload Card inside Tab 2 -->
+							<div class="tpd-logo-upload-card" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:18px;">
+								<label style="display:block; font-size:14px; font-weight:700; color:#0f172a; margin-bottom:10px;"><?php esc_html_e( 'Logo / Profile Picture Upload', 'tpd-tool' ); ?></label>
+								<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
+									<div style="display:flex; align-items:center; gap:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+										<img id="tpd-tab2-preview-headshot" src="<?php echo esc_url( $avatar_src ); ?>" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid #cbd5e1;" alt="Profile Picture">
+										<div>
+											<strong style="display:block; font-size:13px; color:#0f172a; margin-bottom:4px;"><?php esc_html_e( 'Profile Picture / Headshot', 'tpd-tool' ); ?></strong>
+											<button type="button" class="tpd-btn tpd-btn-sm" onclick="document.getElementById('tpd-file-headshot').click();" style="background:#00798c; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-weight:700; font-size:12px; cursor:pointer;"><i class="fa-solid fa-camera"></i> <?php esc_html_e( 'Upload Photo', 'tpd-tool' ); ?></button>
+										</div>
+									</div>
+									<div style="display:flex; align-items:center; gap:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+										<div class="tpd-logo-preview-box" style="width:110px; height:64px; border:1.5px dashed #cbd5e1; border-radius:8px; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:4px;">
+											<img id="tpd-preview-logo" src="<?php echo esc_url( $logo_url ); ?>" style="max-width:100%; max-height:100%; object-fit:contain; <?php echo empty( $logo_url ) ? 'display:none;' : ''; ?>" alt="Agency Logo">
+											<div id="tpd-logo-placeholder" style="text-align:center; color:#94a3b8; <?php echo ! empty( $logo_url ) ? 'display:none;' : ''; ?>">
+												<i class="fa-regular fa-image" style="font-size:18px; display:block;"></i>
+												<span style="font-size:10px;"><?php esc_html_e( 'No logo', 'tpd-tool' ); ?></span>
+											</div>
+										</div>
+										<div>
+											<strong style="display:block; font-size:13px; color:#0f172a; margin-bottom:4px;"><?php esc_html_e( 'Agency Brand Logo', 'tpd-tool' ); ?></strong>
+											<input type="hidden" name="logo_url" id="tpd_logo_url" value="<?php echo esc_attr( $logo_url ); ?>">
+											<input type="file" id="tpd-file-logo" accept="image/*" style="display:none;">
+											<div style="display:flex; gap:6px; flex-wrap:wrap;">
+												<button type="button" class="tpd-btn tpd-btn-sm" onclick="document.getElementById('tpd-file-logo').click();" style="background:#00798c; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-weight:700; font-size:12px; cursor:pointer;"><i class="fa-solid fa-cloud-arrow-up"></i> <?php esc_html_e( 'Upload Logo', 'tpd-tool' ); ?></button>
+												<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" id="tpd-remove-logo-btn" style="padding:6px 10px; border-radius:6px; font-size:12px; <?php echo empty( $logo_url ) ? 'display:none;' : ''; ?>"><?php esc_html_e( 'Remove', 'tpd-tool' ); ?></button>
+											</div>
+										</div>
+									</div>
 								</div>
-								<div style="display:flex; gap:18px; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+							</div>
+
+							<!-- Public Visibility Yes/No Checkboxes (Consortia, Host Agency, Franchise) -->
+							<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:16px 18px; margin-bottom:18px;">
+								<strong style="display:block; font-size:13.5px; color:#0f172a; margin-bottom:12px;"><?php esc_html_e( 'Public Affiliation Listing Preferences', 'tpd-tool' ); ?></strong>
+								<div style="display:flex; flex-direction:column; gap:10px;">
+									<?php
+									$yn_affiliations = array(
+										array(
+											'name'  => 'list_consortia',
+											'label' => __( 'Do you want to list your Consortia affiliation?', 'tpd-tool' ),
+											'val'   => $list_consortia,
+										),
+										array(
+											'name'  => 'list_host',
+											'label' => __( 'Do you want to list your Host Agency affiliation?', 'tpd-tool' ),
+											'val'   => $list_host,
+										),
+										array(
+											'name'  => 'list_franchise',
+											'label' => __( 'Do you want to list your Franchise affiliation?', 'tpd-tool' ),
+											'val'   => $list_franchise,
+										),
+									);
+									foreach ( $yn_affiliations as $yn_row ) :
+										$is_yes = ( 'yes' === $yn_row['val'] );
+									?>
+										<div class="tpd-yn-group" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px;">
+											<span style="font-size:13px; font-weight:600; color:#1e293b;"><?php echo esc_html( $yn_row['label'] ); ?></span>
+											<div style="display:flex; align-items:center; gap:14px;">
+												<label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#0f766e; cursor:pointer;">
+													<input type="checkbox" class="tpd-yn-checkbox" name="<?php echo esc_attr( $yn_row['name'] ); ?>" value="yes" <?php checked( $is_yes ); ?>>
+													<span><?php esc_html_e( 'Yes', 'tpd-tool' ); ?></span>
+												</label>
+												<label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#64748b; cursor:pointer;">
+													<input type="checkbox" class="tpd-yn-checkbox" name="<?php echo esc_attr( $yn_row['name'] ); ?>" value="no" <?php checked( ! $is_yes ); ?>>
+													<span><?php esc_html_e( 'No', 'tpd-tool' ); ?></span>
+												</label>
+											</div>
+										</div>
+									<?php endforeach; ?>
+								</div>
+								<div style="display:flex; gap:18px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
 									<span style="font-size:12.5px; font-weight:700; color:#334155;"><?php esc_html_e( 'Consultation Fee:', 'tpd-tool' ); ?></span>
 									<label style="display:flex; align-items:center; gap:6px; font-size:13px;"><input type="radio" name="consultation_fee" value="yes" <?php checked( $consult_fee, 'yes' ); ?>> <?php esc_html_e( 'Yes (consultation fee)', 'tpd-tool' ); ?></label>
 									<label style="display:flex; align-items:center; gap:6px; font-size:13px;"><input type="radio" name="consultation_fee" value="no" <?php checked( $consult_fee, 'no' ); ?>> <?php esc_html_e( 'No (free first)', 'tpd-tool' ); ?></label>
@@ -1211,26 +1301,27 @@ $news_posts = get_posts( array(
 							</div>
 
 							<div class="tpd-form-group mb-3">
-								<label><?php esc_html_e( 'About Me / Bio *', 'tpd-tool' ); ?></label>
+								<label><?php esc_html_e( 'About Me Content *', 'tpd-tool' ); ?></label>
 								<textarea name="bio" rows="5" class="tpd-textarea" placeholder="<?php esc_attr_e( 'Tell clients and supplier partners about your advisory expertise and travel philosophy...', 'tpd-tool' ); ?>"><?php echo esc_textarea( $bio_content ); ?></textarea>
 							</div>
 
 							<div class="tpd-form-group mb-3">
-								<label><?php esc_html_e( 'Review Section Description (Shown above client reviews)', 'tpd-tool' ); ?></label>
+								<label><?php esc_html_e( 'Review Description (Shown above client reviews)', 'tpd-tool' ); ?></label>
 								<textarea name="review_description" rows="2" class="tpd-textarea" placeholder="<?php esc_attr_e( 'Invite your travelers to share how you planned their trip...', 'tpd-tool' ); ?>"><?php echo esc_textarea( $review_desc ); ?></textarea>
 							</div>
 
-							<div class="tpd-form-group mb-3" style="<?php echo empty( $adv_limits['adjectives'] ) ? 'background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:12px;' : ''; ?>">
+							<div class="tpd-form-group mb-3" style="<?php echo empty( $adv_limits['adjectives'] ) ? 'background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;' : ''; ?>">
 								<label>
-									<?php esc_html_e( '3 Descriptive Adjectives', 'tpd-tool' ); ?>
+									<?php esc_html_e( 'Adjectives', 'tpd-tool' ); ?>
 									<?php if ( empty( $adv_limits['adjectives'] ) ) : ?>
-										<span class="tpd-badge tpd-badge-amber"><i class="fa-solid fa-lock"></i> Standard / Premium</span>
+										<span class="tpd-badge tpd-badge-amber"><i class="fa-solid fa-lock"></i> Standard / Premium Only</span>
 									<?php endif; ?>
 								</label>
 								<?php if ( ! empty( $adv_limits['adjectives'] ) ) : ?>
 									<input type="text" name="adjectives" value="<?php echo esc_attr( $adjectives_val ); ?>" placeholder="<?php esc_attr_e( 'e.g. Detail-Oriented, Bespoke, Passionate', 'tpd-tool' ); ?>" class="tpd-input" style="background:#f1f5f9;">
 								<?php else : ?>
-									<p style="margin:4px 0 0; font-size:12px; color:#92400e;"><?php esc_html_e( 'Upgrade to Standard or Premium to highlight 3 signature adjectives on your directory card.', 'tpd-tool' ); ?> <a href="#" onclick="tpdSwitchAdvisorView('settings'); return false;"><?php esc_html_e( 'Upgrade Plan →', 'tpd-tool' ); ?></a></p>
+									<input type="text" disabled value="<?php echo esc_attr( $adjectives_val ); ?>" placeholder="<?php esc_attr_e( '3 descriptive adjectives (locked on Basic — upgrade to Standard or Premium)', 'tpd-tool' ); ?>" class="tpd-input" style="background:#e2e8f0; color:#94a3b8; cursor:not-allowed; border-color:#cbd5e1;">
+									<p style="margin:6px 0 0; font-size:12px; color:#64748b;"><?php esc_html_e( 'Upgrade to Standard or Premium to highlight 3 signature adjectives on your listing.', 'tpd-tool' ); ?> <a href="#" onclick="tpdSwitchAdvisorView('settings'); return false;" style="color:#00798c; font-weight:700;"><?php esc_html_e( 'Upgrade Plan →', 'tpd-tool' ); ?></a></p>
 								<?php endif; ?>
 							</div>
 
@@ -1274,46 +1365,46 @@ $news_posts = get_posts( array(
 									</div>
 								</div>
 
-								<div class="tpd-form-grid-2">
-									<div class="tpd-form-group mb-3">
-										<label><?php printf( esc_html__( 'Preferred Suppliers (Max %d comma-separated)', 'tpd-tool' ), (int) $max_specs ); ?></label>
-										<input type="text" name="preferred_suppliers" value="<?php echo esc_attr( $pref_suppliers ); ?>" placeholder="<?php esc_attr_e( 'e.g. Viking, Silversea, Four Seasons, Tauck', 'tpd-tool' ); ?>" class="tpd-input" style="background:#f1f5f9;">
+								<?php
+								$saved_pref_arr = array_values( array_filter( array_map( 'trim', explode( ',', (string) $pref_suppliers ) ) ) );
+								$saved_pref_lc  = array_map( 'strtolower', $saved_pref_arr );
+								?>
+								<div class="tpd-form-group mb-3">
+									<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+										<label style="margin:0;"><?php esc_html_e( 'Travel Specialties > Suppliers', 'tpd-tool' ); ?> (<span id="tpd-supp-selected-cnt"><?php echo count( $saved_pref_arr ); ?></span>/<?php echo (int) $max_specs; ?>)</label>
+										<input type="text" id="tpd-adv-supp-picker-search" placeholder="<?php esc_attr_e( 'Filter directory suppliers...', 'tpd-tool' ); ?>" class="tpd-input" style="width:210px; padding:5px 10px; font-size:12px;">
 									</div>
-									<div class="tpd-form-group mb-3">
-										<label><?php esc_html_e( 'Types of Travel', 'tpd-tool' ); ?></label>
-										<input type="text" name="travel_types" value="<?php echo esc_attr( $travel_types_str ); ?>" placeholder="<?php esc_attr_e( 'e.g. FIT, Groups, Cruise, Safari', 'tpd-tool' ); ?>" class="tpd-input" style="background:#f1f5f9;">
-									</div>
+									<?php if ( ! empty( $supplier_posts ) ) : ?>
+										<div id="tpd-adv-supp-picker-list" style="max-height:175px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; background:#f8fafc; margin-bottom:8px;">
+											<div class="tpd-checkbox-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); gap:6px;">
+												<?php foreach ( $supplier_posts as $sp_opt ) :
+													$sp_name = $sp_opt->post_title;
+													$is_picked = in_array( strtolower( $sp_name ), $saved_pref_lc, true );
+												?>
+													<label class="tpd-pill-checkbox tpd-adv-supp-opt" data-name="<?php echo esc_attr( strtolower( $sp_name ) ); ?>" style="font-size:12px;">
+														<input type="checkbox" class="tpd-adv-supp-cb" value="<?php echo esc_attr( $sp_name ); ?>" <?php checked( $is_picked ); ?>>
+														<span><?php echo esc_html( $sp_name ); ?></span>
+													</label>
+												<?php endforeach; ?>
+											</div>
+										</div>
+									<?php endif; ?>
+									<input type="text" name="preferred_suppliers" id="tpd-adv-pref-suppliers-input" value="<?php echo esc_attr( $pref_suppliers ); ?>" placeholder="<?php printf( esc_attr__( 'Selected or custom suppliers (max %d comma-separated)', 'tpd-tool' ), (int) $max_specs ); ?>" class="tpd-input" style="background:#f1f5f9;">
+								</div>
+
+								<div class="tpd-form-group mb-3">
+									<label><?php esc_html_e( 'Types of Travel', 'tpd-tool' ); ?></label>
+									<input type="text" name="travel_types" value="<?php echo esc_attr( $travel_types_str ); ?>" placeholder="<?php esc_attr_e( 'e.g. FIT, Groups, Cruise, Safari', 'tpd-tool' ); ?>" class="tpd-input" style="background:#f1f5f9;">
 								</div>
 							</div>
 
-							<!-- Branding: Agency Logo & Featured Header Banner -->
+							<!-- Branding: Banner Images (Preset Options + Featured Banner for Standard/Premium) -->
 							<div style="border-top:1px solid #e2e8f0; padding-top:18px; margin-top:14px;">
-								<div class="tpd-logo-upload-card" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:16px;">
-									<label style="display:block; font-size:14px; font-weight:700; color:#0f172a; margin-bottom:4px;"><?php esc_html_e( 'Agency Brand Logo', 'tpd-tool' ); ?></label>
-									<div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
-										<div class="tpd-logo-preview-box" style="width:160px; height:80px; border:1.5px dashed #cbd5e1; border-radius:10px; background:#f8fafc; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:8px;">
-											<img id="tpd-preview-logo" src="<?php echo esc_url( $logo_url ); ?>" style="max-width:100%; max-height:100%; object-fit:contain; <?php echo empty( $logo_url ) ? 'display:none;' : ''; ?>" alt="Agency Logo">
-											<div id="tpd-logo-placeholder" style="text-align:center; color:#94a3b8; <?php echo ! empty( $logo_url ) ? 'display:none;' : ''; ?>">
-												<i class="fa-regular fa-image" style="font-size:22px; display:block;"></i>
-												<span style="font-size:11px;"><?php esc_html_e( 'No logo', 'tpd-tool' ); ?></span>
-											</div>
-										</div>
-										<div>
-											<input type="hidden" name="logo_url" id="tpd_logo_url" value="<?php echo esc_attr( $logo_url ); ?>">
-											<input type="file" id="tpd-file-logo" accept="image/*" style="display:none;">
-											<div style="display:flex; gap:10px; flex-wrap:wrap;">
-												<button type="button" class="tpd-btn tpd-btn-sm" onclick="document.getElementById('tpd-file-logo').click();" style="background:#00798c; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:700; font-size:12.5px; cursor:pointer;"><i class="fa-solid fa-cloud-arrow-up"></i> <?php esc_html_e( 'Upload Logo', 'tpd-tool' ); ?></button>
-												<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" id="tpd-remove-logo-btn" style="padding:8px 14px; border-radius:6px; font-size:12.5px; <?php echo empty( $logo_url ) ? 'display:none;' : ''; ?>"><?php esc_html_e( 'Remove Logo', 'tpd-tool' ); ?></button>
-											</div>
-										</div>
-									</div>
-								</div>
-
 								<div class="tpd-banner-upload-card" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:18px;">
 									<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-										<label style="margin:0; font-size:14px; font-weight:700; color:#0f172a;"><?php esc_html_e( 'Profile Header Banner', 'tpd-tool' ); ?></label>
+										<label style="margin:0; font-size:14px; font-weight:700; color:#0f172a;"><?php esc_html_e( 'Banner Images (Choose preset or featured banner)', 'tpd-tool' ); ?></label>
 										<?php if ( empty( $adv_limits['featured_banners'] ) ) : ?>
-											<span class="tpd-badge tpd-badge-amber"><i class="fa-solid fa-lock"></i> Custom Upload: Standard / Premium</span>
+											<span class="tpd-badge tpd-badge-amber"><i class="fa-solid fa-lock"></i> Featured Banner: Standard / Premium</span>
 										<?php endif; ?>
 									</div>
 									<div style="border:1.5px dashed #cbd5e1; border-radius:10px; padding:14px; text-align:center; background:#f8fafc; margin-bottom:14px;">
@@ -1321,9 +1412,9 @@ $news_posts = get_posts( array(
 										<input type="hidden" name="banner_url" id="tpd_banner_url" value="<?php echo esc_attr( $banner_url ?: $preset_banners[0] ); ?>">
 										<input type="file" id="tpd-file-banner" accept="image/*" style="display:none;">
 										<?php if ( ! empty( $adv_limits['featured_banners'] ) ) : ?>
-											<button type="button" class="tpd-btn tpd-btn-sm" onclick="document.getElementById('tpd-file-banner').click();" style="background:#00798c; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:700; font-size:13px; cursor:pointer;"><i class="fa-solid fa-panorama"></i> <?php esc_html_e( 'Upload Custom Banner', 'tpd-tool' ); ?></button>
+											<button type="button" class="tpd-btn tpd-btn-sm" onclick="document.getElementById('tpd-file-banner').click();" style="background:#00798c; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:700; font-size:13px; cursor:pointer;"><i class="fa-solid fa-panorama"></i> <?php esc_html_e( 'Upload Featured Banner', 'tpd-tool' ); ?></button>
 										<?php else : ?>
-											<p style="margin:0; font-size:12px; color:#64748b;"><?php esc_html_e( 'Choose a scenic preset below, or upgrade to Standard/Premium to upload custom banners.', 'tpd-tool' ); ?></p>
+											<p style="margin:0; font-size:12px; color:#64748b;"><?php esc_html_e( 'Choose one from the options provided below, or upgrade to Standard/Premium for custom featured banners.', 'tpd-tool' ); ?></p>
 										<?php endif; ?>
 									</div>
 									<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap:10px;">
@@ -1704,19 +1795,14 @@ $news_posts = get_posts( array(
 							<i class="fa-solid fa-magnifying-glass"></i>
 							<input type="text" placeholder="<?php esc_attr_e( 'Filter by partner brand, destination, or keywords...', 'tpd-tool' ); ?>" id="tpd-directory-keyword-input">
 						</div>
-						<select id="tpd-directory-cat-select" class="tpd-input" style="width:200px; padding:8px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
-							<option value=""><?php esc_html_e( 'All Categories', 'tpd-tool' ); ?></option>
-							<option value="Ocean Cruises"><?php esc_html_e( 'Ocean Cruises', 'tpd-tool' ); ?></option>
-							<option value="River Cruises"><?php esc_html_e( 'River Cruises', 'tpd-tool' ); ?></option>
-							<option value="Tour Operators"><?php esc_html_e( 'Tour Operators', 'tpd-tool' ); ?></option>
-							<option value="All-Inclusives"><?php esc_html_e( 'All-Inclusives', 'tpd-tool' ); ?></option>
-							<option value="Escorted Tours"><?php esc_html_e( 'Escorted Tours', 'tpd-tool' ); ?></option>
-							<option value="Expedition/Safaris"><?php esc_html_e( 'Expedition/Safaris', 'tpd-tool' ); ?></option>
-							<option value="Cruise"><?php esc_html_e( 'Cruise Line', 'tpd-tool' ); ?></option>
-							<option value="Resort"><?php esc_html_e( 'Resort / Hotel', 'tpd-tool' ); ?></option>
-							<option value="DMC"><?php esc_html_e( 'DMC', 'tpd-tool' ); ?></option>
-							<option value="Rail"><?php esc_html_e( 'Rail Journeys', 'tpd-tool' ); ?></option>
-							<option value="Villa"><?php esc_html_e( 'Villa Collections', 'tpd-tool' ); ?></option>
+						<select id="tpd-directory-cat-select" class="tpd-input" style="width:240px; padding:8px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+							<option value=""><?php esc_html_e( 'All Supplier Categories', 'tpd-tool' ); ?></option>
+							<?php
+							$dir_categories = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_supplier_types_list() : array();
+							foreach ( $dir_categories as $dcat ) :
+							?>
+								<option value="<?php echo esc_attr( $dcat ); ?>"><?php echo esc_html( $dcat ); ?></option>
+							<?php endforeach; ?>
 						</select>
 						<button type="button" id="tpd-reset-dir-filters" class="tpd-btn tpd-btn-sm tpd-btn-outline" style="border-radius:6px; font-size:12px; padding:8px 14px;">
 							<i class="fa-solid fa-rotate-left"></i> <?php esc_html_e( 'Reset Filters', 'tpd-tool' ); ?>
@@ -1742,10 +1828,16 @@ $news_posts = get_posts( array(
 						<?php foreach ( $sorted_suppliers as $sp ) :
 							$sp_banner = get_post_meta( $sp->ID, 'tpd_banner_url', true ) ?: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=500&auto=format&fit=crop&q=80';
 							$sp_cat    = get_post_meta( $sp->ID, 'tpd_tagline', true ) ?: get_post_meta( $sp->ID, 'tpd_supplier_category', true ) ?: 'Verified Supplier Partner';
+							$sp_types  = wp_get_object_terms( $sp->ID, 'supplier_type', array( 'fields' => 'names' ) );
+							$sp_dests  = wp_get_object_terms( $sp->ID, 'travel_destination', array( 'fields' => 'names' ) );
+							$sp_styles = wp_get_object_terms( $sp->ID, 'travel_style', array( 'fields' => 'names' ) );
+							$sp_type_s = ( ! is_wp_error( $sp_types ) && ! empty( $sp_types ) ) ? implode( ', ', $sp_types ) : $sp_cat;
+							$sp_dest_s = ( ! is_wp_error( $sp_dests ) && ! empty( $sp_dests ) ) ? implode( ', ', $sp_dests ) : '';
+							$sp_sty_s  = ( ! is_wp_error( $sp_styles ) && ! empty( $sp_styles ) ) ? implode( ', ', $sp_styles ) : '';
 							$sp_tier   = TPD_Tool_Tiers::get_listing_tier( $sp->ID );
 							$is_saved  = in_array( $sp->ID, $saved_supplier_ids, true );
 						?>
-							<div class="tpd-supp-showcase-card tpd-supplier-profile-card" data-title="<?php echo esc_attr( strtolower( $sp->post_title ) ); ?>" data-cat="<?php echo esc_attr( strtolower( $sp_cat ) ); ?>" style="border-radius:10px; overflow:hidden;">
+							<div class="tpd-supp-showcase-card tpd-supplier-profile-card" data-title="<?php echo esc_attr( strtolower( $sp->post_title ) ); ?>" data-cat="<?php echo esc_attr( strtolower( $sp_type_s . ' ' . $sp_cat ) ); ?>" data-dest="<?php echo esc_attr( strtolower( $sp_dest_s ) ); ?>" data-style="<?php echo esc_attr( strtolower( $sp_sty_s ) ); ?>" style="border-radius:10px; overflow:hidden;">
 								<div class="tpd-ssc-thumb" style="height:125px; background-image: url('<?php echo esc_url( $sp_banner ); ?>'); display:flex; justify-content:space-between; align-items:flex-start; padding:10px;">
 									<?php if ( 'premium' === $sp_tier ) : ?>
 										<span style="background:#013243; color:#fff; font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:4px; text-transform:uppercase;"><i class="fa-solid fa-crown text-gold"></i> PREFERRED</span>
@@ -2014,9 +2106,13 @@ $news_posts = get_posts( array(
 			<!-- VIEW 11: EVENTS & WEBINARS -->
 			<div id="tpd-view-events" class="tpd-tab-panel">
 				<div class="tpd-card-box">
-					<h3><i class="fa-regular fa-calendar-check"></i> <?php esc_html_e( 'Upcoming Events & Webinars Schedule', 'tpd-tool' ); ?></h3>
-					<p class="text-muted"><?php esc_html_e( 'Live events synced from WP Admin Events & Webinars.', 'tpd-tool' ); ?></p>
-					<?php echo do_shortcode( '[tpd_events_list]' ); ?>
+					<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+						<div>
+							<h3 style="margin:0;"><i class="fa-regular fa-calendar-check" style="color:#00798c;"></i> <?php esc_html_e( 'Upcoming Events & Trade Calendar', 'tpd-tool' ); ?></h3>
+							<p class="text-muted" style="margin:4px 0 0;"><?php esc_html_e( 'Browse all upcoming, featured, and popular events, view the full calendar, and add sessions to your schedule.', 'tpd-tool' ); ?></p>
+						</div>
+					</div>
+					<?php echo class_exists( 'TPD_Tool_Events' ) ? TPD_Tool_Events::render_events_hub( $current_user_id ) : do_shortcode( '[tpd_events_list]' ); ?>
 				</div>
 			</div>
 
@@ -2154,11 +2250,14 @@ $news_posts = get_posts( array(
 							<?php esc_html_e( 'Remove your public Travel Advisor listing from the directory while keeping your TARC login account and supplier tools active.', 'tpd-tool' ); ?>
 						</p>
 						<form id="tpd-delete-own-profile-form" style="display:flex; flex-direction:column; gap:10px;">
+							<input type="hidden" name="action" value="tpd_delete_own_profile">
+							<input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'tpd_nonce' ) ); ?>">
 							<input type="password" name="password" required placeholder="<?php esc_attr_e( 'Enter current password to confirm *', 'tpd-tool' ); ?>" class="tpd-input" autocomplete="current-password">
 							<label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#7c2d12; font-weight:600; cursor:pointer;">
 								<input type="checkbox" name="confirm_delete" value="1" required>
 								<?php esc_html_e( 'Yes, remove my public advisor profile', 'tpd-tool' ); ?>
 							</label>
+							<div id="tpd-delete-profile-status" class="tpd-reg-status" style="display:none;"></div>
 							<button type="submit" class="tpd-btn tpd-btn-sm" id="tpd-btn-delete-own-profile" style="background:#ea580c; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:700; cursor:pointer;">
 								<i class="fa-solid fa-user-slash"></i> <?php esc_html_e( 'Delete Profile', 'tpd-tool' ); ?>
 							</button>
@@ -2172,11 +2271,14 @@ $news_posts = get_posts( array(
 							<?php esc_html_e( 'Permanently delete your entire user account, login credentials, and directory profile. This action cannot be undone.', 'tpd-tool' ); ?>
 						</p>
 						<form id="tpd-delete-own-account-form" style="display:flex; flex-direction:column; gap:10px;">
+							<input type="hidden" name="action" value="tpd_delete_own_account">
+							<input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'tpd_nonce' ) ); ?>">
 							<input type="password" name="password" required placeholder="<?php esc_attr_e( 'Enter current password to confirm *', 'tpd-tool' ); ?>" class="tpd-input" autocomplete="current-password">
 							<label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#7f1d1d; font-weight:600; cursor:pointer;">
 								<input type="checkbox" name="confirm_delete" value="1" required>
 								<?php esc_html_e( 'I understand this permanently deletes my account', 'tpd-tool' ); ?>
 							</label>
+							<div id="tpd-delete-account-status" class="tpd-reg-status" style="display:none;"></div>
 							<button type="submit" class="tpd-btn tpd-btn-sm" id="tpd-btn-delete-own-account-submit" style="background:#dc2626; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:700; cursor:pointer;">
 								<i class="fa-solid fa-trash-can"></i> <?php esc_html_e( 'Permanently Delete My Account', 'tpd-tool' ); ?>
 							</button>
