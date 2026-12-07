@@ -2648,6 +2648,10 @@
 					$('#tpd-co-item-title').text(item.item_title);
 					$('#tpd-co-item-desc').text(item.description || '');
 					$('#tpd-co-item-price').text(item.amount <= 0 ? 'Free' : (sym + parseFloat(item.amount).toFixed(2)));
+					// Referral credit: show the price before credit (a coupon's own display handles coupons).
+					if (item.credit_note && item.list_amount && !item.coupon_ok) {
+						$('#tpd-co-item-price').prepend($('<s>').css({ color: '#94a3b8', 'font-weight': 500, 'margin-right': '6px' }).text(sym + parseFloat(item.list_amount).toFixed(2)));
+					}
 
 					$('#tpd_co_item_type').val(item.item_type);
 					$('#tpd_co_item_id').val(item.item_id);

@@ -58,6 +58,9 @@ class TPD_LMS_Admin {
 		'affiliate_delete',
 		'commission_status',
 		'commission_approve_due',
+		'referral_list',
+		'referral_settings_save',
+		'credit_adjust',
 	);
 
 	/** Largest question file accepted for import, in bytes. */
@@ -616,6 +619,24 @@ class TPD_LMS_Admin {
 	private static function action_commission_status( $p ) {
 		$res = TPD_LMS_Affiliates::set_status( isset( $p['commission_id'] ) ? absint( $p['commission_id'] ) : 0, isset( $p['to'] ) ? sanitize_key( $p['to'] ) : '', isset( $p['note'] ) ? (string) $p['note'] : '' );
 		return is_wp_error( $res ) ? $res : self::action_affiliate_list( $p );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Member referrals and store credit                                   */
+	/* ------------------------------------------------------------------ */
+
+	private static function action_referral_list( $p ) {
+		return TPD_LMS_Referrals::admin_payload();
+	}
+
+	private static function action_referral_settings_save( $p ) {
+		$res = TPD_LMS_Referrals::save_settings( $p );
+		return is_wp_error( $res ) ? $res : TPD_LMS_Referrals::admin_payload();
+	}
+
+	private static function action_credit_adjust( $p ) {
+		$res = TPD_LMS_Referrals::adjust( isset( $p['user'] ) ? $p['user'] : '', isset( $p['amount'] ) ? $p['amount'] : 0, isset( $p['note'] ) ? $p['note'] : '' );
+		return is_wp_error( $res ) ? $res : TPD_LMS_Referrals::admin_payload();
 	}
 
 	private static function action_commission_approve_due( $p ) {

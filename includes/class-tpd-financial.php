@@ -187,6 +187,18 @@ class TPD_Tool_Financial {
 	}
 
 	/**
+	 * resolve_item() for a member's own checkout (preview and start). Extensions adjust
+	 * the item here, e.g. the referral program applies store credit and records the
+	 * referral code. Not used for admin plan assignments.
+	 *
+	 * @return array|WP_Error
+	 */
+	public static function resolve_checkout( $user_id, $item_type, $item_id, $billing_cycle, $context ) {
+		$resolved = self::resolve_item( $user_id, $item_type, $item_id, $billing_cycle );
+		return is_wp_error( $resolved ) ? $resolved : apply_filters( 'tpd_checkout_item', $resolved, $user_id, $context );
+	}
+
+	/**
 	 * Fetch a transaction row by tx_ref.
 	 */
 	public static function get_tx_by_ref( $tx_ref ) {
@@ -303,6 +315,9 @@ class TPD_Tool_Financial {
 			array( '%d' )
 		);
 
+		// Runs once per transaction (fulfilled_at above stops repeats), e.g. referral credit.
+		do_action( 'tpd_transaction_fulfilled', $tx );
+
 		return $result;
 	}
 
@@ -362,7 +377,7 @@ class TPD_Tool_Financial {
 		$item_id       = isset( $_POST['item_id'] ) ? sanitize_text_field( wp_unslash( $_POST['item_id'] ) ) : '';
 		$billing_cycle = isset( $_POST['billing_cycle'] ) ? sanitize_key( wp_unslash( $_POST['billing_cycle'] ) ) : 'once';
 
-		$resolved = self::resolve_item( $user_id, $item_type, $item_id, $billing_cycle );
+		$resolved = self::resolve_checkout( $user_id, $item_type, $item_id, $billing_cycle, 'preview' );
 		if ( is_wp_error( $resolved ) ) {
 			wp_send_json_error( array( 'message' => $resolved->get_error_message() ) );
 		}
@@ -409,7 +424,7 @@ class TPD_Tool_Financial {
 		// Strip stale checkout query params from return_base
 		$return_base = remove_query_arg( array( 'tpd_checkout_return', 'tpd_checkout_cancel', 'tx_ref', 'session_id', 'token', 'PayerID' ), $return_base );
 
-		$resolved = self::resolve_item( $user_id, $item_type, $item_id, $billing_cycle );
+		$resolved = self::resolve_checkout( $user_id, $item_type, $item_id, $billing_cycle, 'checkout' );
 		if ( is_wp_error( $resolved ) ) {
 			wp_send_json_error( array( 'message' => $resolved->get_error_message() ) );
 		}

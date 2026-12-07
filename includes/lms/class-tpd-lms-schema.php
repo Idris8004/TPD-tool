@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class TPD_LMS_Schema {
 
-	const DB_VERSION = '1.4';
+	const DB_VERSION = '1.5';
 	const OPT_DB_VER = 'tpd_lms_db_ver';
 
 	/** Short names of every LMS table, without the prefix. */
@@ -34,6 +34,12 @@ class TPD_LMS_Schema {
 		'exam_access_codes',
 		'proctor_requests',
 		'assignment_submissions',
+		'affiliates',
+		'affiliate_referrals',
+		'affiliate_commissions',
+		'referral_codes',
+		'referral_links',
+		'credit_ledger',
 	);
 
 	/**
@@ -370,6 +376,51 @@ class TPD_LMS_Schema {
 			UNIQUE KEY tx_id (tx_id),
 			UNIQUE KEY referral_id (referral_id),
 			KEY affiliate_status (affiliate_id,status)
+		) $c;";
+
+		// Member referral program: every member's code, who referred whom, and store credit.
+		$sql[] = 'CREATE TABLE ' . self::t( 'referral_codes' ) . " (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			code VARCHAR(40) NOT NULL,
+			clicks INT UNSIGNED NOT NULL DEFAULT 0,
+			created_at DATETIME NOT NULL,
+			updated_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY user_id (user_id),
+			UNIQUE KEY code (code)
+		) $c;";
+
+		$sql[] = 'CREATE TABLE ' . self::t( 'referral_links' ) . " (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			referrer_id BIGINT UNSIGNED NOT NULL,
+			code VARCHAR(40) NOT NULL DEFAULT '',
+			created_at DATETIME NOT NULL,
+			updated_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY user_id (user_id),
+			KEY referrer_id (referrer_id)
+		) $c;";
+
+		// Signed amounts: + earned or added, - spent or removed. Usable once available_at has passed.
+		$sql[] = 'CREATE TABLE ' . self::t( 'credit_ledger' ) . " (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+			kind VARCHAR(12) NOT NULL DEFAULT 'adjust',
+			status VARCHAR(8) NOT NULL DEFAULT 'ok',
+			available_at DATETIME NOT NULL,
+			tx_id BIGINT UNSIGNED NULL,
+			link_id BIGINT UNSIGNED NULL,
+			note VARCHAR(255) NULL,
+			created_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			created_at DATETIME NOT NULL,
+			updated_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY link_id (link_id),
+			KEY user_available (user_id,available_at),
+			KEY tx_id (tx_id)
 		) $c;";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
