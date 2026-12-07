@@ -20,7 +20,7 @@ if ( ! $tpd_exam_cards ) {
 ?>
 		<div class="tpd-card-box mb-4 tpd-lms-exam-cards">
 			<h3 style="margin:0 0 4px; font-size:17px;"><i class="fa-solid fa-graduation-cap text-blue"></i> <?php esc_html_e( 'My Exams', 'tpd-tool' ); ?></h3>
-			<p style="margin:0 0 16px; font-size:12.5px; color:#64748b;"><?php esc_html_e( 'Each exam unlocks when you finish its course.', 'tpd-tool' ); ?></p>
+			<p style="margin:0 0 16px; font-size:12.5px; color:#6b7280;"><?php esc_html_e( 'Each exam unlocks when you finish its course.', 'tpd-tool' ); ?></p>
 			<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:18px;">
 				<?php foreach ( $tpd_exam_cards as $x ) :
 					$attempts_left = null === $x['max_attempts'] ? null : max( 0, $x['max_attempts'] - $x['attempts_used'] );
@@ -64,7 +64,7 @@ if ( ! $tpd_exam_cards ) {
 						<?php endif; ?>
 
 						<?php if ( ! $x['locked'] && ( ! $x['passed'] || null === $attempts_left || $attempts_left > 0 ) ) : ?>
-							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue tpd-btn-block tpd-lms-launch" data-redirect="<?php echo esc_attr( $x['course_slug'] ); ?>" data-lesson="<?php echo esc_attr( $x['lesson_id'] ); ?>" style="background:#00798c; border-color:#00798c;">
+							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue tpd-btn-block tpd-lms-launch" data-redirect="<?php echo esc_attr( $x['course_slug'] ); ?>" data-lesson="<?php echo esc_attr( $x['lesson_id'] ); ?>" style="background:#236a7f; border-color:#236a7f;">
 								<i class="fa-solid fa-play"></i> <?php echo $x['passed'] ? esc_html__( 'View the exam', 'tpd-tool' ) : ( $x['attempts_used'] ? esc_html__( 'Try the exam again', 'tpd-tool' ) : esc_html__( 'Start the exam', 'tpd-tool' ) ); ?>
 							</button>
 						<?php endif; ?>

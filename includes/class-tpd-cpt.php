@@ -600,7 +600,7 @@ class TPD_Tool_CPT {
 				if ( $user ) {
 					printf( '<strong>%s</strong><br><small>%s</small>', esc_html( $user->display_name ), esc_html( $user->user_email ) );
 				} else {
-					echo '<span style="color:#94a3b8;">Unlinked</span>';
+					echo '<span style="color:#9ca3af;">Unlinked</span>';
 				}
 				break;
 			case 'tpd_agency':
@@ -611,7 +611,7 @@ class TPD_Tool_CPT {
 				break;
 			case 'tpd_tier':
 				$tier = $uid ? TPD_Tool_Tiers::get_user_tier( $uid ) : ( get_post_meta( $post_id, 'tpd_user_tier', true ) ?: 'basic' );
-				printf( '<span style="background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:4px;font-weight:700;font-size:11px;text-transform:uppercase;">%s</span>', esc_html( $tier ) );
+				printf( '<span style="background:#e8f0f3;color:#236a7f;padding:3px 8px;border-radius:4px;font-weight:700;font-size:11px;text-transform:uppercase;">%s</span>', esc_html( $tier ) );
 				break;
 		}
 	}
@@ -643,7 +643,7 @@ class TPD_Tool_CPT {
 					$pos = get_post_meta( $post_id, 'tpd_position_title', true ) ?: get_user_meta( $uid, 'tpd_position_title', true );
 					printf( '<strong>%s</strong>%s<br><small>%s</small>', esc_html( $user->display_name ), $pos ? ' (' . esc_html( $pos ) . ')' : '', esc_html( $user->user_email ) );
 				} else {
-					echo '<span style="color:#94a3b8;">Unclaimed Directory Listing</span>';
+					echo '<span style="color:#9ca3af;">Unclaimed Directory Listing</span>';
 				}
 				break;
 			case 'tpd_category':
@@ -651,7 +651,7 @@ class TPD_Tool_CPT {
 				break;
 			case 'tpd_featured':
 				$feat = get_post_meta( $post_id, 'tpd_featured_supplier', true );
-				echo ( 'yes' === $feat ) ? '<span style="color:#d97706;font-weight:700;">★ Featured</span>' : 'Standard';
+				echo ( 'yes' === $feat ) ? '<span style="color:#b8754c;font-weight:700;">★ Featured</span>' : 'Standard';
 				break;
 			case 'tpd_tier':
 				$tier = $uid ? TPD_Tool_Tiers::get_user_tier( $uid ) : ( get_post_meta( $post_id, 'tpd_user_tier', true ) ?: 'basic' );
@@ -745,7 +745,7 @@ class TPD_Tool_CPT {
 				<div>
 					<label style="font-weight:600; display:block; margin-bottom:4px;">
 						<?php echo esc_html( $f_cfg['label'] ); ?>
-						<code style="font-size:11px; color:#64748b; font-weight:400; margin-left:4px;"><?php echo esc_html( $meta_key ); ?></code>
+						<code style="font-size:11px; color:#6b7280; font-weight:400; margin-left:4px;"><?php echo esc_html( $meta_key ); ?></code>
 					</label>
 					<input type="text" name="<?php echo esc_attr( $meta_key ); ?>" value="<?php echo esc_attr( is_scalar( $val ) ? $val : '' ); ?>" style="width:100%; padding:7px 10px;">
 				</div>
@@ -805,7 +805,7 @@ class TPD_Tool_CPT {
 				<div>
 					<label style="font-weight:600; display:block; margin-bottom:4px;">
 						<?php echo esc_html( $f_cfg['label'] ); ?>
-						<code style="font-size:11px; color:#64748b; font-weight:400; margin-left:4px;"><?php echo esc_html( $meta_key ); ?></code>
+						<code style="font-size:11px; color:#6b7280; font-weight:400; margin-left:4px;"><?php echo esc_html( $meta_key ); ?></code>
 					</label>
 					<input type="text" name="<?php echo esc_attr( $meta_key ); ?>" value="<?php echo esc_attr( is_scalar( $val ) ? $val : '' ); ?>" style="width:100%; padding:7px 10px;">
 				</div>
@@ -1146,12 +1146,12 @@ class TPD_Tool_CPT {
 			return;
 		}
 		?>
-		<div class="tpd-dynamic-custom-fields-section mt-3" style="border-top:1px dashed #cbd5e1; padding-top:18px; margin-top:18px;">
+		<div class="tpd-dynamic-custom-fields-section mt-3" style="border-top:1px dashed #d6d1c7; padding-top:18px; margin-top:18px;">
 			<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-				<h4 style="margin:0; font-size:14.5px; font-weight:700; color:#0b1526;">
+				<h4 style="margin:0; font-size:14.5px; font-weight:700; color:#1e5d6f;">
 					<i class="fa-solid fa-wand-magic-sparkles text-blue"></i> <?php esc_html_e( 'Additional Custom & ACF Profile Fields', 'tpd-tool' ); ?>
 				</h4>
-				<span style="font-size:11px; color:#64748b; background:#f1f5f9; padding:3px 8px; border-radius:6px;">
+				<span style="font-size:11px; color:#6b7280; background:#eeece4; padding:3px 8px; border-radius:6px;">
 					<?php esc_html_e( 'Synced with WP Admin, ACF & Elementor', 'tpd-tool' ); ?>
 				</span>
 			</div>
@@ -1174,7 +1174,7 @@ class TPD_Tool_CPT {
 						<label>
 							<?php echo esc_html( $f['label'] . $req_star ); ?>
 							<?php if ( 'acf' === $f['source'] ) : ?>
-								<small style="color:#64748b; font-weight:400;">(ACF)</small>
+								<small style="color:#6b7280; font-weight:400;">(ACF)</small>
 							<?php endif; ?>
 						</label>
 						<?php if ( 'textarea' === $f['type'] || 'wysiwyg' === $f['type'] ) : ?>

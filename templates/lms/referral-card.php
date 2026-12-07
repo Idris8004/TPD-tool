@@ -35,7 +35,7 @@ $tpd_ref_kinds = array(
 ?>
 		<div class="tpd-card-box mb-4 tpd-lms-aff-card tpd-lms-ref-card">
 			<h3 style="margin:0 0 4px; font-size:17px;"><i class="fa-solid fa-user-group text-blue"></i> <?php echo esc_html( sprintf( /* translators: %s: credit like $20.00 */ __( 'Refer a friend, get %s credit', 'tpd-tool' ), $tpd_ref_reward ) ); ?></h3>
-			<p style="margin:0 0 14px; font-size:12.5px; color:#64748b;">
+			<p style="margin:0 0 14px; font-size:12.5px; color:#6b7280;">
 				<?php
 				echo esc_html( sprintf(
 					/* translators: 1: credit amount, 2: days */
@@ -49,7 +49,7 @@ $tpd_ref_kinds = array(
 				<input type="text" readonly value="<?php echo esc_attr( $tpd_ref['link'] ); ?>" aria-label="<?php esc_attr_e( 'Your referral link', 'tpd-tool' ); ?>" onclick="this.select();">
 				<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-aff-copy="<?php echo esc_attr( $tpd_ref['link'] ); ?>"><i class="fa-regular fa-copy"></i> <?php esc_html_e( 'Copy link', 'tpd-tool' ); ?></button>
 			</div>
-			<p style="margin:6px 0 16px; font-size:12px; color:#64748b;"><?php echo esc_html( sprintf( /* translators: %s: referral code */ __( 'Your code is %1$s. You can add ?ref=%1$s to any link to this site.', 'tpd-tool' ), $tpd_ref['code'] ) ); ?></p>
+			<p style="margin:6px 0 16px; font-size:12px; color:#6b7280;"><?php echo esc_html( sprintf( /* translators: %s: referral code */ __( 'Your code is %1$s. You can add ?ref=%1$s to any link to this site.', 'tpd-tool' ), $tpd_ref['code'] ) ); ?></p>
 
 			<div class="tpd-lms-aff-stats">
 				<div><strong><?php echo esc_html( number_format_i18n( $tpd_ref['clicks'] ) ); ?></strong><span><?php esc_html_e( 'Clicks', 'tpd-tool' ); ?></span></div>
@@ -71,7 +71,7 @@ $tpd_ref_kinds = array(
 									<td>
 										<span class="tpd-lms-badge <?php echo 'usable' === $r['state'] ? 'is-published' : ( 'void' === $r['state'] ? 'is-error' : 'is-draft' ); ?>"><?php echo esc_html( $tpd_ref_states[ $r['state'] ] ); ?></span>
 										<?php if ( 'pending' === $r['state'] ) : ?>
-											<div style="font-size:11.5px; color:#64748b;"><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'Usable from %s', 'tpd-tool' ), wp_date( get_option( 'date_format' ), strtotime( $r['available_at'] . ' UTC' ) ) ) ); ?></div>
+											<div style="font-size:11.5px; color:#6b7280;"><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'Usable from %s', 'tpd-tool' ), wp_date( get_option( 'date_format' ), strtotime( $r['available_at'] . ' UTC' ) ) ) ); ?></div>
 										<?php endif; ?>
 									</td>
 								</tr>
@@ -80,6 +80,6 @@ $tpd_ref_kinds = array(
 					</table>
 				</div>
 			<?php else : ?>
-				<p style="margin:14px 0 0; font-size:13px; color:#64748b;"><?php esc_html_e( 'No credit yet. It shows here as soon as a friend you referred makes their first purchase.', 'tpd-tool' ); ?></p>
+				<p style="margin:14px 0 0; font-size:13px; color:#6b7280;"><?php esc_html_e( 'No credit yet. It shows here as soon as a friend you referred makes their first purchase.', 'tpd-tool' ); ?></p>
 			<?php endif; ?>
 		</div>

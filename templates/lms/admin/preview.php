@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 wp_enqueue_style( 'font-awesome-6', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css', array(), '6.5.1' );
-wp_enqueue_style( 'tpd-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap', array(), null );
+wp_enqueue_style( 'tpd-fonts', 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap', array(), null );
 $tpd_css = TPD_TOOL_DIR . 'assets/css/tpd-tool.css';
 wp_enqueue_style( 'tpd-tool-style', TPD_TOOL_URL . 'assets/css/tpd-tool.css', array( 'font-awesome-6', 'tpd-fonts' ), file_exists( $tpd_css ) ? filemtime( $tpd_css ) : TPD_TOOL_VERSION );
 TPD_LMS_Student::enqueue_player_assets();

@@ -24,11 +24,11 @@ if ( ! current_user_can( 'manage_options' ) ) {
 			<title><?php esc_html_e( 'Super Admin Hub | Travel Partner Directory', 'tpd-tool' ); ?></title>
 			<?php wp_head(); ?>
 		</head>
-		<body class="tpd-app-body" style="background: #f8fafc; padding: 40px 20px;">
-			<div style="max-width: 560px; margin: 60px auto; padding: 36px; text-align: center; background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 4px 25px rgba(0,0,0,0.06);">
-				<i class="fa-solid fa-shield-halved" style="font-size: 48px; color: #d97706; margin-bottom: 16px;"></i>
-				<h2 style="font-size: 22px; font-weight: 800; color: #0b1526;"><?php esc_html_e( 'Administrator Access Required', 'tpd-tool' ); ?></h2>
-				<p style="color: #64748b; font-size: 14px; margin: 12px 0 24px; line-height: 1.5;"><?php esc_html_e( 'Please log in with an administrator account to access the TPD Super Admin Control Hub.', 'tpd-tool' ); ?></p>
+		<body class="tpd-app-body" style="background: #f3f4ee; padding: 40px 20px;">
+			<div style="max-width: 560px; margin: 60px auto; padding: 36px; text-align: center; background: #fff; border-radius: 14px; border: 1px solid #e7e3db; box-shadow: 0 4px 25px rgba(0,0,0,0.06);">
+				<i class="fa-solid fa-shield-halved" style="font-size: 48px; color: #b8754c; margin-bottom: 16px;"></i>
+				<h2 style="font-size: 22px; font-weight: 800; color: #1e5d6f;"><?php esc_html_e( 'Administrator Access Required', 'tpd-tool' ); ?></h2>
+				<p style="color: #6b7280; font-size: 14px; margin: 12px 0 24px; line-height: 1.5;"><?php esc_html_e( 'Please log in with an administrator account to access the TPD Super Admin Control Hub.', 'tpd-tool' ); ?></p>
 				<a href="<?php echo esc_url( home_url( '/admin-login/?redirect_to=' . urlencode( home_url( '/tpd-admin/' ) ) ) ); ?>" class="tpd-btn tpd-btn-darkblue" style="padding: 12px 24px; text-decoration:none;">
 					<i class="fa-solid fa-right-to-bracket"></i> <?php esc_html_e( 'Log In as Administrator', 'tpd-tool' ); ?>
 				</a>
@@ -58,7 +58,7 @@ if ( ! $is_in_admin ) {
 		wp_head();
 		?>
 	</head>
-	<body class="tpd-app-body" style="background: #f1f5f9; margin: 0;">
+	<body class="tpd-app-body" style="background: #eeece4; margin: 0;">
 	<?php
 }
 
@@ -159,51 +159,51 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 	/* Dedicated Admin Shell Matching Client Reference Screenshots */
 	#wpfooter { display: none !important; }
 	#wpbody-content { padding-bottom: 0 !important; }
-	.tpd-sa-shell { display: flex; min-height: 100vh; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; }
-	.tpd-sa-sidebar { width: 250px; background: #ffffff; border-right: 1px solid #e2e8f0; flex-shrink: 0; display: flex; flex-direction: column; min-height: 100vh; }
-	.tpd-sa-brand { background: #164e87; color: #ffffff; padding: 18px 20px; display: flex; align-items: center; gap: 12px; }
-	.tpd-sa-brand i { font-size: 24px; color: #38bdf8; }
+	.tpd-sa-shell { display: flex; min-height: 100vh; font-family: 'Open Sans', system-ui, -apple-system, sans-serif; background: #eeece4; color: #2d3748; }
+	.tpd-sa-sidebar { width: 250px; background: #ffffff; border-right: 1px solid #e7e3db; flex-shrink: 0; display: flex; flex-direction: column; min-height: 100vh; }
+	.tpd-sa-brand { background: #236a7f; color: #ffffff; padding: 18px 20px; display: flex; align-items: center; gap: 12px; }
+	.tpd-sa-brand i { font-size: 24px; color: #64a2ad; }
 	.tpd-sa-brand-text strong { display: block; font-size: 13.5px; letter-spacing: 0.4px; }
-	.tpd-sa-brand-text small { font-size: 10.5px; color: #bae6fd; }
+	.tpd-sa-brand-text small { font-size: 10.5px; color: #c9dce2; }
 	.tpd-sa-nav { list-style: none; padding: 12px 0 60px 0; margin: 0; flex: 1; overflow-y: auto; }
-	.tpd-sa-nav li a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: #334155; text-decoration: none; font-size: 13.5px; font-weight: 600; border-left: 4px solid transparent; transition: all 0.15s; }
-	.tpd-sa-nav li a:hover { background: #f8fafc; color: #164e87; }
-	.tpd-sa-nav li.active a { background: #164e87; color: #ffffff; border-left-color: #38bdf8; }
+	.tpd-sa-nav li a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: #2d3748; text-decoration: none; font-size: 13.5px; font-weight: 600; border-left: 4px solid transparent; transition: all 0.15s; }
+	.tpd-sa-nav li a:hover { background: #f3f4ee; color: #236a7f; }
+	.tpd-sa-nav li.active a { background: #236a7f; color: #ffffff; border-left-color: #64a2ad; }
 	.tpd-sa-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-	.tpd-sa-topbar { background: #164e87; color: #ffffff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+	.tpd-sa-topbar { background: #236a7f; color: #ffffff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
 	.tpd-sa-content { padding: 26px 28px; }
 	.tpd-sa-pane { display: none; }
 	.tpd-sa-pane.active { display: block; }
 	/* Blue KPI Cards matching Reference Image 2 */
 	.tpd-sa-kpi-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 18px; }
 	.tpd-sa-kpi-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
-	.tpd-sa-blue-card { background: linear-gradient(135deg, #2b6cb0 0%, #1e4e8c 100%); color: #ffffff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 4px 12px rgba(22, 78, 135, 0.15); }
+	.tpd-sa-blue-card { background: linear-gradient(135deg, #236a7f 0%, #236a7f 100%); color: #ffffff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 4px 12px rgba(35, 106, 127, 0.15); }
 	.tpd-sa-bc-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 8px; }
 	.tpd-sa-bc-stats { display: flex; justify-content: space-between; align-items: flex-end; }
 	.tpd-sa-bc-main-num { font-size: 28px; font-weight: 800; line-height: 1; }
-	.tpd-sa-bc-7d { text-align: right; font-size: 12px; color: #e0f2fe; }
+	.tpd-sa-bc-7d { text-align: right; font-size: 12px; color: #e8f0f3; }
 	.tpd-sa-bc-7d strong { display: block; font-size: 18px; color: #ffffff; }
 	/* Tables matching Reference Image 1 & 2 */
-	.tpd-sa-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-	.tpd-sa-card-title { font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 16px; }
+	.tpd-sa-card { background: #ffffff; border: 1px solid #e7e3db; border-radius: 10px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+	.tpd-sa-card-title { font-size: 17px; font-weight: 700; color: #111827; margin: 0 0 16px; }
 	.tpd-sa-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-	.tpd-sa-table th { background: #164e87; color: #ffffff; padding: 11px 14px; text-align: left; font-weight: 700; }
-	.tpd-sa-table td { padding: 11px 14px; border-bottom: 1px solid #e2e8f0; color: #334155; vertical-align: middle; }
-	.tpd-sa-table tr:nth-child(even) td { background: #f8fafc; }
+	.tpd-sa-table th { background: #236a7f; color: #ffffff; padding: 11px 14px; text-align: left; font-weight: 700; }
+	.tpd-sa-table td { padding: 11px 14px; border-bottom: 1px solid #e7e3db; color: #2d3748; vertical-align: middle; }
+	.tpd-sa-table tr:nth-child(even) td { background: #f3f4ee; }
 	/* Action Buttons (Eye, Pencil, Trash) matching Reference Image 1 */
 	.tpd-act-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 5px; border: none; color: #ffffff; cursor: pointer; font-size: 13px; margin-right: 4px; }
-	.tpd-act-view { background: #1d4ed8; }
-	.tpd-act-edit { background: #0d9488; }
+	.tpd-act-view { background: #1e5d6f; }
+	.tpd-act-edit { background: #236a7f; }
 	.tpd-act-del  { background: #dc2626; }
 	.tpd-status-pill { display: inline-block; padding: 4px 10px; border-radius: 5px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: none; }
 	.tpd-status-pill.active { background: #15803d; color: #ffffff; }
 	.tpd-status-pill.inactive { background: #b91c1c; color: #ffffff; }
 	/* Modal Overlay */
-	.tpd-sa-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 20px; }
+	.tpd-sa-modal-backdrop { position: fixed; inset: 0; background: rgba(21, 65, 79, 0.6); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 20px; }
 	.tpd-sa-modal-backdrop.open { display: flex !important; }
 	.tpd-sa-modal { background: #ffffff; border-radius: 14px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
 	.tpd-sa-blue-card.tpd-sa-jump-pane { cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
-	.tpd-sa-blue-card.tpd-sa-jump-pane:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(22, 78, 135, 0.25); }
+	.tpd-sa-blue-card.tpd-sa-jump-pane:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(35, 106, 127, 0.25); }
 	@media (max-width: 1100px) { .tpd-sa-kpi-row-4, .tpd-sa-kpi-row-3 { grid-template-columns: 1fr 1fr; } .tpd-sa-shell { flex-direction: column; } .tpd-sa-sidebar { width: 100%; } }
 </style>
 
@@ -320,7 +320,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					<i class="fa-solid fa-arrow-up-right-from-square"></i> <?php esc_html_e( 'Supplier Portal', 'tpd-tool' ); ?>
 				</a>
 				<div style="display:flex; align-items:center; gap:8px; margin-left:8px; padding-left:12px; border-left:1px solid rgba(255,255,255,0.2);">
-					<span style="font-size:12.5px; color:#e2e8f0; display:flex; align-items:center; gap:6px;">
+					<span style="font-size:12.5px; color:#e7e3db; display:flex; align-items:center; gap:6px;">
 						<i class="fa-solid fa-user-shield text-gold"></i> <?php echo esc_html( wp_get_current_user()->display_name ?: 'Super Admin' ); ?>
 					</span>
 					<a href="<?php echo esc_url( wp_logout_url( home_url( '/admin-login/?loggedout=1' ) ) ); ?>" class="tpd-btn tpd-btn-xs" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); text-decoration:none;" title="<?php esc_attr_e( 'Log Out of Super Admin Hub', 'tpd-tool' ); ?>">
@@ -464,7 +464,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 								?>
 									<tr>
 										<td><?php echo esc_html( $sno_s++ ); ?></td>
-										<td><strong><?php echo esc_html( $c_name ); ?></strong> <small style="color:#64748b;">(<?php echo esc_html( $sup->display_name ); ?>)</small></td>
+										<td><strong><?php echo esc_html( $c_name ); ?></strong> <small style="color:#6b7280;">(<?php echo esc_html( $sup->display_name ); ?>)</small></td>
 										<td><?php echo esc_html( gmdate( 'd M Y', strtotime( $sup->user_registered ) ) ); ?></td>
 									</tr>
 								<?php endforeach; ?>
@@ -517,10 +517,10 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						<h3 style="margin:0; font-size:20px; font-weight:800;"><?php esc_html_e( 'Advisor List (Pro Users)', 'tpd-tool' ); ?></h3>
 						<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
 							<input type="text" id="tpd-sa-search-advisors" placeholder="<?php esc_attr_e( 'Search...', 'tpd-tool' ); ?>" class="tpd-input" style="width:240px; padding:8px 12px;">
-							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" id="tpd-btn-open-add-advisor" style="background:#164e87;">
+							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" id="tpd-btn-open-add-advisor" style="background:#236a7f;">
 								<i class="fa-solid fa-plus"></i> <?php esc_html_e( 'Add Advisor', 'tpd-tool' ); ?>
 							</button>
-							<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'tpd_action', 'export_advisors_csv' ), 'tpd_export_advisors', 'nonce' ) ); ?>" class="tpd-btn tpd-btn-sm" style="background:#164e87; color:#fff; text-decoration:none; padding:9px 16px; border-radius:8px; font-weight:700;">
+							<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'tpd_action', 'export_advisors_csv' ), 'tpd_export_advisors', 'nonce' ) ); ?>" class="tpd-btn tpd-btn-sm" style="background:#236a7f; color:#fff; text-decoration:none; padding:9px 16px; border-radius:8px; font-weight:700;">
 								<i class="fa-solid fa-file-export"></i> <?php esc_html_e( 'Export', 'tpd-tool' ); ?>
 							</a>
 						</div>
@@ -595,10 +595,10 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						<h3 style="margin:0; font-size:20px; font-weight:800;"><?php esc_html_e( 'Supplier Users List', 'tpd-tool' ); ?></h3>
 						<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
 							<input type="text" id="tpd-sa-search-suppliers" placeholder="<?php esc_attr_e( 'Search suppliers...', 'tpd-tool' ); ?>" class="tpd-input" style="width:240px; padding:8px 12px;">
-							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" id="tpd-btn-open-add-supplier" style="background:#164e87;">
+							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" id="tpd-btn-open-add-supplier" style="background:#236a7f;">
 								<i class="fa-solid fa-plus"></i> <?php esc_html_e( 'Add Supplier User', 'tpd-tool' ); ?>
 							</button>
-							<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'tpd_action', 'export_suppliers_csv' ), 'tpd_export_suppliers', 'nonce' ) ); ?>" class="tpd-btn tpd-btn-sm" style="background:#164e87; color:#fff; text-decoration:none; padding:9px 16px; border-radius:8px; font-weight:700;">
+							<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'tpd_action', 'export_suppliers_csv' ), 'tpd_export_suppliers', 'nonce' ) ); ?>" class="tpd-btn tpd-btn-sm" style="background:#236a7f; color:#fff; text-decoration:none; padding:9px 16px; border-radius:8px; font-weight:700;">
 								<i class="fa-solid fa-file-export"></i> <?php esc_html_e( 'Export', 'tpd-tool' ); ?>
 							</a>
 						</div>
@@ -743,7 +743,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 									<td><strong><?php echo esc_html( $sl->post_title ); ?></strong></td>
 									<td><?php echo $sl_user ? esc_html( $sl_user->display_name ) : 'Unassigned'; ?></td>
 									<td>
-										<button type="button" class="tpd-btn tpd-btn-xs tpd-toggle-featured-btn" data-post-id="<?php echo esc_attr( $sl->ID ); ?>" style="background:<?php echo $is_feat ? '#fef3c7' : '#f1f5f9'; ?>; color:<?php echo $is_feat ? '#b45309' : '#64748b'; ?>; border:1px solid #cbd5e1;">
+										<button type="button" class="tpd-btn tpd-btn-xs tpd-toggle-featured-btn" data-post-id="<?php echo esc_attr( $sl->ID ); ?>" style="background:<?php echo $is_feat ? '#f6e3d6' : '#eeece4'; ?>; color:<?php echo $is_feat ? '#9a5b3a' : '#6b7280'; ?>; border:1px solid #d6d1c7;">
 											<i class="fa-solid fa-star"></i> <?php echo $is_feat ? 'Featured Spotlight' : 'Standard'; ?>
 										</button>
 									</td>
@@ -767,20 +767,20 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
 						<div>
 							<h3 class="tpd-sa-card-title" style="margin:0;"><i class="fa-solid fa-crown text-gold"></i> <?php esc_html_e( 'Membership Plan Builder (Create, Edit, Price & Gate Plans)', 'tpd-tool' ); ?></h3>
-							<p style="margin:4px 0 0; font-size:13px; color:#64748b;"><?php esc_html_e( 'Create custom plans or edit existing plans. Changes immediately update the Registration Wizards and User Dashboards.', 'tpd-tool' ); ?></p>
+							<p style="margin:4px 0 0; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Create custom plans or edit existing plans. Changes immediately update the Registration Wizards and User Dashboards.', 'tpd-tool' ); ?></p>
 						</div>
 					</div>
 
 					<!-- Existing Plans Grid -->
 					<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-bottom:24px;">
 						<?php foreach ( $all_plans as $p_slug => $p_info ) : ?>
-							<div style="border:2px solid #e2e8f0; border-radius:12px; padding:18px; background:#f8fafc; position:relative;">
-								<span style="font-size:11px; font-weight:800; text-transform:uppercase; background:#e0f2fe; color:#0369a1; padding:3px 8px; border-radius:6px;"><?php echo esc_html( $p_info['badge'] ); ?></span>
-								<h4 style="margin:8px 0 4px; font-size:18px;"><?php echo esc_html( $p_info['name'] ); ?> <small style="font-size:12px; color:#64748b;">(<?php echo esc_html( $p_slug ); ?>)</small></h4>
-								<div style="font-size:20px; font-weight:800; color:#0b1526; margin-bottom:10px;">
+							<div style="border:2px solid #e7e3db; border-radius:12px; padding:18px; background:#f3f4ee; position:relative;">
+								<span style="font-size:11px; font-weight:800; text-transform:uppercase; background:#e8f0f3; color:#236a7f; padding:3px 8px; border-radius:6px;"><?php echo esc_html( $p_info['badge'] ); ?></span>
+								<h4 style="margin:8px 0 4px; font-size:18px;"><?php echo esc_html( $p_info['name'] ); ?> <small style="font-size:12px; color:#6b7280;">(<?php echo esc_html( $p_slug ); ?>)</small></h4>
+								<div style="font-size:20px; font-weight:800; color:#1e5d6f; margin-bottom:10px;">
 									$<?php echo esc_html( number_format( (float) $p_info['monthly_price'], 2 ) ); ?>/mo · $<?php echo esc_html( number_format( (float) $p_info['yearly_price'], 2 ) ); ?>/yr
 								</div>
-								<ul style="padding-left:18px; margin:0 0 14px; font-size:12.5px; color:#475569;">
+								<ul style="padding-left:18px; margin:0 0 14px; font-size:12.5px; color:#4b5563;">
 									<?php foreach ( (array) $p_info['features_list'] as $fl ) : ?>
 										<li><?php echo esc_html( $fl ); ?></li>
 									<?php endforeach; ?>
@@ -809,7 +809,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					</div>
 
 					<!-- Create / Edit Plan Form -->
-					<form id="tpd-sa-plan-builder-form" style="border-top:2px dashed #cbd5e1; padding-top:20px;">
+					<form id="tpd-sa-plan-builder-form" style="border-top:2px dashed #d6d1c7; padding-top:20px;">
 						<h4 style="margin:0 0 14px;"><i class="fa-solid fa-plus-circle text-blue"></i> <?php esc_html_e( 'Create New Plan or Update Selected Plan', 'tpd-tool' ); ?></h4>
 						<div class="tpd-form-grid-3">
 							<div class="tpd-form-group">
@@ -861,7 +861,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<textarea name="features_list" id="pb_features_list" rows="4" class="tpd-textarea" placeholder="Everything in Standard&#10;Priority Directory Placement&#10;Unlimited Lead Inquiries"></textarea>
 						</div>
 
-						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87;">
+						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f;">
 							<i class="fa-solid fa-floppy-disk"></i> <?php esc_html_e( 'Save Membership Plan', 'tpd-tool' ); ?>
 						</button>
 					</form>
@@ -926,7 +926,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 							<div class="tpd-form-group">
 								<label><?php esc_html_e( 'Stripe Webhook Endpoint URL', 'tpd-tool' ); ?></label>
-								<input type="text" readonly value="<?php echo esc_attr( rest_url( 'tpd/v1/stripe-webhook' ) ); ?>" class="tpd-input" style="background:#f8fafc; font-family:monospace; font-size:12px;">
+								<input type="text" readonly value="<?php echo esc_attr( rest_url( 'tpd/v1/stripe-webhook' ) ); ?>" class="tpd-input" style="background:#f3f4ee; font-family:monospace; font-size:12px;">
 							</div>
 						</div>
 
@@ -937,11 +937,11 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 							<div class="tpd-form-group">
 								<label><?php esc_html_e( 'PayPal Webhook Endpoint URL', 'tpd-tool' ); ?></label>
-								<input type="text" readonly value="<?php echo esc_attr( rest_url( 'tpd/v1/paypal-webhook' ) ); ?>" class="tpd-input" style="background:#f8fafc; font-family:monospace; font-size:12px;">
+								<input type="text" readonly value="<?php echo esc_attr( rest_url( 'tpd/v1/paypal-webhook' ) ); ?>" class="tpd-input" style="background:#f3f4ee; font-family:monospace; font-size:12px;">
 							</div>
 						</div>
 
-						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87;">
+						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f;">
 							<i class="fa-solid fa-floppy-disk"></i> <?php esc_html_e( 'Save Payment Gateway Configuration', 'tpd-tool' ); ?>
 						</button>
 					</form>
@@ -954,12 +954,12 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<h3 class="tpd-sa-card-title" style="margin:0 0 4px;">
 								<i class="fa-brands fa-github text-blue"></i> <?php esc_html_e( 'GitHub Auto-Updater (TARC-LLC/dashboard)', 'tpd-tool' ); ?>
 							</h3>
-							<p style="font-size:13px; color:#64748b; margin:0;">
+							<p style="font-size:13px; color:#6b7280; margin:0;">
 								<?php esc_html_e( 'The plugin checks the private TARC-LLC/dashboard repository for updates and enables native one-click WordPress plugin updates.', 'tpd-tool' ); ?>
 							</p>
 						</div>
 						<div style="display:flex; gap:8px; align-items:center;">
-							<span style="background:#e0f2fe; color:#0369a1; font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px;">
+							<span style="background:#e8f0f3; color:#236a7f; font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px;">
 								<i class="fa-solid fa-code-branch"></i> <?php esc_html_e( 'Branch: main', 'tpd-tool' ); ?>
 							</span>
 							<a href="https://github.com/TARC-LLC/dashboard" target="_blank" class="tpd-btn tpd-btn-xs tpd-btn-outline" style="text-decoration:none;">
@@ -969,18 +969,18 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					</div>
 
 					<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:18px;">
-						<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:16px;">
-							<span style="font-size:11.5px; color:#64748b; text-transform:uppercase; font-weight:700; display:block; margin-bottom:4px;"><?php esc_html_e( 'Target Repository URL', 'tpd-tool' ); ?></span>
-							<strong style="font-size:13.5px; color:#0f172a; word-break:break-all;">https://github.com/TARC-LLC/dashboard.git</strong>
-							<div style="margin-top:6px; font-size:12px; color:#64748b;">
+						<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:10px; padding:16px;">
+							<span style="font-size:11.5px; color:#6b7280; text-transform:uppercase; font-weight:700; display:block; margin-bottom:4px;"><?php esc_html_e( 'Target Repository URL', 'tpd-tool' ); ?></span>
+							<strong style="font-size:13.5px; color:#111827; word-break:break-all;">https://github.com/TARC-LLC/dashboard.git</strong>
+							<div style="margin-top:6px; font-size:12px; color:#6b7280;">
 								<span>Repository: <code>TARC-LLC/dashboard</code> (Private)</span>
 							</div>
 						</div>
 
-						<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:16px;">
-							<span style="font-size:11.5px; color:#64748b; text-transform:uppercase; font-weight:700; display:block; margin-bottom:4px;"><?php esc_html_e( 'Installed Version', 'tpd-tool' ); ?></span>
-							<strong style="font-size:18px; color:#00798c;" id="tpd-updater-cur-ver"><?php echo esc_html( TPD_TOOL_VERSION ); ?></strong>
-							<div style="margin-top:6px; font-size:12px; color:#64748b;" id="tpd-updater-remote-status">
+						<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:10px; padding:16px;">
+							<span style="font-size:11.5px; color:#6b7280; text-transform:uppercase; font-weight:700; display:block; margin-bottom:4px;"><?php esc_html_e( 'Installed Version', 'tpd-tool' ); ?></span>
+							<strong style="font-size:18px; color:#236a7f;" id="tpd-updater-cur-ver"><?php echo esc_html( TPD_TOOL_VERSION ); ?></strong>
+							<div style="margin-top:6px; font-size:12px; color:#6b7280;" id="tpd-updater-remote-status">
 								<?php
 								$cached_ver = get_transient( 'tpd_tool_gh_remote_version' );
 								if ( $cached_ver ) {
@@ -1020,7 +1020,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 						</div>
 					<?php else : ?>
-						<div style="background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:12px 16px; border-radius:8px; font-size:13px; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
+						<div style="background:#fbf3ed; border:1px solid #f0d1bd; color:#8a4f31; padding:12px 16px; border-radius:8px; font-size:13px; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
 							<i class="fa-solid fa-triangle-exclamation" style="font-size:16px;"></i>
 							<div>
 								<strong><?php esc_html_e( 'Private Repository Access Token Needed:', 'tpd-tool' ); ?></strong>
@@ -1029,12 +1029,12 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						</div>
 					<?php endif; ?>
 
-					<form id="tpd-sa-github-updater-form" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:18px;">
+					<form id="tpd-sa-github-updater-form" style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:10px; padding:18px;">
 						<div class="tpd-form-group mb-3">
 							<label style="font-weight:700; margin-bottom:6px; display:block;">
 								<?php esc_html_e( 'GitHub Personal Access Token (Read-Only)', 'tpd-tool' ); ?>
 								<?php if ( $token_is_constant ) : ?>
-									<span style="font-weight:400; color:#64748b; font-size:12px;">(<?php esc_html_e( 'Currently loaded from wp-config.php constant', 'tpd-tool' ); ?>)</span>
+									<span style="font-weight:400; color:#6b7280; font-size:12px;">(<?php esc_html_e( 'Currently loaded from wp-config.php constant', 'tpd-tool' ); ?>)</span>
 								<?php endif; ?>
 							</label>
 							<div style="display:flex; gap:10px; align-items:center;">
@@ -1043,24 +1043,24 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 									<i class="fa-regular fa-eye"></i>
 								</button>
 								<?php if ( ! $token_is_constant ) : ?>
-									<button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" style="background:#00798c;">
+									<button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" style="background:#236a7f;">
 										<i class="fa-solid fa-floppy-disk"></i> <?php esc_html_e( 'Save Token', 'tpd-tool' ); ?>
 									</button>
 								<?php endif; ?>
 							</div>
-							<p style="font-size:12px; color:#64748b; margin:6px 0 0;">
+							<p style="font-size:12px; color:#6b7280; margin:6px 0 0;">
 								<?php esc_html_e( 'Tip: You can also define', 'tpd-tool' ); ?> <code>define( 'TPD_GITHUB_TOKEN', 'ghp_...' );</code> <?php esc_html_e( 'in wp-config.php for server-level security.', 'tpd-tool' ); ?>
 							</p>
 						</div>
 
 						<div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px;">
-							<button type="button" class="tpd-btn tpd-btn-sm" id="tpd-btn-check-gh-update" style="background:#0b1526; color:#fff; border:none; padding:9px 18px; border-radius:8px; font-weight:700; cursor:pointer;">
+							<button type="button" class="tpd-btn tpd-btn-sm" id="tpd-btn-check-gh-update" style="background:#1e5d6f; color:#fff; border:none; padding:9px 18px; border-radius:8px; font-weight:700; cursor:pointer;">
 								<i class="fa-solid fa-rotate"></i> <?php esc_html_e( 'Check for GitHub Updates Now', 'tpd-tool' ); ?>
 							</button>
 							<a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-outline" target="_blank" style="text-decoration:none;">
 								<i class="fa-solid fa-arrow-up-right-from-square"></i> <?php esc_html_e( 'WordPress Plugins Page', 'tpd-tool' ); ?>
 							</a>
-							<span id="tpd-gh-check-spinner" style="display:none; font-size:12.5px; color:#64748b;">
+							<span id="tpd-gh-check-spinner" style="display:none; font-size:12.5px; color:#6b7280;">
 								<i class="fa-solid fa-spinner fa-spin"></i> <?php esc_html_e( 'Checking TARC-LLC/dashboard on GitHub...', 'tpd-tool' ); ?>
 							</span>
 						</div>
@@ -1076,7 +1076,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 				<!-- Dynamic Custom Fields Builder -->
 				<div class="tpd-sa-card">
 					<h3 class="tpd-sa-card-title"><i class="fa-solid fa-wand-magic-sparkles text-blue"></i> <?php esc_html_e( 'Dynamic Custom Fields Builder (Synced with Registration & User Dashboards)', 'tpd-tool' ); ?></h3>
-					<p style="font-size:13px; color:#64748b; margin-top:-8px; margin-bottom:16px;">
+					<p style="font-size:13px; color:#6b7280; margin-top:-8px; margin-bottom:16px;">
 						<?php esc_html_e( 'Add custom fields to Advisor or Supplier profiles here, OR create ACF Field Groups in WP Admin -> ACF and assign them to "Travel Advisor" or "Supplier Listing". Both automatically render and save in the User Dashboards!', 'tpd-tool' ); ?>
 					</p>
 
@@ -1109,7 +1109,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						</table>
 					<?php endif; ?>
 
-					<form id="tpd-sa-custom-field-form" style="background:#f8fafc; padding:18px; border-radius:10px; border:1px solid #e2e8f0;">
+					<form id="tpd-sa-custom-field-form" style="background:#f3f4ee; padding:18px; border-radius:10px; border:1px solid #e7e3db;">
 						<h4 style="margin:0 0 12px; font-size:14.5px;"><?php esc_html_e( '+ Add New Custom Field', 'tpd-tool' ); ?></h4>
 						<div class="tpd-form-grid-3">
 							<div class="tpd-form-group">
@@ -1150,7 +1150,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 						</div>
 
-						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87;">
+						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f;">
 							<i class="fa-solid fa-plus"></i> <?php esc_html_e( 'Add Custom Field', 'tpd-tool' ); ?>
 						</button>
 					</form>
@@ -1200,7 +1200,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 						</div>
 
-						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87;">
+						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f;">
 							<i class="fa-solid fa-floppy-disk"></i> <?php esc_html_e( 'Save Form Settings & Dropdown Options', 'tpd-tool' ); ?>
 						</button>
 					</form>
@@ -1209,7 +1209,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 				<!-- Elementor Dynamic Tags, ACF Keys & Shortcodes Reference -->
 				<div class="tpd-sa-card">
 					<h3 class="tpd-sa-card-title"><i class="fa-brands fa-elementor" style="color:#92003b;"></i> <?php esc_html_e( 'Elementor Dynamic Tags, ACF Field Keys & Shortcodes Reference', 'tpd-tool' ); ?></h3>
-					<p style="font-size:13px; color:#64748b; margin-top:-6px; margin-bottom:16px;">
+					<p style="font-size:13px; color:#6b7280; margin-top:-6px; margin-bottom:16px;">
 						<?php esc_html_e( 'Every Advisor and Supplier dashboard field is automatically registered as an ACF Field Group, exposed to Elementor Dynamic Tags ("TPD Directory & Dashboard Fields"), available in the "TPD Dynamic Field" Elementor Widget, and callable via shortcode.', 'tpd-tool' ); ?>
 					</p>
 					<?php
@@ -1217,8 +1217,8 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					?>
 					<div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px;">
 						<div>
-							<h4 style="margin:0 0 10px; font-size:14px; color:#164e87;"><?php esc_html_e( 'Travel Advisor Fields (CPT: travel_advisor)', 'tpd-tool' ); ?></h4>
-							<div style="max-height:340px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px;">
+							<h4 style="margin:0 0 10px; font-size:14px; color:#236a7f;"><?php esc_html_e( 'Travel Advisor Fields (CPT: travel_advisor)', 'tpd-tool' ); ?></h4>
+							<div style="max-height:340px; overflow-y:auto; border:1px solid #e7e3db; border-radius:8px;">
 								<table class="tpd-sa-table" style="font-size:12px;">
 									<thead>
 										<tr>
@@ -1241,8 +1241,8 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						</div>
 
 						<div>
-							<h4 style="margin:0 0 10px; font-size:14px; color:#164e87;"><?php esc_html_e( 'Supplier Listing Fields (CPT: supplier_listing)', 'tpd-tool' ); ?></h4>
-							<div style="max-height:340px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px;">
+							<h4 style="margin:0 0 10px; font-size:14px; color:#236a7f;"><?php esc_html_e( 'Supplier Listing Fields (CPT: supplier_listing)', 'tpd-tool' ); ?></h4>
+							<div style="max-height:340px; overflow-y:auto; border:1px solid #e7e3db; border-radius:8px;">
 								<table class="tpd-sa-table" style="font-size:12px;">
 									<thead>
 										<tr>
@@ -1283,7 +1283,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<label><?php esc_html_e( 'Article Content *', 'tpd-tool' ); ?></label>
 							<textarea name="body" rows="4" required class="tpd-textarea"></textarea>
 						</div>
-						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87;"><?php esc_html_e( 'Publish Article', 'tpd-tool' ); ?></button>
+						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f;"><?php esc_html_e( 'Publish Article', 'tpd-tool' ); ?></button>
 					</form>
 				</div>
 
@@ -1368,7 +1368,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 						</div>
 
-						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87; margin-top:8px;">
+						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f; margin-top:8px;">
 							<i class="fa-solid fa-calendar-plus"></i> <?php esc_html_e( 'Publish Event to Dashboards', 'tpd-tool' ); ?>
 						</button>
 					</form>
@@ -1399,7 +1399,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 								<tr id="sa-post-row-<?php echo esc_attr( $ev->ID ); ?>">
 									<td><?php echo esc_html( $ev_i++ ); ?></td>
 									<td>
-										<img src="<?php echo esc_url( $ev_img ); ?>" style="width:52px; height:34px; object-fit:cover; border-radius:4px; border:1px solid #cbd5e1;">
+										<img src="<?php echo esc_url( $ev_img ); ?>" style="width:52px; height:34px; object-fit:cover; border-radius:4px; border:1px solid #d6d1c7;">
 									</td>
 									<td><strong><?php echo esc_html( $ev->post_title ); ?></strong></td>
 									<td><?php echo esc_html( $ev_start . ( $ev_end !== $ev_start ? ' to ' . $ev_end : '' ) ); ?></td>
@@ -1430,7 +1430,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<label><?php esc_html_e( 'Answer *', 'tpd-tool' ); ?></label>
 							<textarea name="body" rows="3" required class="tpd-textarea"></textarea>
 						</div>
-						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87;"><?php esc_html_e( 'Save FAQ', 'tpd-tool' ); ?></button>
+						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f;"><?php esc_html_e( 'Save FAQ', 'tpd-tool' ); ?></button>
 					</form>
 				</div>
 			</div>
@@ -1441,7 +1441,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 			<div id="sa-ads" class="tpd-sa-pane">
 				<div class="tpd-sa-card">
 					<h3 class="tpd-sa-card-title"><i class="fa-solid fa-rectangle-ad text-blue"></i> <?php esc_html_e( 'Advertising Manager & Dashboard Banners (WP Bannerize Style)', 'tpd-tool' ); ?></h3>
-					<p style="font-size:13px; color:#64748b; margin-top:-6px; margin-bottom:18px;">
+					<p style="font-size:13px; color:#6b7280; margin-top:-6px; margin-bottom:18px;">
 						<?php esc_html_e( 'Manage sponsored ad spaces directly from the WordPress Media Library. Configure Left Sidebar Square Ads (stacked under Help & Support) and Bottom Strip Panoramic Banner Ads. Ads feature pure clickable imagery without title or text overlays.', 'tpd-tool' ); ?>
 					</p>
 
@@ -1452,8 +1452,8 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 
 					<form id="tpd-sa-ad-banners-form">
 						<!-- Hero Welcome Banner -->
-						<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:20px; margin-bottom:28px;">
-							<h4 style="margin:0 0 14px; font-size:15px; color:#1e3a8a;"><i class="fa-solid fa-panorama"></i> <?php esc_html_e( 'Dashboard Top Welcome Banner', 'tpd-tool' ); ?></h4>
+						<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:10px; padding:20px; margin-bottom:28px;">
+							<h4 style="margin:0 0 14px; font-size:15px; color:#15414f;"><i class="fa-solid fa-panorama"></i> <?php esc_html_e( 'Dashboard Top Welcome Banner', 'tpd-tool' ); ?></h4>
 							<div class="tpd-form-grid-3">
 								<div class="tpd-form-group">
 									<label><?php esc_html_e( 'Welcome Banner Subtitle', 'tpd-tool' ); ?></label>
@@ -1478,15 +1478,15 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						<!-- Section 1: Left Sidebar Square Ads (Under Help & Support) -->
 						<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
 							<div>
-								<h4 style="margin:0; font-size:16px; color:#0b1526; display:flex; align-items:center; gap:8px;">
-									<span style="background:#1d4ed8; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;"><i class="fa-solid fa-table-columns"></i></span>
+								<h4 style="margin:0; font-size:16px; color:#1e5d6f; display:flex; align-items:center; gap:8px;">
+									<span style="background:#1e5d6f; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;"><i class="fa-solid fa-table-columns"></i></span>
 									<?php esc_html_e( 'Left Sidebar Square Ads (Under Help & Support)', 'tpd-tool' ); ?>
 								</h4>
-								<p style="font-size:12px; color:#64748b; margin:4px 0 0;">
+								<p style="font-size:12px; color:#6b7280; margin:4px 0 0;">
 									<?php esc_html_e( 'Pure clickable square banner images (recommended 400x400px or 1:1 ratio) displayed on Advisor & Supplier navigation sidebars.', 'tpd-tool' ); ?>
 								</p>
 							</div>
-							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-primary" id="tpd-add-left-ad-btn" style="background:#1d4ed8;">
+							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-primary" id="tpd-add-left-ad-btn" style="background:#1e5d6f;">
 								<i class="fa-solid fa-plus"></i> <?php esc_html_e( 'Add New Sidebar Ad', 'tpd-tool' ); ?>
 							</button>
 						</div>
@@ -1549,15 +1549,15 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						<!-- Section 2: Bottom Strip Panoramic Banner Ads (Overview Footer) -->
 						<div style="display:flex; justify-content:space-between; align-items:center; margin-top:32px; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
 							<div>
-								<h4 style="margin:0; font-size:16px; color:#0b1526; display:flex; align-items:center; gap:8px;">
-									<span style="background:#0f766e; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;"><i class="fa-solid fa-panorama"></i></span>
+								<h4 style="margin:0; font-size:16px; color:#1e5d6f; display:flex; align-items:center; gap:8px;">
+									<span style="background:#1e5d6f; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;"><i class="fa-solid fa-panorama"></i></span>
 									<?php esc_html_e( 'Bottom Strip Panoramic Banner Ads (Overview Footer)', 'tpd-tool' ); ?>
 								</h4>
-								<p style="font-size:12px; color:#64748b; margin:4px 0 0;">
+								<p style="font-size:12px; color:#6b7280; margin:4px 0 0;">
 									<?php esc_html_e( 'Pure clickable horizontal banners (recommended 600x300px or 2:1 ratio) displayed in a 4-column responsive grid at the bottom of the overview workspace.', 'tpd-tool' ); ?>
 								</p>
 							</div>
-							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-primary" id="tpd-add-bottom-ad-btn" style="background:#0f766e;">
+							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-primary" id="tpd-add-bottom-ad-btn" style="background:#1e5d6f;">
 								<i class="fa-solid fa-plus"></i> <?php esc_html_e( 'Add New Bottom Banner Ad', 'tpd-tool' ); ?>
 							</button>
 						</div>
@@ -1712,11 +1712,11 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 						</template>
 
-						<div style="margin-top:28px; padding-top:20px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-							<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87; padding:12px 28px; font-size:14px; font-weight:700;">
+						<div style="margin-top:28px; padding-top:20px; border-top:1px solid #e7e3db; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+							<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f; padding:12px 28px; font-size:14px; font-weight:700;">
 								<i class="fa-solid fa-floppy-disk"></i> <?php esc_html_e( 'Save All Ad Banners & Welcome Configuration', 'tpd-tool' ); ?>
 							</button>
-							<span style="font-size:12.5px; color:#64748b;">
+							<span style="font-size:12.5px; color:#6b7280;">
 								<i class="fa-solid fa-circle-check text-green"></i> <?php esc_html_e( 'Live sync to both Advisor and Supplier portals', 'tpd-tool' ); ?>
 							</span>
 						</div>
@@ -1734,34 +1734,34 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<h3 class="tpd-sa-card-title" style="margin:0 0 6px;">
 								<i class="fa-solid fa-code text-blue"></i> <?php esc_html_e( 'Shortcodes & Developer Toolkit (Elementor Ready)', 'tpd-tool' ); ?>
 							</h3>
-							<p style="font-size:13px; color:#64748b; margin:0;">
+							<p style="font-size:13px; color:#6b7280; margin:0;">
 								<?php esc_html_e( 'Complete documentation of all available TPD Tool shortcodes, parameters, and native Elementor Pro Dynamic Tags. Copy and paste into any Elementor widget, Gutenberg block, or WordPress page.', 'tpd-tool' ); ?>
 							</p>
 						</div>
 						<div style="display:flex; gap:8px;">
-							<span style="background:#e0f2fe; color:#0369a1; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px;">
+							<span style="background:#e8f0f3; color:#236a7f; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px;">
 								<i class="fa-solid fa-bolt"></i> <?php esc_html_e( 'Elementor Native Tags Active', 'tpd-tool' ); ?>
 							</span>
 						</div>
 					</div>
 
 					<!-- Section 1: Portals & User Dashboards -->
-					<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px;">
-						<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
-							<span style="background:#1d4ed8; color:#fff; width:24px; height:24px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;"><i class="fa-solid fa-table-columns"></i></span>
+					<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:12px; padding:20px; margin-bottom:24px;">
+						<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#111827; display:flex; align-items:center; gap:8px;">
+							<span style="background:#1e5d6f; color:#fff; width:24px; height:24px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;"><i class="fa-solid fa-table-columns"></i></span>
 							<?php esc_html_e( 'Portals & Dedicated Dashboards', 'tpd-tool' ); ?>
 						</h4>
 
 						<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px;">
 							<!-- Shortcode 1 -->
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Advisor Workspace Portal</strong>
+									<strong style="font-size:13.5px; color:#111827;">Advisor Workspace Portal</strong>
 									<span style="font-size:10px; font-weight:800; background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:4px;">PORTAL</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Full Travel Advisor workspace with sidebar navigation, profile editor, supplier directory search, saved favorites, inquiries, and chat.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Full Travel Advisor workspace with sidebar navigation, profile editor, supplier directory search, saved favorites, inquiries, and chat.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_advisor_dashboard]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_advisor_dashboard]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_advisor_dashboard]'); (window.tpdAdminToast || alert)('Copied [tpd_advisor_dashboard] to clipboard!');">
 										<i class="fa-regular fa-copy"></i>
 									</button>
@@ -1769,14 +1769,14 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 
 							<!-- Shortcode 2 -->
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Supplier Partner Portal</strong>
+									<strong style="font-size:13.5px; color:#111827;">Supplier Partner Portal</strong>
 									<span style="font-size:10px; font-weight:800; background:#ede9fe; color:#6d28d9; padding:2px 6px; border-radius:4px;">PORTAL</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Full Supplier portal with listing creator, listing editor, delete actions, virtual office team roster, and partner inquiry manager.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Full Supplier portal with listing creator, listing editor, delete actions, virtual office team roster, and partner inquiry manager.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_supplier_dashboard]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_supplier_dashboard]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_supplier_dashboard]'); (window.tpdAdminToast || alert)('Copied [tpd_supplier_dashboard] to clipboard!');">
 										<i class="fa-regular fa-copy"></i>
 									</button>
@@ -1784,14 +1784,14 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 
 							<!-- Shortcode 3 -->
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Super Admin Control Hub</strong>
+									<strong style="font-size:13.5px; color:#111827;">Super Admin Control Hub</strong>
 									<span style="font-size:10px; font-weight:800; background:#fee2e2; color:#b91c1c; padding:2px 6px; border-radius:4px;">ADMIN</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Renders the Super Admin Control Hub on any front-end page (restricted to administrators with manage_options).</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Renders the Super Admin Control Hub on any front-end page (restricted to administrators with manage_options).</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_admin_dashboard]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_admin_dashboard]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_admin_dashboard]'); (window.tpdAdminToast || alert)('Copied [tpd_admin_dashboard] to clipboard!');">
 										<i class="fa-regular fa-copy"></i>
 									</button>
@@ -1799,14 +1799,14 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 
 							<!-- Shortcode 4 -->
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Real-Time Chat Messenger</strong>
-									<span style="font-size:10px; font-weight:800; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px;">COMMUNICATION</span>
+									<strong style="font-size:13.5px; color:#111827;">Real-Time Chat Messenger</strong>
+									<span style="font-size:10px; font-weight:800; background:#e8f0f3; color:#236a7f; padding:2px 6px; border-radius:4px;">COMMUNICATION</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Standalone real-time chat inbox and conversation thread between Travel Advisors and Verified Suppliers.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Standalone real-time chat inbox and conversation thread between Travel Advisors and Verified Suppliers.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_chat_inbox]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_chat_inbox]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_chat_inbox]'); (window.tpdAdminToast || alert)('Copied [tpd_chat_inbox] to clipboard!');">
 										<i class="fa-regular fa-copy"></i>
 									</button>
@@ -1814,14 +1814,14 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</div>
 
 							<!-- Shortcode 5 -->
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Saved / Bookmarked Suppliers</strong>
-									<span style="font-size:10px; font-weight:800; background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:4px;">FAVORITES</span>
+									<strong style="font-size:13.5px; color:#111827;">Saved / Bookmarked Suppliers</strong>
+									<span style="font-size:10px; font-weight:800; background:#f6e3d6; color:#9a5b3a; padding:2px 6px; border-radius:4px;">FAVORITES</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Renders the responsive card grid of all suppliers saved by the currently logged-in Travel Advisor with remove action.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Renders the responsive card grid of all suppliers saved by the currently logged-in Travel Advisor with remove action.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_saved_suppliers]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_saved_suppliers]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_saved_suppliers]'); (window.tpdAdminToast || alert)('Copied [tpd_saved_suppliers] to clipboard!');">
 										<i class="fa-regular fa-copy"></i>
 									</button>
@@ -1839,14 +1839,14 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							$hub_sup_slug = ! empty( $hub_sup ) ? $hub_sup[0]->post_name : 'amawaterways';
 							$hub_sc_code  = $hub_sup_id ? '[tpd_supplier_profile id="' . $hub_sup_id . '"]' : '[tpd_supplier_profile]';
 							?>
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Supplier Public Profile & Showcase</strong>
+									<strong style="font-size:13.5px; color:#111827;">Supplier Public Profile & Showcase</strong>
 									<span style="font-size:10px; font-weight:800; background:#fce7f3; color:#be185d; padding:2px 6px; border-radius:4px;">PROFILE</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Full public-facing supplier showcase template with 6 interactive tabs for enhanced members or basic profile for free tier. Supports <code>id</code>, <code>slug</code>, or empty to auto-resolve.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Full public-facing supplier showcase template with 6 interactive tabs for enhanced members or basic profile for free tier. Supports <code>id</code>, <code>slug</code>, or empty to auto-resolve.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;"><?php echo esc_html( $hub_sc_code ); ?></code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;"><?php echo esc_html( $hub_sc_code ); ?></code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('<?php echo esc_js( $hub_sc_code ); ?>'); (window.tpdAdminToast || alert)('Copied <?php echo esc_js( $hub_sc_code ); ?> to clipboard!');">
 										<i class="fa-regular fa-copy"></i>
 									</button>
@@ -1856,69 +1856,69 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					</div>
 
 					<!-- Section 2: Authentication & Registration Flows -->
-					<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px;">
-						<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
-							<span style="background:#0d9488; color:#fff; width:24px; height:24px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;"><i class="fa-solid fa-user-lock"></i></span>
+					<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:12px; padding:20px; margin-bottom:24px;">
+						<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#111827; display:flex; align-items:center; gap:8px;">
+							<span style="background:#236a7f; color:#fff; width:24px; height:24px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;"><i class="fa-solid fa-user-lock"></i></span>
 							<?php esc_html_e( 'Authentication & Multi-Step Registration Wizards', 'tpd-tool' ); ?>
 						</h4>
 
 						<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px;">
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px;">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Advisor Registration Wizard</strong>
-									<span style="font-size:10px; font-weight:800; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px;">ONBOARDING</span>
+									<strong style="font-size:13.5px; color:#111827;">Advisor Registration Wizard</strong>
+									<span style="font-size:10px; font-weight:800; background:#e8f0f3; color:#236a7f; padding:2px 6px; border-radius:4px;">ONBOARDING</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Multi-step application flow for travel advisors (Credentials, Business Profile, Verification, Plan Selection).</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Multi-step application flow for travel advisors (Credentials, Business Profile, Verification, Plan Selection).</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_advisor_registration]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_advisor_registration]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_advisor_registration]'); (window.tpdAdminToast || alert)('Copied to clipboard!');"><i class="fa-regular fa-copy"></i></button>
 								</div>
 							</div>
 
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px;">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Supplier Registration Wizard</strong>
+									<strong style="font-size:13.5px; color:#111827;">Supplier Registration Wizard</strong>
 									<span style="font-size:10px; font-weight:800; background:#ede9fe; color:#6d28d9; padding:2px 6px; border-radius:4px;">ONBOARDING</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Multi-step onboarding form for supplier partners with trade verification, rep details, and plan selection.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Multi-step onboarding form for supplier partners with trade verification, rep details, and plan selection.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_supplier_registration]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_supplier_registration]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_supplier_registration]'); (window.tpdAdminToast || alert)('Copied to clipboard!');"><i class="fa-regular fa-copy"></i></button>
 								</div>
 							</div>
 
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px;">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Advisor Login Form</strong>
-									<span style="font-size:10px; font-weight:800; background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:4px;">AUTH</span>
+									<strong style="font-size:13.5px; color:#111827;">Advisor Login Form</strong>
+									<span style="font-size:10px; font-weight:800; background:#eeece4; color:#4b5563; padding:2px 6px; border-radius:4px;">AUTH</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Secure login box redirecting authenticated travel advisors straight to /advisor-dashboard/.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Secure login box redirecting authenticated travel advisors straight to /advisor-dashboard/.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_advisor_login]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_advisor_login]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_advisor_login]'); (window.tpdAdminToast || alert)('Copied to clipboard!');"><i class="fa-regular fa-copy"></i></button>
 								</div>
 							</div>
 
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px;">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Supplier Login Form</strong>
-									<span style="font-size:10px; font-weight:800; background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:4px;">AUTH</span>
+									<strong style="font-size:13.5px; color:#111827;">Supplier Login Form</strong>
+									<span style="font-size:10px; font-weight:800; background:#eeece4; color:#4b5563; padding:2px 6px; border-radius:4px;">AUTH</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Secure login box redirecting authenticated supplier users straight to /supplier-dashboard/.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Secure login box redirecting authenticated supplier users straight to /supplier-dashboard/.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_supplier_login]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_supplier_login]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_supplier_login]'); (window.tpdAdminToast || alert)('Copied to clipboard!');"><i class="fa-regular fa-copy"></i></button>
 								</div>
 							</div>
 
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px;">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Super Admin Login Portal</strong>
-									<span style="font-size:10px; font-weight:800; background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:4px;">SUPER ADMIN</span>
+									<strong style="font-size:13.5px; color:#111827;">Super Admin Login Portal</strong>
+									<span style="font-size:10px; font-weight:800; background:#f6e3d6; color:#9a5b3a; padding:2px 6px; border-radius:4px;">SUPER ADMIN</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Dedicated administrator-only login portal at /admin-login/ separated from WordPress backend.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Dedicated administrator-only login portal at /admin-login/ separated from WordPress backend.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_admin_login]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_admin_login]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_admin_login]'); (window.tpdAdminToast || alert)('Copied to clipboard!');"><i class="fa-regular fa-copy"></i></button>
 								</div>
 							</div>
@@ -1926,45 +1926,45 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					</div>
 
 					<!-- Section 3: Marketplace, Upcoming Events & Leads -->
-					<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px;">
-						<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
-							<span style="background:#eab308; color:#0f172a; width:24px; height:24px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;"><i class="fa-solid fa-calendar-star"></i></span>
+					<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:12px; padding:20px; margin-bottom:24px;">
+						<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#111827; display:flex; align-items:center; gap:8px;">
+							<span style="background:#c98a62; color:#111827; width:24px; height:24px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;"><i class="fa-solid fa-calendar-star"></i></span>
 							<?php esc_html_e( 'Marketplace, Events & Traveler Leads', 'tpd-tool' ); ?>
 						</h4>
 
 						<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px;">
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px;">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Upcoming Events (Model Grid)</strong>
-									<span style="font-size:10px; font-weight:800; background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:4px;">EVENTS</span>
+									<strong style="font-size:13.5px; color:#111827;">Upcoming Events (Model Grid)</strong>
+									<span style="font-size:10px; font-weight:800; background:#f6e3d6; color:#9a5b3a; padding:2px 6px; border-radius:4px;">EVENTS</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Modern 4-column card grid with gradient cover image, start/end dates in cyan (#00798c), location pin, and View Event modal.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Modern 4-column card grid with gradient cover image, start/end dates in cyan (#236a7f), location pin, and View Event modal.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:11.5px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_upcoming_events limit="4" columns="4"]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:11.5px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_upcoming_events limit="4" columns="4"]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_upcoming_events limit=\'4\' columns=\'4\']'); (window.tpdAdminToast || alert)('Copied to clipboard!');"><i class="fa-regular fa-copy"></i></button>
 								</div>
 							</div>
 
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px;">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Traveler Inquiry Button (Modal)</strong>
+									<strong style="font-size:13.5px; color:#111827;">Traveler Inquiry Button (Modal)</strong>
 									<span style="font-size:10px; font-weight:800; background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:4px;">LEADS</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Embeddable 'Inquire Now' button on public advisor pages that opens an interactive consultation request modal popup.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Embeddable 'Inquire Now' button on public advisor pages that opens an interactive consultation request modal popup.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:11.5px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_inquire_button advisor_id="1"]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:11.5px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_inquire_button advisor_id="1"]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_inquire_button advisor_id=\'1\']'); (window.tpdAdminToast || alert)('Copied to clipboard!');"><i class="fa-regular fa-copy"></i></button>
 								</div>
 							</div>
 
-							<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+							<div style="background:#ffffff; border:1px solid #d6d1c7; border-radius:10px; padding:16px;">
 								<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-									<strong style="font-size:13.5px; color:#0f172a;">Embedded Trip Request Form</strong>
+									<strong style="font-size:13.5px; color:#111827;">Embedded Trip Request Form</strong>
 									<span style="font-size:10px; font-weight:800; background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:4px;">LEADS</span>
 								</div>
-								<p style="font-size:12px; color:#64748b; margin:0 0 12px;">Full inline trip consultation inquiry form collecting traveler name, email, phone, destination, dates, passengers, and budget.</p>
+								<p style="font-size:12px; color:#6b7280; margin:0 0 12px;">Full inline trip consultation inquiry form collecting traveler name, email, phone, destination, dates, passengers, and budget.</p>
 								<div style="display:flex; align-items:center; gap:8px;">
-									<code style="background:#f1f5f9; padding:6px 10px; border-radius:6px; font-size:11.5px; font-weight:700; color:#00798c; flex:1; overflow-x:auto;">[tpd_advisor_inquiry_form advisor_id="1"]</code>
+									<code style="background:#eeece4; padding:6px 10px; border-radius:6px; font-size:11.5px; font-weight:700; color:#236a7f; flex:1; overflow-x:auto;">[tpd_advisor_inquiry_form advisor_id="1"]</code>
 									<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="navigator.clipboard.writeText('[tpd_advisor_inquiry_form advisor_id=\'1\']'); (window.tpdAdminToast || alert)('Copied to clipboard!');"><i class="fa-regular fa-copy"></i></button>
 								</div>
 							</div>
@@ -1972,27 +1972,27 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					</div>
 
 					<!-- Section 4: Elementor Pro Dynamic Tags & Custom Field Keys -->
-					<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px;">
+					<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:12px; padding:20px;">
 						<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
 							<div>
-								<h4 style="margin:0; font-size:15px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+								<h4 style="margin:0; font-size:15px; font-weight:800; color:#111827; display:flex; align-items:center; gap:8px;">
 									<span style="background:#7c3aed; color:#fff; width:24px; height:24px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;"><i class="fa-solid fa-database"></i></span>
 									<?php esc_html_e( 'Elementor Dynamic Tags & ACF Universal Field Resolver', 'tpd-tool' ); ?>
 								</h4>
-								<p style="margin:3px 0 0; font-size:12.5px; color:#64748b;">
+								<p style="margin:3px 0 0; font-size:12.5px; color:#6b7280;">
 									<?php esc_html_e( 'Use [tpd_field key="..."] or select TPD Dynamic Tags inside Elementor Pro to pull any profile field into your templates.', 'tpd-tool' ); ?>
 								</p>
 							</div>
-							<code style="background:#ffffff; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; color:#00798c;">
+							<code style="background:#ffffff; border:1px solid #d6d1c7; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; color:#236a7f;">
 								[tpd_field key="tpd_agency_name"]
 							</code>
 						</div>
 
 						<!-- Field Cheatsheet Tables -->
 						<div class="tpd-form-grid-2" style="gap:16px;">
-							<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:14px;">
-								<strong style="font-size:13px; color:#1e40af; display:block; margin-bottom:8px;"><i class="fa-solid fa-user-tie"></i> Key Advisor Field Keys:</strong>
-								<ul style="margin:0; padding-left:18px; font-size:12px; color:#334155; line-height:1.8; font-family:monospace;">
+							<div style="background:#ffffff; border:1px solid #e7e3db; border-radius:8px; padding:14px;">
+								<strong style="font-size:13px; color:#1e5d6f; display:block; margin-bottom:8px;"><i class="fa-solid fa-user-tie"></i> Key Advisor Field Keys:</strong>
+								<ul style="margin:0; padding-left:18px; font-size:12px; color:#2d3748; line-height:1.8; font-family:monospace;">
 									<li><strong>display_name</strong> — Full Name</li>
 									<li><strong>tpd_agency_name</strong> — Agency Name</li>
 									<li><strong>tpd_location</strong> — City, State</li>
@@ -2007,9 +2007,9 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 								</ul>
 							</div>
 
-							<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:14px;">
+							<div style="background:#ffffff; border:1px solid #e7e3db; border-radius:8px; padding:14px;">
 								<strong style="font-size:13px; color:#7c3aed; display:block; margin-bottom:8px;"><i class="fa-solid fa-building"></i> Key Supplier Field Keys:</strong>
-								<ul style="margin:0; padding-left:18px; font-size:12px; color:#334155; line-height:1.8; font-family:monospace;">
+								<ul style="margin:0; padding-left:18px; font-size:12px; color:#2d3748; line-height:1.8; font-family:monospace;">
 									<li><strong>tpd_company_name</strong> — Brand Display Name</li>
 									<li><strong>tpd_tagline</strong> — Tagline / Value Proposition</li>
 									<li><strong>tpd_headquarters</strong> — Country / HQ</li>
@@ -2038,22 +2038,22 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<h3 class="tpd-sa-card-title" style="margin:0 0 4px;">
 								<i class="fa-solid fa-user-shield text-gold"></i> <?php esc_html_e( 'Super Administrators & Access Credentials', 'tpd-tool' ); ?>
 							</h3>
-							<p style="font-size:13px; color:#64748b; margin:0;">
+							<p style="font-size:13px; color:#6b7280; margin:0;">
 								<?php esc_html_e( 'Manage administrative users who have access to the Super Admin Control Hub and /admin-login/. Create new administrators or change credentials directly.', 'tpd-tool' ); ?>
 							</p>
 						</div>
 						<div>
-							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" id="tpd-btn-open-create-admin" style="background:#0b1526; border:1px solid rgba(245,158,11,0.4);">
+							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" id="tpd-btn-open-create-admin" style="background:#1e5d6f; border:1px solid rgba(240, 209, 189,0.4);">
 								<i class="fa-solid fa-user-plus text-gold"></i> <?php esc_html_e( 'Create Super Admin Account', 'tpd-tool' ); ?>
 							</button>
 						</div>
 					</div>
 
-					<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13px; color:#475569; display:flex; align-items:center; gap:10px;">
+					<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13px; color:#4b5563; display:flex; align-items:center; gap:10px;">
 						<i class="fa-solid fa-circle-info text-blue" style="font-size:16px;"></i>
 						<span>
 							<?php esc_html_e( 'Super Admins can log in directly at ', 'tpd-tool' ); ?>
-							<a href="<?php echo esc_url( home_url( '/admin-login/' ) ); ?>" target="_blank" style="color:#00798c; font-weight:700;"><code><?php echo esc_html( home_url( '/admin-login/' ) ); ?></code></a>.
+							<a href="<?php echo esc_url( home_url( '/admin-login/' ) ); ?>" target="_blank" style="color:#236a7f; font-weight:700;"><code><?php echo esc_html( home_url( '/admin-login/' ) ); ?></code></a>.
 							<?php esc_html_e( 'This portal is separated from the public directory and WordPress backend.', 'tpd-tool' ); ?>
 						</span>
 					</div>
@@ -2090,10 +2090,10 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 									<td>
 										<strong><?php echo esc_html( $adm->display_name ?: $adm->user_login ); ?></strong>
 										<?php if ( $is_me ) : ?>
-											<span style="background:#e0f2fe; color:#0369a1; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px;">(You)</span>
+											<span style="background:#e8f0f3; color:#236a7f; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px;">(You)</span>
 										<?php endif; ?>
 									</td>
-									<td><code style="background:#f1f5f9; padding:3px 8px; border-radius:4px; font-weight:700; color:#0f172a;"><?php echo esc_html( $adm->user_login ); ?></code></td>
+									<td><code style="background:#eeece4; padding:3px 8px; border-radius:4px; font-weight:700; color:#111827;"><?php echo esc_html( $adm->user_login ); ?></code></td>
 									<td><?php echo esc_html( $adm->user_email ); ?></td>
 									<td><?php echo esc_html( date_i18n( 'M j, Y', strtotime( $adm->user_registered ) ) ); ?></td>
 									<td>
@@ -2130,14 +2130,14 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<span class="tpd-sa-bc-7d"><?php esc_html_e( 'Last 30 Days', 'tpd-tool' ); ?><strong><?php echo esc_html( $pay_symbol . number_format( (float) ( $fin_stats['revenue_30d'] ?? 0 ), 2 ) ); ?></strong></span>
 						</div>
 					</div>
-					<div class="tpd-sa-blue-card" style="background:linear-gradient(135deg, #0f766e 0%, #115e59 100%);">
+					<div class="tpd-sa-blue-card" style="background:linear-gradient(135deg, #1e5d6f 0%, #1e5d6f 100%);">
 						<div class="tpd-sa-bc-title"><i class="fa-solid fa-crown"></i> <?php esc_html_e( 'Plan Subscriptions', 'tpd-tool' ); ?></div>
 						<div class="tpd-sa-bc-stats">
 							<span class="tpd-sa-bc-main-num"><?php echo esc_html( $pay_symbol . number_format( (float) ( $fin_stats['plans_revenue'] ?? 0 ), 2 ) ); ?></span>
 							<span class="tpd-sa-bc-7d"><?php esc_html_e( 'Paid Orders', 'tpd-tool' ); ?><strong><?php echo esc_html( (int) ( $fin_stats['paid_count'] ?? 0 ) ); ?></strong></span>
 						</div>
 					</div>
-					<div class="tpd-sa-blue-card" style="background:linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);">
+					<div class="tpd-sa-blue-card" style="background:linear-gradient(135deg, #1e5d6f 0%, #15414f 100%);">
 						<div class="tpd-sa-bc-title"><i class="fa-solid fa-graduation-cap"></i> <?php esc_html_e( 'LMS Course Sales', 'tpd-tool' ); ?></div>
 						<div class="tpd-sa-bc-stats">
 							<span class="tpd-sa-bc-main-num"><?php echo esc_html( $pay_symbol . number_format( (float) ( $fin_stats['lms_revenue'] ?? 0 ), 2 ) ); ?></span>
@@ -2166,20 +2166,20 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							}
 						}
 						?>
-						<div style="display:flex; align-items:flex-end; gap:12px; height:160px; padding:12px 6px 4px; border-bottom:1px solid #e2e8f0;">
+						<div style="display:flex; align-items:flex-end; gap:12px; height:160px; padding:12px 6px 4px; border-bottom:1px solid #e7e3db;">
 							<?php foreach ( $monthly_rows as $mr ) :
 								$val = (float) $mr['value'];
 								$pct = max( 6, (int) round( ( $val / $max_month ) * 100 ) );
 							?>
 								<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
-									<span style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;"><?php echo esc_html( $pay_symbol . number_format( $val, 0 ) ); ?></span>
-									<div style="width:100%; max-width:44px; height:<?php echo esc_attr( $val > 0 ? $pct : 4 ); ?>%; background:<?php echo $val > 0 ? 'linear-gradient(180deg, #00798c, #164e87)' : '#e2e8f0'; ?>; border-radius:6px 6px 0 0;"></div>
+									<span style="font-size:11px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php echo esc_html( $pay_symbol . number_format( $val, 0 ) ); ?></span>
+									<div style="width:100%; max-width:44px; height:<?php echo esc_attr( $val > 0 ? $pct : 4 ); ?>%; background:<?php echo $val > 0 ? 'linear-gradient(180deg, #236a7f, #236a7f)' : '#e7e3db'; ?>; border-radius:6px 6px 0 0;"></div>
 								</div>
 							<?php endforeach; ?>
 						</div>
 						<div style="display:flex; gap:12px; padding-top:8px;">
 							<?php foreach ( $monthly_rows as $mr ) : ?>
-								<div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#64748b;"><?php echo esc_html( $mr['label'] ); ?></div>
+								<div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#6b7280;"><?php echo esc_html( $mr['label'] ); ?></div>
 							<?php endforeach; ?>
 						</div>
 					</div>
@@ -2187,7 +2187,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					<div class="tpd-sa-card" style="margin-bottom:0;">
 						<h3 class="tpd-sa-card-title"><i class="fa-regular fa-credit-card text-teal"></i> <?php esc_html_e( 'Revenue by Payment Gateway', 'tpd-tool' ); ?></h3>
 						<?php if ( empty( $fin_stats['by_gateway'] ) ) : ?>
-							<p style="color:#64748b; font-size:13px; margin:20px 0;"><?php esc_html_e( 'No paid transactions recorded yet. Test or live checkouts appear here automatically.', 'tpd-tool' ); ?></p>
+							<p style="color:#6b7280; font-size:13px; margin:20px 0;"><?php esc_html_e( 'No paid transactions recorded yet. Test or live checkouts appear here automatically.', 'tpd-tool' ); ?></p>
 						<?php else : ?>
 							<div style="display:flex; flex-direction:column; gap:12px;">
 								<?php foreach ( $fin_stats['by_gateway'] as $gw ) :
@@ -2196,11 +2196,11 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 								?>
 									<div>
 										<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
-											<strong style="text-transform:uppercase; color:#0f172a;"><?php echo esc_html( $gw->gateway ); ?> <span style="font-weight:500; color:#64748b;">(<?php echo esc_html( $gw->cnt ); ?> orders)</span></strong>
-											<strong style="color:#164e87;"><?php echo esc_html( $pay_symbol . number_format( $gw_total, 2 ) ); ?> (<?php echo esc_html( $gw_share ); ?>%)</strong>
+											<strong style="text-transform:uppercase; color:#111827;"><?php echo esc_html( $gw->gateway ); ?> <span style="font-weight:500; color:#6b7280;">(<?php echo esc_html( $gw->cnt ); ?> orders)</span></strong>
+											<strong style="color:#236a7f;"><?php echo esc_html( $pay_symbol . number_format( $gw_total, 2 ) ); ?> (<?php echo esc_html( $gw_share ); ?>%)</strong>
 										</div>
-										<div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
-											<div style="height:100%; width:<?php echo esc_attr( max( 4, $gw_share ) ); ?>%; background:#00798c;"></div>
+										<div style="height:8px; background:#e7e3db; border-radius:999px; overflow:hidden;">
+											<div style="height:100%; width:<?php echo esc_attr( max( 4, $gw_share ) ); ?>%; background:#236a7f;"></div>
 										</div>
 									</div>
 								<?php endforeach; ?>
@@ -2228,7 +2228,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 								<option value="refunded"><?php esc_html_e( 'Refunded', 'tpd-tool' ); ?></option>
 								<option value="failed"><?php esc_html_e( 'Failed', 'tpd-tool' ); ?></option>
 							</select>
-							<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'tpd_action', 'export_financial_csv', home_url( '/tpd-admin/' ) ), 'tpd_export_financial', 'nonce' ) ); ?>" class="tpd-btn tpd-btn-xs tpd-btn-darkblue" style="background:#00798c; text-decoration:none;">
+							<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'tpd_action', 'export_financial_csv', home_url( '/tpd-admin/' ) ), 'tpd_export_financial', 'nonce' ) ); ?>" class="tpd-btn tpd-btn-xs tpd-btn-darkblue" style="background:#236a7f; text-decoration:none;">
 								<i class="fa-solid fa-file-csv"></i> <?php esc_html_e( 'Export CSV', 'tpd-tool' ); ?>
 							</a>
 						</div>
@@ -2251,15 +2251,15 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							</thead>
 							<tbody>
 								<?php if ( empty( $fin_txns ) ) : ?>
-									<tr><td colspan="9" style="text-align:center; color:#64748b; padding:24px;"><?php esc_html_e( 'No financial transactions logged yet.', 'tpd-tool' ); ?></td></tr>
+									<tr><td colspan="9" style="text-align:center; color:#6b7280; padding:24px;"><?php esc_html_e( 'No financial transactions logged yet.', 'tpd-tool' ); ?></td></tr>
 								<?php else : ?>
 									<?php foreach ( $fin_txns as $tx ) :
 										$tx_status = strtolower( (string) $tx->status );
-										$badge_bg  = '#e2e8f0';
-										$badge_fg  = '#334155';
+										$badge_bg  = '#e7e3db';
+										$badge_fg  = '#2d3748';
 										if ( 'paid' === $tx_status ) { $badge_bg = '#dcfce7'; $badge_fg = '#166534'; }
-										elseif ( 'pending' === $tx_status ) { $badge_bg = '#fef3c7'; $badge_fg = '#92400e'; }
-										elseif ( 'refunded' === $tx_status ) { $badge_bg = '#e0e7ff'; $badge_fg = '#3730a3'; }
+										elseif ( 'pending' === $tx_status ) { $badge_bg = '#f6e3d6'; $badge_fg = '#8a4f31'; }
+										elseif ( 'refunded' === $tx_status ) { $badge_bg = '#e8f0f3'; $badge_fg = '#3730a3'; }
 										elseif ( 'failed' === $tx_status ) { $badge_bg = '#fee2e2'; $badge_fg = '#991b1b'; }
 									?>
 										<tr data-item-type="<?php echo esc_attr( $tx->item_type ); ?>" data-status="<?php echo esc_attr( $tx_status ); ?>">
@@ -2267,9 +2267,9 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 											<td style="white-space:nowrap; font-size:12px;"><?php echo esc_html( date_i18n( 'M j, Y H:i', strtotime( $tx->created_at ) ) ); ?></td>
 											<td>
 												<strong><?php echo esc_html( $tx->user_name ?: 'Member' ); ?></strong><br>
-												<span style="font-size:11.5px; color:#64748b;"><?php echo esc_html( $tx->user_email ); ?></span>
+												<span style="font-size:11.5px; color:#6b7280;"><?php echo esc_html( $tx->user_email ); ?></span>
 											</td>
-											<td><span style="background:#f1f5f9; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; text-transform:uppercase;"><?php echo esc_html( str_replace( '_', ' ', $tx->item_type ) ); ?></span></td>
+											<td><span style="background:#eeece4; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; text-transform:uppercase;"><?php echo esc_html( str_replace( '_', ' ', $tx->item_type ) ); ?></span></td>
 											<td><?php echo esc_html( $tx->item_title ); ?></td>
 											<td style="text-transform:uppercase; font-size:11.5px; font-weight:700;"><?php echo esc_html( $tx->gateway ); ?></td>
 											<td><strong><?php echo esc_html( strtoupper( $tx->currency ) . ' ' . number_format( (float) $tx->amount, 2 ) ); ?></strong></td>
@@ -2305,7 +2305,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 <?php if ( class_exists( 'TPD_LMS_Native' ) && TPD_LMS_Native::is_enabled() ) : include TPD_TOOL_DIR . 'templates/lms/admin/studio.php'; else : ?>
 				<div class="tpd-sa-card">
 					<h3 class="tpd-sa-card-title"><i class="fa-solid fa-graduation-cap text-blue"></i> <?php esc_html_e( 'LMS Studio', 'tpd-tool' ); ?></h3>
-					<p style="font-size:13px; color:#64748b; margin:0;"><?php esc_html_e( 'The LMS is turned off. Turn it on with: wp tpd-lms enable', 'tpd-tool' ); ?></p>
+					<p style="font-size:13px; color:#6b7280; margin:0;"><?php esc_html_e( 'The LMS is turned off. Turn it on with: wp tpd-lms enable', 'tpd-tool' ); ?></p>
 				</div>
 <?php endif; ?>
 
@@ -2343,7 +2343,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						</table>
 					</div>
 
-					<form id="tpd-sa-resource-form" style="background:#f8fafc; padding:18px; border-radius:10px; border:1px solid #e2e8f0;">
+					<form id="tpd-sa-resource-form" style="background:#f3f4ee; padding:18px; border-radius:10px; border:1px solid #e7e3db;">
 						<h4 style="margin:0 0 12px; font-size:14.5px;"><?php esc_html_e( '+ Add / Publish Sales Toolkit or Resource', 'tpd-tool' ); ?></h4>
 						<div class="tpd-form-grid-3">
 							<div class="tpd-form-group">
@@ -2385,7 +2385,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<label><?php esc_html_e( 'Short Description', 'tpd-tool' ); ?></label>
 							<textarea name="description" rows="2" class="tpd-textarea" placeholder="<?php esc_attr_e( 'Brief description shown in Resources Hub...', 'tpd-tool' ); ?>"></textarea>
 						</div>
-						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#00798c;">
+						<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f;">
 							<i class="fa-solid fa-plus"></i> <?php esc_html_e( 'Publish TPD Resource', 'tpd-tool' ); ?>
 						</button>
 					</form>
@@ -2401,7 +2401,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
      ========================================================================= -->
 <div class="tpd-sa-modal-backdrop" id="tpd-sa-view-user-modal">
 	<div class="tpd-sa-modal">
-		<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px;">
+		<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7e3db; padding-bottom:12px; margin-bottom:16px;">
 			<h3 style="margin:0;" id="tpd-view-modal-title"><?php esc_html_e( 'User Profile Details', 'tpd-tool' ); ?></h3>
 			<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="jQuery('#tpd-sa-view-user-modal').removeClass('open').fadeOut(150);">Close</button>
 		</div>
@@ -2414,7 +2414,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
      ========================================================================= -->
 <div class="tpd-sa-modal-backdrop" id="tpd-sa-edit-user-modal">
 	<div class="tpd-sa-modal">
-		<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px;">
+		<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7e3db; padding-bottom:12px; margin-bottom:16px;">
 			<h3 style="margin:0;" id="tpd-edit-modal-title"><?php esc_html_e( 'Add / Edit User Account', 'tpd-tool' ); ?></h3>
 			<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="jQuery('#tpd-sa-edit-user-modal').removeClass('open').fadeOut(150);">Cancel</button>
 		</div>
@@ -2505,7 +2505,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 			</div>
 
 			<div style="text-align:right; margin-top:16px;">
-				<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#164e87;">
+				<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#236a7f;">
 					<i class="fa-solid fa-floppy-disk"></i> <?php esc_html_e( 'Save User Account', 'tpd-tool' ); ?>
 				</button>
 			</div>
@@ -2518,8 +2518,8 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
      ========================================================================= -->
 <div class="tpd-sa-modal-backdrop" id="tpd-sa-create-admin-modal">
 	<div class="tpd-sa-modal" style="max-width:540px;">
-		<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px;">
-			<h3 style="margin:0; font-size:18px; color:#0b1526;">
+		<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7e3db; padding-bottom:12px; margin-bottom:16px;">
+			<h3 style="margin:0; font-size:18px; color:#1e5d6f;">
 				<i class="fa-solid fa-user-shield text-gold"></i> <?php esc_html_e( 'Create Super Admin Account', 'tpd-tool' ); ?>
 			</h3>
 			<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="jQuery('#tpd-sa-create-admin-modal').removeClass('open').fadeOut(150);">Cancel</button>
@@ -2557,13 +2557,13 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 				</div>
 			</div>
 
-			<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; margin:16px 0; font-size:12.5px; color:#64748b;">
+			<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:8px; padding:10px 14px; margin:16px 0; font-size:12.5px; color:#6b7280;">
 				<i class="fa-solid fa-circle-info text-blue"></i>
 				<?php esc_html_e( 'This account will have full administrator capabilities and can log in at /admin-login/.', 'tpd-tool' ); ?>
 			</div>
 
 			<div style="text-align:right;">
-				<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#0b1526;">
+				<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#1e5d6f;">
 					<i class="fa-solid fa-check"></i> <?php esc_html_e( 'Create Super Admin', 'tpd-tool' ); ?>
 				</button>
 			</div>
@@ -2576,8 +2576,8 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
      ========================================================================= -->
 <div class="tpd-sa-modal-backdrop" id="tpd-sa-admin-pass-modal">
 	<div class="tpd-sa-modal" style="max-width:480px;">
-		<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px;">
-			<h3 style="margin:0; font-size:18px; color:#0b1526;">
+		<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7e3db; padding-bottom:12px; margin-bottom:16px;">
+			<h3 style="margin:0; font-size:18px; color:#1e5d6f;">
 				<i class="fa-solid fa-key text-gold"></i> <?php esc_html_e( 'Change Administrator Password', 'tpd-tool' ); ?>
 			</h3>
 			<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" onclick="jQuery('#tpd-sa-admin-pass-modal').removeClass('open').fadeOut(150);">Cancel</button>
@@ -2585,9 +2585,9 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 
 		<form id="tpd-sa-admin-pass-form">
 			<input type="hidden" name="user_id" id="cap_user_id" value="0">
-			<p style="font-size:13.5px; color:#475569; margin:0 0 16px;">
+			<p style="font-size:13.5px; color:#4b5563; margin:0 0 16px;">
 				<?php esc_html_e( 'Updating password for administrator: ', 'tpd-tool' ); ?>
-				<strong id="cap_target_username" style="color:#0f172a;"></strong>
+				<strong id="cap_target_username" style="color:#111827;"></strong>
 			</p>
 
 			<div class="tpd-form-group">
@@ -2601,7 +2601,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 			</div>
 
 			<div style="text-align:right; margin-top:20px;">
-				<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#0b1526;">
+				<button type="submit" class="tpd-btn tpd-btn-darkblue" style="background:#1e5d6f;">
 					<i class="fa-solid fa-floppy-disk"></i> <?php esc_html_e( 'Update Password', 'tpd-tool' ); ?>
 				</button>
 			</div>

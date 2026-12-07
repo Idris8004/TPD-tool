@@ -120,7 +120,7 @@
 	function enrollButton() {
 		var c = st.outline.course;
 		var label = c.included_with_plan ? 'Included with your plan: enroll' : (c.is_free ? 'Enroll free' : 'Enroll for $' + Number(c.price).toFixed(2));
-		return '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue tpd-open-checkout-btn" data-item-type="lms_course" data-item-id="' + esc(c.slug) + '" data-item-title="' + esc(c.title) + '" data-item-price="' + esc(c.price) + '" style="background:#00798c;border-color:#00798c;">' +
+		return '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue tpd-open-checkout-btn" data-item-type="lms_course" data-item-id="' + esc(c.slug) + '" data-item-title="' + esc(c.title) + '" data-item-price="' + esc(c.price) + '" style="background:#236a7f;border-color:#236a7f;">' +
 			'<i class="fa-solid ' + (c.is_free ? 'fa-bolt' : 'fa-cart-shopping') + '"></i> ' + esc(label) + '</button>';
 	}
 
@@ -217,7 +217,7 @@
 			var gated = l.type === 'presentation' && l.presentation && l.presentation.require_all_slides && !l.done;
 			footer = l.done ?
 				'<span class="tpd-lms-done"><i class="fa-solid fa-circle-check"></i> Completed</span>' + nextButton() :
-				'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-complete style="background:#00798c;border-color:#00798c;"' + (gated ? ' disabled' : '') + '><i class="fa-solid fa-check"></i> Mark complete and continue</button>' +
+				'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-complete style="background:#236a7f;border-color:#236a7f;"' + (gated ? ' disabled' : '') + '><i class="fa-solid fa-check"></i> Mark complete and continue</button>' +
 				(gated ? '<span class="tpd-lms-muted" data-slides-left>View every slide to continue.</span>' : '');
 		} else if (l.type !== 'assignment' || l.done) {
 			footer = (l.done ? '<span class="tpd-lms-done"><i class="fa-solid fa-circle-check"></i> Completed</span>' : '') + nextButton();
@@ -391,7 +391,7 @@
 			(a.submission !== 'file' ? '<label class="tpd-lms-block">Your answer<textarea name="answer" class="tpd-input" rows="6"></textarea></label>' : '') +
 			(a.submission !== 'text' ? '<label class="tpd-lms-block">File<input type="file" name="file" class="tpd-input" accept="' + esc(accept) + '"></label>' +
 				'<p class="tpd-lms-muted">PDF, Word, PowerPoint, Excel, text or image. Up to ' + a.max_mb + ' MB.</p>' : '') +
-			'<button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" style="background:#00798c;border-color:#00798c;"><i class="fa-solid fa-paper-plane"></i> Hand in</button>' +
+			'<button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" style="background:#236a7f;border-color:#236a7f;"><i class="fa-solid fa-paper-plane"></i> Hand in</button>' +
 			(a.require_approval ? ' <span class="tpd-lms-muted">The lesson completes when the course team approves it.</span>' : '') +
 			'</form>';
 	}
@@ -409,7 +409,7 @@
 		// End of the curriculum: point to the separate exam card's exam once it is unlocked.
 		var x = st.outline && st.outline.exam_card;
 		if (x && !x.locked && !x.passed && (!st.lesson || st.lesson.id !== x.lesson_id)) {
-			return '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-lesson="' + x.lesson_id + '" style="background:#00798c;border-color:#00798c;"><i class="fa-solid fa-graduation-cap"></i> Go to the ' + esc(x.title) + '</button>';
+			return '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-lesson="' + x.lesson_id + '" style="background:#236a7f;border-color:#236a7f;"><i class="fa-solid fa-graduation-cap"></i> Go to the ' + esc(x.title) + '</button>';
 		}
 		return '';
 	}
@@ -424,7 +424,7 @@
 			if (!st.outline.enrolled) sAction = st.outline.preview ? '<p class="tpd-lms-muted">Course team preview: enroll a test account to answer the survey.</p>' : enrollButton();
 			else if (q.attempts_used && !q.can_attempt) sAction = '<p class="tpd-lms-done"><i class="fa-solid fa-circle-check"></i> Thanks, your answers were sent.</p>' + nextButton();
 			else if (q.question_count === 0) sAction = '<p class="tpd-lms-muted">This survey has no questions yet.</p>';
-			else sAction = '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-quiz-start style="background:#00798c;border-color:#00798c;"><i class="fa-solid fa-play"></i> ' + (q.has_open ? 'Continue the survey' : 'Start the survey') + '</button>';
+			else sAction = '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-quiz-start style="background:#236a7f;border-color:#236a7f;"><i class="fa-solid fa-play"></i> ' + (q.has_open ? 'Continue the survey' : 'Start the survey') + '</button>';
 			return '<div class="tpd-lms-quiz-intro"><ul class="tpd-lms-facts"><li>' + q.question_count + (q.question_count === 1 ? ' question' : ' questions') + '</li><li>No right or wrong answers</li></ul>' +
 				'<div class="tpd-lms-p-actions tpd-lms-p-actions-col">' + sAction + '</div></div>';
 		}
@@ -446,7 +446,7 @@
 					'<input type="' + (isCode ? 'text' : 'password') + '" id="tpd-lms-access-code" class="tpd-input" autocomplete="off"' + (isCode ? ' placeholder="ABCD-EFGH" style="text-transform:uppercase"' : '') + '>' +
 					'<p class="tpd-lms-muted">' + (isCode ? 'Your proctor enters this for you when you’re ready to begin.' : 'Your proctor gives you the password.') + '</p></div>';
 			}
-			action = access + '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-quiz-start style="background:#00798c;border-color:#00798c;"><i class="fa-solid fa-play"></i> ' + (q.has_open ? 'Continue your attempt' : (q.attempts_used ? 'Try again' : (q.is_final ? 'Start the exam' : 'Start the quiz'))) + '</button>';
+			action = access + '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-quiz-start style="background:#236a7f;border-color:#236a7f;"><i class="fa-solid fa-play"></i> ' + (q.has_open ? 'Continue your attempt' : (q.attempts_used ? 'Try again' : (q.is_final ? 'Start the exam' : 'Start the quiz'))) + '</button>';
 		}
 		return '<div class="tpd-lms-quiz-intro"><ul class="tpd-lms-facts">' + facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' + best +
 			(q.time_limit ? '<p class="tpd-lms-muted">The timer keeps running if you leave the page. Answers are saved as you go.</p>' : '') +
@@ -514,7 +514,7 @@
 			'<div class="tpd-lms-p-lesson-head"><h3 class="tpd-lms-p-h3">' + esc(st.lesson.title) + '</h3>' +
 			(a.seconds_remaining !== null ? '<div class="tpd-lms-timer" role="timer" aria-live="off"><i class="fa-regular fa-clock"></i> <span data-lms-timer></span></div>' : '') + '</div>' +
 			'<form data-lms-attempt>' + qs +
-			'<div class="tpd-lms-p-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" style="background:#00798c;border-color:#00798c;"><i class="fa-solid fa-paper-plane"></i> Submit answers</button>' +
+			'<div class="tpd-lms-p-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" style="background:#236a7f;border-color:#236a7f;"><i class="fa-solid fa-paper-plane"></i> Submit answers</button>' +
 			'<span class="tpd-lms-muted" data-lms-saved></span></div></form>'
 		);
 		if (a.seconds_remaining !== null) startTimer(a.seconds_remaining);
@@ -614,7 +614,7 @@
 			'<div class="tpd-lms-score">' + r.score + '%</div>' +
 			'<div><h3 class="tpd-lms-p-h3">' + (r.passed ? 'You passed. Well done!' : 'Not passed this time') + '</h3>' +
 			'<p>' + r.points_earned + ' of ' + r.points_total + ' points. The pass mark is ' + r.passing_score + '%.</p></div></div>' +
-			'<div class="tpd-lms-p-actions">' + cert + (r.passed ? nextButton() : (q && q.can_attempt ? '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-quiz-start style="background:#00798c;border-color:#00798c;"><i class="fa-solid fa-rotate-right"></i> Try again</button>' : '<span class="tpd-lms-muted">No attempts left.</span>')) + '</div>' +
+			'<div class="tpd-lms-p-actions">' + cert + (r.passed ? nextButton() : (q && q.can_attempt ? '<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-quiz-start style="background:#236a7f;border-color:#236a7f;"><i class="fa-solid fa-rotate-right"></i> Try again</button>' : '<span class="tpd-lms-muted">No attempts left.</span>')) + '</div>' +
 			review
 		);
 	}
@@ -713,7 +713,7 @@
 					$card.removeClass('is-locked');
 					$card.find('.tpd-lms-exam-icon i').attr('class', 'fa-solid fa-lock-open');
 					$card.find('.tpd-lms-exam-status').attr('class', 'tpd-lms-exam-status is-open').html('<i class="fa-solid fa-lock-open"></i> Unlocked. Good luck!');
-					$f.replaceWith('<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue tpd-btn-block tpd-lms-launch" data-redirect="' + esc(x.course_slug) + '" data-lesson="' + x.lesson_id + '" style="background:#00798c;border-color:#00798c;"><i class="fa-solid fa-play"></i> Start the exam</button>');
+					$f.replaceWith('<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue tpd-btn-block tpd-lms-launch" data-redirect="' + esc(x.course_slug) + '" data-lesson="' + x.lesson_id + '" style="background:#236a7f;border-color:#236a7f;"><i class="fa-solid fa-play"></i> Start the exam</button>');
 				}, function (msg) {
 					$b.prop('disabled', false);
 					$msg.text(msg).prop('hidden', false);
