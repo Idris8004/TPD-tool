@@ -165,7 +165,8 @@ class TPD_LMS_Affiliates {
 		if ( strlen( $code ) < 3 ) {
 			$code = 'TARC' . $user->ID;
 		}
-		if ( self::find_by_code( $code ) || TPD_LMS_Coupons::find_by_code( $code ) ) {
+		$member_code = class_exists( 'TPD_LMS_Referrals' ) ? TPD_LMS_Referrals::find_code( $code ) : null;
+		if ( self::find_by_code( $code ) || TPD_LMS_Coupons::find_by_code( $code ) || ( $member_code && (int) $member_code->user_id !== (int) $user->ID ) ) {
 			if ( isset( $p['code'] ) && '' !== trim( (string) $p['code'] ) ) {
 				return new WP_Error( 'code_taken', __( 'That code is already used by another affiliate or a coupon. Pick another.', 'tpd-tool' ) );
 			}
@@ -223,38 +224,66 @@ class TPD_LMS_Affiliates {
 	 * @return string|null Code to save, or null to leave the cookie alone.
 	 */
 	public static function code_to_store( $visit_code, $saved_code ) {
-		$saved = self::find_by_code( $saved_code );
-		if ( $saved && (int) $saved->active ) {
+		if ( null !== self::code_owner( $saved_code ) ) {
 			return null;
 		}
-		$new = self::find_by_code( $visit_code );
-		return $new && (int) $new->active ? $new->code : null;
+		$new = self::code_owner( $visit_code );
+		return $new ? $new['code'] : null;
 	}
 
 	/**
-	 * On every page load with ?ref=CODE: remember the affiliate (first one wins).
+	 * Who a tracking code belongs to: an active affiliate (while the affiliate program
+	 * is on) or a member's referral code (while the referral program is on).
+	 *
+	 * @return array|null array( kind => affiliate|member, code, user_id, affiliate? ) or null.
+	 */
+	public static function code_owner( $code ) {
+		if ( self::is_enabled() ) {
+			$aff = self::find_by_code( $code );
+			if ( $aff && (int) $aff->active ) {
+				return array( 'kind' => 'affiliate', 'code' => $aff->code, 'user_id' => (int) $aff->user_id, 'affiliate' => $aff );
+			}
+		}
+		if ( class_exists( 'TPD_LMS_Referrals' ) && TPD_LMS_Referrals::is_enabled() ) {
+			$member = TPD_LMS_Referrals::find_code( $code );
+			if ( $member ) {
+				return array( 'kind' => 'member', 'code' => $member->code, 'user_id' => (int) $member->user_id );
+			}
+		}
+		return null;
+	}
+
+	/** Whether $user_id is already linked to an affiliate or a referring member (first link wins). */
+	public static function is_linked( $user_id ) {
+		return (bool) self::referral_for( $user_id ) || ( class_exists( 'TPD_LMS_Referrals' ) && TPD_LMS_Referrals::link_for( $user_id ) );
+	}
+
+	/**
+	 * On every page load with ?ref=CODE: remember who referred the visitor (first one wins).
+	 * Codes are affiliate codes or members' referral codes.
 	 * Logged-in members: saved on their account, so it works whatever their cookie
 	 * consent. Guests: saved in a cookie, which consent plugins (CookieAdmin) may
 	 * hold back until the visitor accepts cookies.
 	 */
 	public static function track_visit() {
-		if ( ! self::is_enabled() || empty( $_GET['ref'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		$referrals_on = class_exists( 'TPD_LMS_Referrals' ) && TPD_LMS_Referrals::is_enabled();
+		if ( ( ! self::is_enabled() && ! $referrals_on ) || empty( $_GET['ref'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			return;
 		}
 		$visit = sanitize_text_field( wp_unslash( $_GET['ref'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		$uid   = get_current_user_id();
 
 		if ( $uid ) {
-			if ( self::referral_for( $uid ) ) {
+			if ( self::is_linked( $uid ) ) {
 				return; // Already linked for good.
 			}
-			$code = self::code_to_store( $visit, self::account_code( $uid ) );
-			$aff  = null !== $code ? self::find_by_code( $code ) : null;
-			if ( ! $aff || (int) $aff->user_id === $uid ) {
-				return; // Nothing new, or an affiliate clicking their own link.
+			$code  = self::code_to_store( $visit, self::account_code( $uid ) );
+			$owner = null !== $code ? self::code_owner( $code ) : null;
+			if ( ! $owner || $owner['user_id'] === $uid ) {
+				return; // Nothing new, or someone clicking their own link.
 			}
-			update_user_meta( $uid, 'tpd_lms_ref', array( 'code' => $aff->code, 'at' => time() ) );
-			self::count_click( $aff );
+			update_user_meta( $uid, 'tpd_lms_ref', array( 'code' => $owner['code'], 'at' => time() ) );
+			self::count_click( $owner );
 			return;
 		}
 
@@ -266,7 +295,7 @@ class TPD_LMS_Affiliates {
 		if ( null === $code ) {
 			return;
 		}
-		$aff = self::find_by_code( $code );
+		$owner = self::code_owner( $code );
 		setcookie( self::COOKIE, $code, array(
 			'expires'  => time() + DAY_IN_SECONDS * self::settings()['cookie_days'],
 			'path'     => COOKIEPATH ? COOKIEPATH : '/',
@@ -276,13 +305,20 @@ class TPD_LMS_Affiliates {
 			'samesite' => 'Lax',
 		) );
 		$_COOKIE[ self::COOKIE ] = $code;
-		if ( $aff ) {
-			self::count_click( $aff );
+		if ( $owner ) {
+			self::count_click( $owner );
 		}
 	}
 
-	private static function count_click( $aff ) {
-		$GLOBALS['wpdb']->query( $GLOBALS['wpdb']->prepare( 'UPDATE ' . TPD_LMS_Schema::t( 'affiliates' ) . ' SET clicks = clicks + 1 WHERE id = %d', $aff->id ) );
+	/** Count a click for an affiliate (object) or a code owner (from code_owner()). */
+	private static function count_click( $owner ) {
+		global $wpdb;
+		if ( is_array( $owner ) && 'member' === $owner['kind'] ) {
+			$wpdb->query( $wpdb->prepare( 'UPDATE ' . TPD_LMS_Schema::t( 'referral_codes' ) . ' SET clicks = clicks + 1 WHERE code = %s', $owner['code'] ) );
+			return;
+		}
+		$aff = is_array( $owner ) ? $owner['affiliate'] : $owner;
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . TPD_LMS_Schema::t( 'affiliates' ) . ' SET clicks = clicks + 1 WHERE id = %d', $aff->id ) );
 	}
 
 	/** The code saved in this visitor's cookie, if any. */
@@ -323,6 +359,9 @@ class TPD_LMS_Affiliates {
 		$existing = self::referral_for( $user_id );
 		if ( $existing || ! $user_id ) {
 			return $existing;
+		}
+		if ( class_exists( 'TPD_LMS_Referrals' ) && TPD_LMS_Referrals::link_for( $user_id ) ) {
+			return null; // Already referred by a member: the first link wins.
 		}
 		$aff = is_object( $code ) ? $code : self::find_by_code( $code );
 		if ( ! $aff || ! (int) $aff->active || (int) $aff->user_id === $user_id ) {
