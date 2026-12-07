@@ -34,6 +34,7 @@ class TPD_Tool_Elementor {
 
 		// Require widget classes
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-dashboard.php';
+		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-profile.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-supplier-dashboard.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-admin-dashboard.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-chat-inbox.php';
@@ -49,6 +50,7 @@ class TPD_Tool_Elementor {
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-portal-login.php';
 
 		$widgets_manager->register( new \TPD_Elementor_Advisor_Dashboard() );
+		$widgets_manager->register( new \TPD_Elementor_Advisor_Profile() );
 		$widgets_manager->register( new \TPD_Elementor_Supplier_Dashboard() );
 		$widgets_manager->register( new \TPD_Elementor_Admin_Dashboard() );
 		$widgets_manager->register( new \TPD_Elementor_Chat_Inbox() );

@@ -28,6 +28,7 @@ class TPD_Tool_Shortcodes {
 		add_shortcode( 'tpd_events_list', array( __CLASS__, 'render_events_list' ) );
 		add_shortcode( 'tpd_upcoming_events', array( __CLASS__, 'render_events_list' ) );
 		add_shortcode( 'tpd_saved_suppliers', array( __CLASS__, 'render_saved_suppliers' ) );
+		add_shortcode( 'tpd_advisor_profile', array( __CLASS__, 'render_advisor_profile' ) );
 		add_shortcode( 'tpd_supplier_profile', array( __CLASS__, 'render_supplier_profile' ) );
 		add_shortcode( 'tpd_supplier_showcase', array( __CLASS__, 'render_supplier_profile' ) );
 
@@ -40,9 +41,11 @@ class TPD_Tool_Shortcodes {
 		add_shortcode( 'tpd_advisor_inquiry_form', array( __CLASS__, 'render_inquiry_form' ) );
 		add_shortcode( 'tpd_inquire_button', array( __CLASS__, 'render_inquire_button' ) );
 
-		// AJAX Submission Handler for Client Inquiries
+		// AJAX Submission Handlers for Client Inquiries & Advisor Reviews
 		add_action( 'wp_ajax_tpd_submit_client_inquiry', array( __CLASS__, 'ajax_submit_client_inquiry' ) );
 		add_action( 'wp_ajax_nopriv_tpd_submit_client_inquiry', array( __CLASS__, 'ajax_submit_client_inquiry' ) );
+		add_action( 'wp_ajax_tpd_submit_advisor_review', array( __CLASS__, 'ajax_submit_advisor_review' ) );
+		add_action( 'wp_ajax_nopriv_tpd_submit_advisor_review', array( __CLASS__, 'ajax_submit_advisor_review' ) );
 
 		// Universal Dynamic Field Shortcodes for Elementor / Gutenberg / Theme Templates
 		add_shortcode( 'tpd_field', array( __CLASS__, 'render_dynamic_field' ) );
@@ -316,6 +319,225 @@ class TPD_Tool_Shortcodes {
 		}
 
 		return $output;
+	}
+
+	/**
+	 * Render Public Travel Advisor Profile (Full-Width Classic Layout — No Header / No Footer)
+	 * [tpd_advisor_profile id="123" user_id="45" slug="kristi"]
+	 */
+	public static function render_advisor_profile( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'id'                  => 0,
+				'advisor_id'          => 0,
+				'user_id'             => 0,
+				'slug'                => '',
+				'fallback'            => 'yes',
+				'location_mode'       => 'city_country',
+				'show_cover'          => 'yes',
+				'show_certifications' => 'yes',
+				'show_specialties'    => 'yes',
+				'show_reviews'        => 'yes',
+				'accent_color'        => '#00808d',
+				'warm_band_bg'        => '#edeae5',
+				'cover_bg'            => '#b4b7b6',
+			),
+			$atts,
+			'tpd_advisor_profile'
+		);
+
+		$raw_id   = $atts['id'] ?: $atts['advisor_id'];
+		$user_id  = absint( $atts['user_id'] );
+		$slug     = sanitize_title( $atts['slug'] );
+		$allow_fb = ! in_array( strtolower( (string) $atts['fallback'] ), array( 'no', '0', 'false' ), true );
+
+		if ( empty( $raw_id ) && ! empty( $_GET['advisor_id'] ) ) {
+			$raw_id = sanitize_text_field( wp_unslash( $_GET['advisor_id'] ) );
+		}
+		if ( ! $user_id && ! empty( $_GET['user_id'] ) ) {
+			$user_id = absint( $_GET['user_id'] );
+		}
+
+		$target_post = null;
+
+		if ( $slug ) {
+			$p = get_page_by_path( $slug, OBJECT, 'travel_advisor' );
+			if ( $p ) {
+				$target_post = $p;
+			}
+		}
+
+		if ( ! $target_post && ! empty( $raw_id ) ) {
+			if ( is_string( $raw_id ) && ! is_numeric( $raw_id ) ) {
+				$p = get_page_by_path( sanitize_title( $raw_id ), OBJECT, 'travel_advisor' );
+				if ( $p ) {
+					$target_post = $p;
+				}
+			}
+			if ( ! $target_post && is_numeric( $raw_id ) ) {
+				$cid = absint( $raw_id );
+				$p   = get_post( $cid );
+				if ( $p && 'travel_advisor' === $p->post_type ) {
+					$target_post = $p;
+				} else {
+					$by_meta = get_posts( array(
+						'post_type'      => 'travel_advisor',
+						'meta_key'       => 'tpd_assigned_user',
+						'meta_value'     => $cid,
+						'post_status'    => array( 'publish', 'draft' ),
+						'posts_per_page' => 1,
+					) );
+					if ( ! empty( $by_meta ) ) {
+						$target_post = $by_meta[0];
+					} elseif ( get_userdata( $cid ) && TPD_Tool_Roles::is_advisor( $cid ) ) {
+						$user_id = $cid;
+					}
+				}
+			}
+		}
+
+		if ( ! $target_post && $user_id > 0 ) {
+			$by_user = get_posts( array(
+				'post_type'      => 'travel_advisor',
+				'meta_key'       => 'tpd_assigned_user',
+				'meta_value'     => $user_id,
+				'post_status'    => array( 'publish', 'draft' ),
+				'posts_per_page' => 1,
+			) );
+			if ( ! empty( $by_user ) ) {
+				$target_post = $by_user[0];
+			}
+		}
+
+		if ( ! $target_post ) {
+			$cur_post_id = get_the_ID();
+			if ( $cur_post_id && 'travel_advisor' === get_post_type( $cur_post_id ) ) {
+				$target_post = get_post( $cur_post_id );
+			}
+		}
+
+		if ( ! $target_post && ! $user_id && is_user_logged_in() && TPD_Tool_Roles::is_advisor( get_current_user_id() ) ) {
+			$cur_uid  = get_current_user_id();
+			$my_posts = get_posts( array(
+				'post_type'      => 'travel_advisor',
+				'meta_key'       => 'tpd_assigned_user',
+				'meta_value'     => $cur_uid,
+				'post_status'    => array( 'publish', 'draft' ),
+				'posts_per_page' => 1,
+			) );
+			if ( ! empty( $my_posts ) ) {
+				$target_post = $my_posts[0];
+			} else {
+				$user_id = $cur_uid;
+			}
+		}
+
+		if ( ! $target_post && ! $user_id && $allow_fb ) {
+			$sample = get_posts( array(
+				'post_type'      => 'travel_advisor',
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+			) );
+			if ( ! empty( $sample ) ) {
+				$target_post = $sample[0];
+			}
+		}
+
+		if ( $target_post && 'publish' !== $target_post->post_status ) {
+			$cur_uid  = get_current_user_id();
+			$assigned = (int) get_post_meta( $target_post->ID, 'tpd_assigned_user', true );
+			if ( ! current_user_can( 'manage_options' ) && ( ! $cur_uid || ( (int) $target_post->post_author !== $cur_uid && $assigned !== $cur_uid ) ) ) {
+				$target_post = null;
+			}
+		}
+
+		if ( ! $target_post && ! $user_id ) {
+			return '<div class="tpd-alert tpd-alert-info" style="margin:20px auto; max-width:800px; padding:20px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; color:#1e40af; font-size:14px; text-align:center;">' .
+				'<strong>' . esc_html__( 'No Travel Advisor Profile Found', 'tpd-tool' ) . '</strong><br>' .
+				'<span style="color:#64748b; font-size:13px;">' . esc_html__( 'Create a Travel Advisor profile or specify an Advisor ID in the widget settings.', 'tpd-tool' ) . '</span>' .
+				'</div>';
+		}
+
+		$tpd_advisor_widget_args = array(
+			'post_id'             => $target_post ? $target_post->ID : 0,
+			'user_id'             => $user_id,
+			'location_mode'       => $atts['location_mode'],
+			'show_cover'          => $atts['show_cover'],
+			'show_certifications' => $atts['show_certifications'],
+			'show_specialties'    => $atts['show_specialties'],
+			'show_reviews'        => $atts['show_reviews'],
+			'accent_color'        => $atts['accent_color'],
+			'warm_band_bg'        => $atts['warm_band_bg'],
+			'cover_bg'            => $atts['cover_bg'],
+		);
+
+		ob_start();
+		$template = TPD_TOOL_DIR . 'templates/advisor/single-advisor.php';
+		if ( file_exists( $template ) ) {
+			include $template;
+		}
+		return ob_get_clean();
+	}
+
+	/**
+	 * Public AJAX Handler: Submit a Client Review onto an Advisor Profile
+	 */
+	public static function ajax_submit_advisor_review() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$post_id       = isset( $_POST['advisor_post_id'] ) ? absint( $_POST['advisor_post_id'] ) : 0;
+		$reviewer_name = isset( $_POST['reviewer_name'] ) ? sanitize_text_field( wp_unslash( $_POST['reviewer_name'] ) ) : '';
+		$trip_info     = isset( $_POST['trip_info'] ) ? sanitize_text_field( wp_unslash( $_POST['trip_info'] ) ) : '';
+		$rating        = isset( $_POST['rating'] ) ? max( 1, min( 5, absint( $_POST['rating'] ) ) ) : 5;
+		$comment       = isset( $_POST['comment'] ) ? sanitize_textarea_field( wp_unslash( $_POST['comment'] ) ) : '';
+
+		if ( '' === $reviewer_name || '' === $comment ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter your name and review comment.', 'tpd-tool' ) ) );
+		}
+
+		$post = $post_id ? get_post( $post_id ) : null;
+		if ( ! $post || 'travel_advisor' !== $post->post_type || 'publish' !== $post->post_status ) {
+			wp_send_json_error( array( 'message' => __( 'Advisor profile not found.', 'tpd-tool' ) ) );
+		}
+
+		$client_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0.0.0.0';
+		$rate_key  = 'tpd_adv_review_' . md5( $client_ip . '_' . $post_id );
+		$sent_cnt  = (int) get_transient( $rate_key );
+		if ( $sent_cnt >= 5 ) {
+			wp_send_json_error( array( 'message' => __( 'Too many review submissions. Please try again later.', 'tpd-tool' ) ) );
+		}
+		set_transient( $rate_key, $sent_cnt + 1, 10 * MINUTE_IN_SECONDS );
+
+		$reviews = get_post_meta( $post_id, 'tpd_advisor_reviews', true );
+		$reviews = is_array( $reviews ) ? $reviews : array();
+
+		$entry = array(
+			'id'         => 'rev_' . wp_generate_password( 8, false, false ),
+			'author'     => $reviewer_name,
+			'trip'       => $trip_info,
+			'rating'     => $rating,
+			'comment'    => $comment,
+			'created_at' => current_time( 'mysql' ),
+		);
+		array_unshift( $reviews, $entry );
+		update_post_meta( $post_id, 'tpd_advisor_reviews', $reviews );
+
+		$total = count( $reviews );
+		$sum   = 0;
+		foreach ( $reviews as $rv ) {
+			$sum += max( 1, min( 5, (int) ( $rv['rating'] ?? 5 ) ) );
+		}
+		$avg = $total > 0 ? round( $sum / $total, 1 ) : $rating;
+
+		wp_send_json_success( array(
+			'message'       => __( 'Thank you! Your review has been published.', 'tpd-tool' ),
+			'review'        => $entry,
+			'avg_rating'    => $avg,
+			'reviews_count' => $total,
+			'summary_label' => sprintf( __( '%1$s (%2$d %3$s)', 'tpd-tool' ), number_format( $avg, 1 ), $total, _n( 'Review', 'Reviews', $total, 'tpd-tool' ) ),
+		) );
 	}
 
 	/**
