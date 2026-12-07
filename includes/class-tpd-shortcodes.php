@@ -29,6 +29,8 @@ class TPD_Tool_Shortcodes {
 		add_shortcode( 'tpd_upcoming_events', array( __CLASS__, 'render_events_list' ) );
 		add_shortcode( 'tpd_saved_suppliers', array( __CLASS__, 'render_saved_suppliers' ) );
 		add_shortcode( 'tpd_advisor_profile', array( __CLASS__, 'render_advisor_profile' ) );
+		add_shortcode( 'tpd_advisor_card', array( __CLASS__, 'render_advisor_card' ) );
+		add_shortcode( 'tpd_advisor_directory', array( __CLASS__, 'render_advisor_directory' ) );
 		add_shortcode( 'tpd_supplier_profile', array( __CLASS__, 'render_supplier_profile' ) );
 		add_shortcode( 'tpd_supplier_showcase', array( __CLASS__, 'render_supplier_profile' ) );
 
@@ -322,35 +324,9 @@ class TPD_Tool_Shortcodes {
 	}
 
 	/**
-	 * Render Public Travel Advisor Profile (Full-Width Classic Layout — No Header / No Footer)
-	 * [tpd_advisor_profile id="123" user_id="45" slug="kristi"]
+	 * Shared Resolver for Travel Advisor CPT Post & User ID
 	 */
-	public static function render_advisor_profile( $atts = array() ) {
-		$atts = shortcode_atts(
-			array(
-				'id'                  => 0,
-				'advisor_id'          => 0,
-				'user_id'             => 0,
-				'slug'                => '',
-				'fallback'            => 'yes',
-				'location_mode'       => 'city_country',
-				'show_cover'          => 'yes',
-				'show_certifications' => 'yes',
-				'show_specialties'    => 'yes',
-				'show_reviews'        => 'yes',
-				'accent_color'        => '#00808d',
-				'warm_band_bg'        => '#edeae5',
-				'cover_bg'            => '#b4b7b6',
-			),
-			$atts,
-			'tpd_advisor_profile'
-		);
-
-		$raw_id   = $atts['id'] ?: $atts['advisor_id'];
-		$user_id  = absint( $atts['user_id'] );
-		$slug     = sanitize_title( $atts['slug'] );
-		$allow_fb = ! in_array( strtolower( (string) $atts['fallback'] ), array( 'no', '0', 'false' ), true );
-
+	private static function resolve_advisor_target( $raw_id = 0, $user_id = 0, $slug = '', $allow_fb = true ) {
 		if ( empty( $raw_id ) && ! empty( $_GET['advisor_id'] ) ) {
 			$raw_id = sanitize_text_field( wp_unslash( $_GET['advisor_id'] ) );
 		}
@@ -453,6 +429,46 @@ class TPD_Tool_Shortcodes {
 			}
 		}
 
+		return array(
+			'post'    => $target_post,
+			'user_id' => $user_id,
+		);
+	}
+
+	/**
+	 * Render Public Travel Advisor Profile (Full-Width Classic Layout — No Header / No Footer)
+	 * [tpd_advisor_profile id="123" user_id="45" slug="kristi"]
+	 */
+	public static function render_advisor_profile( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'id'                  => 0,
+				'advisor_id'          => 0,
+				'user_id'             => 0,
+				'slug'                => '',
+				'fallback'            => 'yes',
+				'location_mode'       => 'city_country',
+				'show_cover'          => 'yes',
+				'show_certifications' => 'yes',
+				'show_specialties'    => 'yes',
+				'show_reviews'        => 'yes',
+				'accent_color'        => '#00808d',
+				'warm_band_bg'        => '#edeae5',
+				'cover_bg'            => '#b4b7b6',
+			),
+			$atts,
+			'tpd_advisor_profile'
+		);
+
+		$resolved    = self::resolve_advisor_target(
+			$atts['id'] ?: $atts['advisor_id'],
+			absint( $atts['user_id'] ),
+			sanitize_title( $atts['slug'] ),
+			! in_array( strtolower( (string) $atts['fallback'] ), array( 'no', '0', 'false' ), true )
+		);
+		$target_post = $resolved['post'];
+		$user_id     = $resolved['user_id'];
+
 		if ( ! $target_post && ! $user_id ) {
 			return '<div class="tpd-alert tpd-alert-info" style="margin:20px auto; max-width:800px; padding:20px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; color:#1e40af; font-size:14px; text-align:center;">' .
 				'<strong>' . esc_html__( 'No Travel Advisor Profile Found', 'tpd-tool' ) . '</strong><br>' .
@@ -475,6 +491,98 @@ class TPD_Tool_Shortcodes {
 
 		ob_start();
 		$template = TPD_TOOL_DIR . 'templates/advisor/single-advisor.php';
+		if ( file_exists( $template ) ) {
+			include $template;
+		}
+		return ob_get_clean();
+	}
+
+	/**
+	 * Render Single Pro User Archive Card (For Elementor Loop Grids / Custom Archives)
+	 * [tpd_advisor_card id="123"]
+	 */
+	public static function render_advisor_card( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'id'               => 0,
+				'advisor_id'       => 0,
+				'user_id'          => 0,
+				'slug'             => '',
+				'fallback'         => 'yes',
+				'location_mode'    => 'city_country',
+				'profile_base_url' => '',
+				'excerpt_words'    => 24,
+				'show_socials'     => 'yes',
+				'accent_color'     => '#00808d',
+			),
+			$atts,
+			'tpd_advisor_card'
+		);
+
+		$resolved    = self::resolve_advisor_target(
+			$atts['id'] ?: $atts['advisor_id'],
+			absint( $atts['user_id'] ),
+			sanitize_title( $atts['slug'] ),
+			! in_array( strtolower( (string) $atts['fallback'] ), array( 'no', '0', 'false' ), true )
+		);
+		$target_post = $resolved['post'];
+
+		if ( ! $target_post ) {
+			return '<div class="tpd-alert tpd-alert-info" style="padding:14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#1e40af; font-size:13px;">' . esc_html__( 'No Travel Advisor card available.', 'tpd-tool' ) . '</div>';
+		}
+
+		$tpd_adv_card_args = array(
+			'post_id'          => $target_post->ID,
+			'location_mode'    => $atts['location_mode'],
+			'profile_base_url' => $atts['profile_base_url'],
+			'excerpt_words'    => absint( $atts['excerpt_words'] ) ?: 24,
+			'show_socials'     => $atts['show_socials'],
+			'accent_color'     => $atts['accent_color'],
+		);
+
+		ob_start();
+		$template = TPD_TOOL_DIR . 'templates/advisor/archive-card.php';
+		if ( file_exists( $template ) ) {
+			include $template;
+		}
+		return ob_get_clean();
+	}
+
+	/**
+	 * Render Full Advisor Archive Directory With Filters & Sort (Without Header or Footer)
+	 * [tpd_advisor_directory per_page="10"]
+	 */
+	public static function render_advisor_directory( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'per_page'         => 10,
+				'profile_base_url' => '',
+				'show_breadcrumb'  => 'yes',
+				'show_sort'        => 'yes',
+				'show_filters'     => 'yes',
+				'location_mode'    => 'city_country',
+				'excerpt_words'    => 24,
+				'show_socials'     => 'yes',
+				'accent_color'     => '#00808d',
+			),
+			$atts,
+			'tpd_advisor_directory'
+		);
+
+		$tpd_adv_dir_args = array(
+			'per_page'         => absint( $atts['per_page'] ) ?: 10,
+			'profile_base_url' => $atts['profile_base_url'],
+			'show_breadcrumb'  => $atts['show_breadcrumb'],
+			'show_sort'        => $atts['show_sort'],
+			'show_filters'     => $atts['show_filters'],
+			'location_mode'    => $atts['location_mode'],
+			'excerpt_words'    => absint( $atts['excerpt_words'] ) ?: 24,
+			'show_socials'     => $atts['show_socials'],
+			'accent_color'     => $atts['accent_color'],
+		);
+
+		ob_start();
+		$template = TPD_TOOL_DIR . 'templates/advisor/advisor-directory.php';
 		if ( file_exists( $template ) ) {
 			include $template;
 		}
