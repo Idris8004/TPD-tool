@@ -307,7 +307,7 @@ class TPD_Tool_Updater {
 			'tpd_force_gh_check_nonce'
 		);
 		$custom_links = array(
-			'<a href="' . esc_url( home_url( '/tpd-admin/' ) ) . '" style="font-weight:700; color:#2563eb;">Super Admin Hub</a>',
+			'<a href="' . esc_url( home_url( '/tpd-admin/' ) ) . '" style="font-weight:700; color:#236a7f;">Super Admin Hub</a>',
 			'<a href="' . esc_url( $check_url ) . '" style="font-weight:600; color:#16a34a;">Check for GitHub Update</a>',
 		);
 		return array_merge( $custom_links, $links );

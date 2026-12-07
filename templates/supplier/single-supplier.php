@@ -125,11 +125,11 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 }
 ?>
 
-<div class="tpd-showcase-public-wrapper" style="background:#f8fafc; min-height:100vh; padding-bottom:60px; font-family:'Plus Jakarta Sans', sans-serif; color:#0f172a;">
+<div class="tpd-showcase-public-wrapper" style="background:#f3f4ee; min-height:100vh; padding-bottom:60px; font-family:'Open Sans', sans-serif; color:#111827;">
 	
 	<!-- 1. HERO COVER BANNER -->
-	<div class="tpd-showcase-hero" style="position:relative; width:100%; height:320px; background-image:url('<?php echo esc_url( $banner_url ); ?>'); background-size:cover; background-position:center; background-color:#013243;">
-		<div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(1,50,67,0.3) 0%, rgba(1,50,67,0.85) 100%);"></div>
+	<div class="tpd-showcase-hero" style="position:relative; width:100%; height:320px; background-image:url('<?php echo esc_url( $banner_url ); ?>'); background-size:cover; background-position:center; background-color:#1e5d6f;">
+		<div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(30, 93, 111,0.3) 0%, rgba(30, 93, 111,0.85) 100%);"></div>
 		
 		<div style="max-width:1200px; margin:0 auto; height:100%; position:relative; padding:0 24px; display:flex; align-items:flex-end;">
 			<div class="tpd-showcase-hero-content" style="display:flex; align-items:flex-end; gap:24px; width:100%; margin-bottom:-40px; z-index:10; flex-wrap:wrap;">
@@ -138,7 +138,7 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 					<?php if ( $logo_url ) : ?>
 						<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $company_name ); ?>" style="max-width:100%; max-height:100%; object-fit:contain;">
 					<?php else : ?>
-						<div style="text-align:center; color:#94a3b8; font-size:36px;"><i class="fa-solid fa-building"></i></div>
+						<div style="text-align:center; color:#9ca3af; font-size:36px;"><i class="fa-solid fa-building"></i></div>
 					<?php endif; ?>
 				</div>
 
@@ -147,7 +147,7 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 					<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
 						<h1 style="margin:0; font-size:28px; font-weight:800; color:#ffffff; text-shadow:0 2px 4px rgba(0,0,0,0.4);"><?php echo esc_html( $company_name ); ?></h1>
 						<?php if ( $is_enhanced ) : ?>
-							<span style="background:linear-gradient(135deg, #eab308 0%, #ca8a04 100%); color:#0f172a; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 2px 8px rgba(234,179,8,0.3);">
+							<span style="background:linear-gradient(135deg, #c98a62 0%, #b8754c 100%); color:#111827; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 2px 8px rgba(240, 209, 189,0.3);">
 								<i class="fa-solid fa-crown"></i> <?php esc_html_e( 'Enhanced Partner', 'tpd-tool' ); ?>
 							</span>
 						<?php else : ?>
@@ -158,7 +158,7 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 						<?php if ( ! empty( $supplier_types ) && ! is_wp_error( $supplier_types ) ) : ?>
 							<?php foreach ( $supplier_types as $st_name ) : ?>
-								<span style="background:rgba(0,121,140,0.4); backdrop-filter:blur(4px); color:#ffffff; border:1px solid rgba(255,255,255,0.2); font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;">
+								<span style="background:rgba(35, 106, 127,0.4); backdrop-filter:blur(4px); color:#ffffff; border:1px solid rgba(255,255,255,0.2); font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;">
 									<i class="fa-solid fa-tag"></i> <?php echo esc_html( $st_name ); ?>
 								</span>
 							<?php endforeach; ?>
@@ -174,10 +174,10 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 					</div>
 
 					<?php if ( $tagline ) : ?>
-						<p style="margin:0 0 10px; font-size:15px; color:#e2e8f0; text-shadow:0 1px 3px rgba(0,0,0,0.5);"><?php echo esc_html( $tagline ); ?></p>
+						<p style="margin:0 0 10px; font-size:15px; color:#e7e3db; text-shadow:0 1px 3px rgba(0,0,0,0.5);"><?php echo esc_html( $tagline ); ?></p>
 					<?php endif; ?>
 
-					<div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:13px; color:#cbd5e1;">
+					<div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:13px; color:#d6d1c7;">
 						<span><i class="fa-solid fa-location-dot text-gold"></i> <?php echo esc_html( $headquarters ); ?></span>
 						<?php if ( $country && $country !== $headquarters ) : ?>
 							<span><i class="fa-solid fa-earth-americas text-blue"></i> <?php echo esc_html( $country ); ?></span>
@@ -202,7 +202,7 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 				<!-- Quick CTAs -->
 				<div style="display:flex; gap:10px; padding-bottom:12px; flex-wrap:wrap;">
 					<?php if ( $booking_url ) : ?>
-						<a href="<?php echo esc_url( $booking_url ); ?>" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-sm" style="background:#00798c; color:#ffffff; font-weight:700; border:none; padding:10px 18px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,121,140,0.3);">
+						<a href="<?php echo esc_url( $booking_url ); ?>" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-sm" style="background:#236a7f; color:#ffffff; font-weight:700; border:none; padding:10px 18px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(35, 106, 127,0.3);">
 							<i class="fa-solid fa-arrow-up-right-from-square"></i> <?php esc_html_e( 'Advisor Booking Portal', 'tpd-tool' ); ?>
 						</a>
 					<?php endif; ?>
@@ -212,7 +212,7 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 						</a>
 					<?php endif; ?>
 					<?php if ( $phone ) : ?>
-						<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" class="tpd-btn tpd-btn-sm" style="background:#ffffff; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; padding:10px 16px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+						<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" class="tpd-btn tpd-btn-sm" style="background:#ffffff; color:#111827; font-weight:700; border:1px solid #d6d1c7; padding:10px 16px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
 							<i class="fa-solid fa-phone-volume text-blue"></i> <?php esc_html_e( 'Call Support', 'tpd-tool' ); ?>
 						</a>
 					<?php endif; ?>
@@ -231,28 +231,28 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 			<!-- ========================================================== -->
 			<div class="tpd-basic-showcase-grid" style="display:grid; grid-template-columns: 2fr 1fr; gap:28px;">
 				<!-- Left Column: About Us -->
-				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:32px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-					<h3 style="margin:0 0 16px; font-size:18px; font-weight:800; color:#0f172a; border-bottom:2px solid #f1f5f9; padding-bottom:12px;">
+				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:32px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+					<h3 style="margin:0 0 16px; font-size:18px; font-weight:800; color:#111827; border-bottom:2px solid #eeece4; padding-bottom:12px;">
 						<i class="fa-solid fa-circle-info text-blue"></i> <?php printf( esc_html__( 'About %s', 'tpd-tool' ), esc_html( $company_name ) ); ?>
 					</h3>
 					
 					<?php if ( $description ) : ?>
-						<div class="tpd-showcase-body-text" style="font-size:14.5px; line-height:1.75; color:#334155;">
+						<div class="tpd-showcase-body-text" style="font-size:14.5px; line-height:1.75; color:#2d3748;">
 							<?php echo wpautop( $description ); ?>
 						</div>
 					<?php else : ?>
-						<p style="color:#64748b; font-size:14px;"><?php esc_html_e( 'Welcome to our partner directory profile. Travel advisors can book and access live support through our dedicated trade desk.', 'tpd-tool' ); ?></p>
+						<p style="color:#6b7280; font-size:14px;"><?php esc_html_e( 'Welcome to our partner directory profile. Travel advisors can book and access live support through our dedicated trade desk.', 'tpd-tool' ); ?></p>
 					<?php endif; ?>
 
 					<!-- Specialty Destinations Tag Pills -->
 					<?php if ( ! empty( $destinations ) && ! is_wp_error( $destinations ) ) : ?>
-						<div style="margin-top:24px; padding-top:20px; border-top:1px solid #f1f5f9;">
-							<span style="display:block; font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:10px;">
+						<div style="margin-top:24px; padding-top:20px; border-top:1px solid #eeece4;">
+							<span style="display:block; font-size:12px; font-weight:700; color:#6b7280; text-transform:uppercase; margin-bottom:10px;">
 								<i class="fa-solid fa-map-location-dot text-blue"></i> <?php esc_html_e( 'Specialty Destinations & Regions Covered:', 'tpd-tool' ); ?>
 							</span>
 							<div style="display:flex; flex-wrap:wrap; gap:8px;">
 								<?php foreach ( $destinations as $d_name ) : ?>
-									<span style="display:inline-flex; align-items:center; gap:6px; background:#00798c; color:#ffffff; font-size:12px; font-weight:700; padding:4px 12px; border-radius:6px;">
+									<span style="display:inline-flex; align-items:center; gap:6px; background:#236a7f; color:#ffffff; font-size:12px; font-weight:700; padding:4px 12px; border-radius:6px;">
 										<?php echo esc_html( $d_name ); ?>
 									</span>
 								<?php endforeach; ?>
@@ -263,60 +263,60 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 				<!-- Right Column: Quick Company Information -->
 				<div>
-					<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.03); margin-bottom:24px;">
-						<h4 style="margin:0 0 16px; font-size:15px; font-weight:800; color:#0f172a;"><i class="fa-solid fa-address-card text-blue"></i> <?php esc_html_e( 'Company Information', 'tpd-tool' ); ?></h4>
+					<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.03); margin-bottom:24px;">
+						<h4 style="margin:0 0 16px; font-size:15px; font-weight:800; color:#111827;"><i class="fa-solid fa-address-card text-blue"></i> <?php esc_html_e( 'Company Information', 'tpd-tool' ); ?></h4>
 						
 						<div style="display:flex; flex-direction:column; gap:14px; font-size:13.5px;">
 							<div>
-								<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Headquarters', 'tpd-tool' ); ?></span>
-								<strong style="color:#0f172a;"><?php echo esc_html( $headquarters ); ?></strong>
+								<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Headquarters', 'tpd-tool' ); ?></span>
+								<strong style="color:#111827;"><?php echo esc_html( $headquarters ); ?></strong>
 							</div>
 							<?php if ( $phone ) : ?>
 								<div>
-									<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Primary Support Phone', 'tpd-tool' ); ?></span>
-									<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" style="color:#00798c; font-weight:700; text-decoration:none;"><?php echo esc_html( $phone ); ?></a>
+									<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Primary Support Phone', 'tpd-tool' ); ?></span>
+									<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" style="color:#236a7f; font-weight:700; text-decoration:none;"><?php echo esc_html( $phone ); ?></a>
 								</div>
 							<?php endif; ?>
 							<?php if ( $additional_phone_1 ) : ?>
 								<div>
-									<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Additional Phone 1', 'tpd-tool' ); ?></span>
-									<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $additional_phone_1 ) ); ?>" style="color:#00798c; font-weight:700; text-decoration:none;"><?php echo esc_html( $additional_phone_1 ); ?></a>
+									<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Additional Phone 1', 'tpd-tool' ); ?></span>
+									<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $additional_phone_1 ) ); ?>" style="color:#236a7f; font-weight:700; text-decoration:none;"><?php echo esc_html( $additional_phone_1 ); ?></a>
 								</div>
 							<?php endif; ?>
 							<?php if ( $additional_phone_2 ) : ?>
 								<div>
-									<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Additional Phone 2', 'tpd-tool' ); ?></span>
-									<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $additional_phone_2 ) ); ?>" style="color:#00798c; font-weight:700; text-decoration:none;"><?php echo esc_html( $additional_phone_2 ); ?></a>
+									<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Additional Phone 2', 'tpd-tool' ); ?></span>
+									<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $additional_phone_2 ) ); ?>" style="color:#236a7f; font-weight:700; text-decoration:none;"><?php echo esc_html( $additional_phone_2 ); ?></a>
 								</div>
 							<?php endif; ?>
 							<?php if ( $booking_url ) : ?>
 								<div>
-									<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Advisor Booking Portal', 'tpd-tool' ); ?></span>
-									<a href="<?php echo esc_url( $booking_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#00798c; font-weight:700; word-break:break-all; text-decoration:none;">
+									<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Advisor Booking Portal', 'tpd-tool' ); ?></span>
+									<a href="<?php echo esc_url( $booking_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#236a7f; font-weight:700; word-break:break-all; text-decoration:none;">
 										<?php echo esc_html( $booking_url ); ?> &rarr;
 									</a>
 								</div>
 							<?php endif; ?>
 							<?php if ( $education_training_url ) : ?>
 								<div>
-									<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Education & Training Academy', 'tpd-tool' ); ?></span>
-									<a href="<?php echo esc_url( $education_training_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#00798c; font-weight:700; word-break:break-all; text-decoration:none;">
+									<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Education & Training Academy', 'tpd-tool' ); ?></span>
+									<a href="<?php echo esc_url( $education_training_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#236a7f; font-weight:700; word-break:break-all; text-decoration:none;">
 										<?php echo esc_html( $education_training_url ); ?> &rarr;
 									</a>
 								</div>
 							<?php endif; ?>
 							<?php if ( $additional_website ) : ?>
 								<div>
-									<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Official Website', 'tpd-tool' ); ?></span>
-									<a href="<?php echo esc_url( $additional_website ); ?>" target="_blank" rel="noopener noreferrer" style="color:#00798c; font-weight:700; word-break:break-all; text-decoration:none;">
+									<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Official Website', 'tpd-tool' ); ?></span>
+									<a href="<?php echo esc_url( $additional_website ); ?>" target="_blank" rel="noopener noreferrer" style="color:#236a7f; font-weight:700; word-break:break-all; text-decoration:none;">
 										<?php echo esc_html( $additional_website ); ?> &rarr;
 									</a>
 								</div>
 							<?php endif; ?>
 
 							<?php if ( $social_facebook || $social_twitter || $social_youtube || $social_instagram || $social_tiktok || $social_linkedin ) : ?>
-								<div style="margin-top:10px; padding-top:12px; border-top:1px solid #f1f5f9;">
-									<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase; margin-bottom:8px;"><?php esc_html_e( 'Social Channels', 'tpd-tool' ); ?></span>
+								<div style="margin-top:10px; padding-top:12px; border-top:1px solid #eeece4;">
+									<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase; margin-bottom:8px;"><?php esc_html_e( 'Social Channels', 'tpd-tool' ); ?></span>
 									<div style="display:flex; gap:8px; flex-wrap:wrap;">
 										<?php if ( $social_facebook ) : ?><a href="<?php echo esc_url( $social_facebook ); ?>" target="_blank" rel="noopener noreferrer" style="width:30px; height:30px; border-radius:50%; background:#1877f2; color:#fff; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-size:13px;"><i class="fa-brands fa-facebook-f"></i></a><?php endif; ?>
 										<?php if ( $social_twitter ) : ?><a href="<?php echo esc_url( $social_twitter ); ?>" target="_blank" rel="noopener noreferrer" style="width:30px; height:30px; border-radius:50%; background:#000000; color:#fff; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-size:13px;"><i class="fa-brands fa-x-twitter"></i></a><?php endif; ?>
@@ -332,14 +332,14 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 					<!-- Role-Aware Connect Box (Basic View) -->
 					<?php if ( $is_advisor_viewer ) : ?>
-						<div class="tpd-card-box" style="background:linear-gradient(135deg, #013243 0%, #00798c 100%); color:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(0,121,140,0.25);">
-							<span style="background:rgba(234,179,8,0.25); color:#fde047; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; display:inline-block; margin-bottom:10px;">
+						<div class="tpd-card-box" style="background:linear-gradient(135deg, #1e5d6f 0%, #236a7f 100%); color:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(35, 106, 127,0.25);">
+							<span style="background:rgba(240, 209, 189,0.25); color:#e8bfa3; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; display:inline-block; margin-bottom:10px;">
 								<i class="fa-solid fa-circle-check"></i> <?php esc_html_e( 'Verified Advisor Access', 'tpd-tool' ); ?>
 							</span>
 							<h4 style="margin:0 0 8px; font-size:16px; font-weight:800; color:#ffffff;"><i class="fa-solid fa-comments text-gold"></i> <?php esc_html_e( 'Connect with this Partner', 'tpd-tool' ); ?></h4>
-							<p style="margin:0 0 16px; font-size:13px; color:#e2e8f0; line-height:1.6;"><?php printf( esc_html__( 'Chat live with %s BDMs, request discovery meetings, and save to your favorites.', 'tpd-tool' ), esc_html( $company_name ) ); ?></p>
+							<p style="margin:0 0 16px; font-size:13px; color:#e7e3db; line-height:1.6;"><?php printf( esc_html__( 'Chat live with %s BDMs, request discovery meetings, and save to your favorites.', 'tpd-tool' ), esc_html( $company_name ) ); ?></p>
 							<div style="display:flex; flex-direction:column; gap:8px;">
-								<a href="<?php echo esc_url( home_url( '/advisor-dashboard/#tpd-tab-chat' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-gold" style="background:#eab308; color:#0f172a; font-weight:800; border:none; padding:10px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
+								<a href="<?php echo esc_url( home_url( '/advisor-dashboard/#tpd-tab-chat' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-gold" style="background:#c98a62; color:#111827; font-weight:800; border:none; padding:10px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
 									<i class="fa-solid fa-comment-dots"></i> <?php esc_html_e( 'Chat Live with Representative', 'tpd-tool' ); ?>
 								</a>
 								<a href="<?php echo esc_url( home_url( '/advisor-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-sm" style="background:rgba(255,255,255,0.12); color:#ffffff; border:1px solid rgba(255,255,255,0.25); padding:8px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
@@ -348,25 +348,25 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 							</div>
 						</div>
 					<?php elseif ( $is_admin_viewer || $is_supplier_owner ) : ?>
-						<div class="tpd-card-box" style="background:linear-gradient(135deg, #0b1526 0%, #1e293b 100%); color:#ffffff; border-radius:14px; padding:24px;">
-							<span style="background:rgba(59,130,246,0.25); color:#93c5fd; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; display:inline-block; margin-bottom:10px;">
+						<div class="tpd-card-box" style="background:linear-gradient(135deg, #1e5d6f 0%, #2d3748 100%); color:#ffffff; border-radius:14px; padding:24px;">
+							<span style="background:rgba(35, 106, 127,0.25); color:#97bcc7; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; display:inline-block; margin-bottom:10px;">
 								<i class="fa-solid fa-id-badge"></i> <?php esc_html_e( 'Showcase Preview Mode', 'tpd-tool' ); ?>
 							</span>
 							<h4 style="margin:0 0 8px; font-size:16px; font-weight:800; color:#ffffff;"><i class="fa-solid fa-sliders text-blue"></i> <?php esc_html_e( 'Manage this Showcase', 'tpd-tool' ); ?></h4>
-							<p style="margin:0 0 16px; font-size:13px; color:#cbd5e1; line-height:1.6;"><?php esc_html_e( 'You have administrative / partner access to update this showcase profile.', 'tpd-tool' ); ?></p>
-							<a href="<?php echo esc_url( home_url( '/supplier-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-primary" style="background:#00798c; color:#ffffff; font-weight:800; border:none; padding:10px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
+							<p style="margin:0 0 16px; font-size:13px; color:#d6d1c7; line-height:1.6;"><?php esc_html_e( 'You have administrative / partner access to update this showcase profile.', 'tpd-tool' ); ?></p>
+							<a href="<?php echo esc_url( home_url( '/supplier-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-primary" style="background:#236a7f; color:#ffffff; font-weight:800; border:none; padding:10px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
 								<i class="fa-solid fa-pen-to-square"></i> <?php esc_html_e( 'Edit in Supplier Dashboard', 'tpd-tool' ); ?>
 							</a>
 						</div>
 					<?php else : ?>
-						<div class="tpd-card-box" style="background:linear-gradient(135deg, #013243 0%, #00798c 100%); color:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(0,121,140,0.25);">
+						<div class="tpd-card-box" style="background:linear-gradient(135deg, #1e5d6f 0%, #236a7f 100%); color:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(35, 106, 127,0.25);">
 							<h4 style="margin:0 0 12px; font-size:16px; font-weight:800; color:#ffffff;"><i class="fa-solid fa-handshake text-gold"></i> <?php esc_html_e( 'Connect with this Supplier', 'tpd-tool' ); ?></h4>
 							
 							<div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:14px; margin-bottom:14px; border:1px solid rgba(255,255,255,0.14);">
-								<strong style="font-size:13px; color:#facc15; display:block; margin-bottom:4px;"><i class="fa-solid fa-briefcase"></i> <?php esc_html_e( 'Are you a Travel Advisor?', 'tpd-tool' ); ?></strong>
-								<p style="margin:0 0 10px; font-size:12px; color:#e2e8f0; line-height:1.5;"><?php esc_html_e( 'Sign in to access trade collateral, chat live with BDMs, and unlock exclusive advisor incentives.', 'tpd-tool' ); ?></p>
+								<strong style="font-size:13px; color:#d9a27f; display:block; margin-bottom:4px;"><i class="fa-solid fa-briefcase"></i> <?php esc_html_e( 'Are you a Travel Advisor?', 'tpd-tool' ); ?></strong>
+								<p style="margin:0 0 10px; font-size:12px; color:#e7e3db; line-height:1.5;"><?php esc_html_e( 'Sign in to access trade collateral, chat live with BDMs, and unlock exclusive advisor incentives.', 'tpd-tool' ); ?></p>
 								<div style="display:flex; gap:8px; flex-wrap:wrap;">
-									<a href="<?php echo esc_url( home_url( '/advisor-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-xs tpd-btn-gold" style="background:#eab308; color:#0f172a; font-weight:800; border:none; padding:7px 12px; border-radius:6px; text-decoration:none;">
+									<a href="<?php echo esc_url( home_url( '/advisor-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-xs tpd-btn-gold" style="background:#c98a62; color:#111827; font-weight:800; border:none; padding:7px 12px; border-radius:6px; text-decoration:none;">
 										<?php esc_html_e( 'Advisor Sign In', 'tpd-tool' ); ?> &rarr;
 									</a>
 									<a href="<?php echo esc_url( home_url( '/advisor-registration/' ) ); ?>" class="tpd-btn tpd-btn-xs" style="background:rgba(255,255,255,0.15); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:7px 12px; border-radius:6px; text-decoration:none;">
@@ -377,8 +377,8 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 							<div style="background:rgba(0,0,0,0.16); border-radius:10px; padding:14px; border:1px solid rgba(255,255,255,0.08);">
 								<strong style="font-size:13px; color:#ffffff; display:block; margin-bottom:4px;"><i class="fa-solid fa-compass"></i> <?php esc_html_e( 'Planning a Trip?', 'tpd-tool' ); ?></strong>
-								<p style="margin:0 0 10px; font-size:12px; color:#cbd5e1; line-height:1.5;"><?php printf( esc_html__( 'Looking to book with %s? Connect with a verified specialist travel advisor.', 'tpd-tool' ), esc_html( $company_name ) ); ?></p>
-								<a href="<?php echo esc_url( home_url( '/find-an-advisor/' ) ); ?>" class="tpd-btn tpd-btn-xs" style="background:#ffffff; color:#013243; font-weight:700; border:none; padding:7px 12px; border-radius:6px; text-decoration:none; display:inline-block;">
+								<p style="margin:0 0 10px; font-size:12px; color:#d6d1c7; line-height:1.5;"><?php printf( esc_html__( 'Looking to book with %s? Connect with a verified specialist travel advisor.', 'tpd-tool' ), esc_html( $company_name ) ); ?></p>
+								<a href="<?php echo esc_url( home_url( '/find-an-advisor/' ) ); ?>" class="tpd-btn tpd-btn-xs" style="background:#ffffff; color:#1e5d6f; font-weight:700; border:none; padding:7px 12px; border-radius:6px; text-decoration:none; display:inline-block;">
 									<?php esc_html_e( 'Find a Travel Advisor', 'tpd-tool' ); ?> &rarr;
 								</a>
 							</div>
@@ -396,26 +396,26 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 			<!-- ========================================================== -->
 
 			<!-- Showcase Navigation Tabs Bar -->
-			<div class="tpd-showcase-tabs-nav" style="display:flex; gap:10px; border-bottom:2px solid #e2e8f0; margin-bottom:28px; overflow-x:auto;">
-				<button type="button" class="tpd-pub-tab active" data-tab="pub-about" style="padding:12px 20px; border:none; background:none; font-weight:700; font-size:14.5px; color:#0f172a; border-bottom:3px solid #00798c; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+			<div class="tpd-showcase-tabs-nav" style="display:flex; gap:10px; border-bottom:2px solid #e7e3db; margin-bottom:28px; overflow-x:auto;">
+				<button type="button" class="tpd-pub-tab active" data-tab="pub-about" style="padding:12px 20px; border:none; background:none; font-weight:700; font-size:14.5px; color:#111827; border-bottom:3px solid #236a7f; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
 					<i class="fa-solid fa-info-circle text-blue"></i> <?php esc_html_e( 'About', 'tpd-tool' ); ?>
 				</button>
-				<button type="button" class="tpd-pub-tab" data-tab="pub-associations" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+				<button type="button" class="tpd-pub-tab" data-tab="pub-associations" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#6b7280; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
 					<i class="fa-solid fa-award text-gold"></i> <?php esc_html_e( 'Associations & Conferences', 'tpd-tool' ); ?>
 				</button>
-				<button type="button" class="tpd-pub-tab" data-tab="pub-resources" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+				<button type="button" class="tpd-pub-tab" data-tab="pub-resources" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#6b7280; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
 					<i class="fa-solid fa-folder-open text-purple"></i> <?php esc_html_e( 'Resources & Brochures', 'tpd-tool' ); ?>
-					<?php if ( ! empty( $resources ) ) : ?><span style="background:#e0e7ff; color:#4338ca; font-size:11px; padding:2px 7px; border-radius:999px;"><?php echo count( $resources ); ?></span><?php endif; ?>
+					<?php if ( ! empty( $resources ) ) : ?><span style="background:#e8f0f3; color:#4338ca; font-size:11px; padding:2px 7px; border-radius:999px;"><?php echo count( $resources ); ?></span><?php endif; ?>
 				</button>
-				<button type="button" class="tpd-pub-tab" data-tab="pub-faqs" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+				<button type="button" class="tpd-pub-tab" data-tab="pub-faqs" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#6b7280; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
 					<i class="fa-solid fa-circle-question text-teal"></i> <?php esc_html_e( 'FAQs', 'tpd-tool' ); ?>
-					<?php if ( ! empty( $faqs ) ) : ?><span style="background:#ccfbf1; color:#0f766e; font-size:11px; padding:2px 7px; border-radius:999px;"><?php echo count( $faqs ); ?></span><?php endif; ?>
+					<?php if ( ! empty( $faqs ) ) : ?><span style="background:#d7e6eb; color:#1e5d6f; font-size:11px; padding:2px 7px; border-radius:999px;"><?php echo count( $faqs ); ?></span><?php endif; ?>
 				</button>
-				<button type="button" class="tpd-pub-tab" data-tab="pub-gallery" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+				<button type="button" class="tpd-pub-tab" data-tab="pub-gallery" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#6b7280; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
 					<i class="fa-solid fa-images text-blue"></i> <?php esc_html_e( 'Photo Gallery', 'tpd-tool' ); ?>
-					<?php if ( ! empty( $gallery ) ) : ?><span style="background:#e0f2fe; color:#0284c7; font-size:11px; padding:2px 7px; border-radius:999px;"><?php echo count( $gallery ); ?></span><?php endif; ?>
+					<?php if ( ! empty( $gallery ) ) : ?><span style="background:#e8f0f3; color:#236a7f; font-size:11px; padding:2px 7px; border-radius:999px;"><?php echo count( $gallery ); ?></span><?php endif; ?>
 				</button>
-				<button type="button" class="tpd-pub-tab" data-tab="pub-videos" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+				<button type="button" class="tpd-pub-tab" data-tab="pub-videos" style="padding:12px 20px; border:none; background:none; font-weight:600; font-size:14.5px; color:#6b7280; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
 					<i class="fa-solid fa-video text-red"></i> <?php esc_html_e( 'Videos', 'tpd-tool' ); ?>
 				</button>
 			</div>
@@ -423,27 +423,27 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 			<!-- TAB 1: ABOUT -->
 			<div id="pub-about" class="tpd-pub-panel" style="display:block;">
 				<div style="display:grid; grid-template-columns: 2fr 1fr; gap:28px;">
-					<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:32px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-						<h3 style="margin:0 0 16px; font-size:19px; font-weight:800; color:#0f172a; border-bottom:2px solid #f1f5f9; padding-bottom:12px;">
+					<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:32px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+						<h3 style="margin:0 0 16px; font-size:19px; font-weight:800; color:#111827; border-bottom:2px solid #eeece4; padding-bottom:12px;">
 							<i class="fa-solid fa-book-open text-blue"></i> <?php printf( esc_html__( 'About %s', 'tpd-tool' ), esc_html( $company_name ) ); ?>
 						</h3>
 						<?php if ( $description ) : ?>
-							<div class="tpd-showcase-body-text" style="font-size:14.5px; line-height:1.8; color:#334155;">
+							<div class="tpd-showcase-body-text" style="font-size:14.5px; line-height:1.8; color:#2d3748;">
 								<?php echo wpautop( $description ); ?>
 							</div>
 						<?php else : ?>
-							<p style="color:#64748b; font-size:14px;"><?php esc_html_e( 'Welcome to our official showcase on the Travel Partner Directory. Browse our resources, accreditations, and upcoming conference schedule.', 'tpd-tool' ); ?></p>
+							<p style="color:#6b7280; font-size:14px;"><?php esc_html_e( 'Welcome to our official showcase on the Travel Partner Directory. Browse our resources, accreditations, and upcoming conference schedule.', 'tpd-tool' ); ?></p>
 						<?php endif; ?>
 
 						<!-- Specialty Destinations Tag Pills -->
 						<?php if ( ! empty( $destinations ) && ! is_wp_error( $destinations ) ) : ?>
-							<div style="margin-top:24px; padding-top:20px; border-top:1px solid #f1f5f9;">
-								<span style="display:block; font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:10px;">
+							<div style="margin-top:24px; padding-top:20px; border-top:1px solid #eeece4;">
+								<span style="display:block; font-size:12px; font-weight:700; color:#6b7280; text-transform:uppercase; margin-bottom:10px;">
 									<i class="fa-solid fa-map-location-dot text-blue"></i> <?php esc_html_e( 'Specialty Destinations & Regions Covered:', 'tpd-tool' ); ?>
 								</span>
 								<div style="display:flex; flex-wrap:wrap; gap:8px;">
 									<?php foreach ( $destinations as $d_name ) : ?>
-										<span style="display:inline-flex; align-items:center; gap:6px; background:#00798c; color:#ffffff; font-size:12px; font-weight:700; padding:4px 12px; border-radius:6px;">
+										<span style="display:inline-flex; align-items:center; gap:6px; background:#236a7f; color:#ffffff; font-size:12px; font-weight:700; padding:4px 12px; border-radius:6px;">
 											<?php echo esc_html( $d_name ); ?>
 										</span>
 									<?php endforeach; ?>
@@ -452,71 +452,71 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 						<?php endif; ?>
 
 						<?php if ( 'Yes' === $rewards && ( $promo_title || $promo_desc ) ) : ?>
-							<div style="margin-top:28px; background:linear-gradient(135deg, #fef9c3 0%, #fef08a 100%); border:1px solid #fde047; border-radius:12px; padding:20px;">
-								<span style="font-size:11px; font-weight:800; color:#854d0e; text-transform:uppercase; letter-spacing:0.5px; display:inline-flex; align-items:center; gap:4px; margin-bottom:4px;">
+							<div style="margin-top:28px; background:linear-gradient(135deg, #f8ebe2 0%, #f0d1bd 100%); border:1px solid #e8bfa3; border-radius:12px; padding:20px;">
+								<span style="font-size:11px; font-weight:800; color:#7a4429; text-transform:uppercase; letter-spacing:0.5px; display:inline-flex; align-items:center; gap:4px; margin-bottom:4px;">
 									<i class="fa-solid fa-gift"></i> <?php esc_html_e( 'Active Advisor Incentive', 'tpd-tool' ); ?>
 								</span>
-								<h4 style="margin:0 0 6px; font-size:16px; font-weight:800; color:#713f12;"><?php echo esc_html( $promo_title ?: 'Travel Advisor Rewards Program' ); ?></h4>
-								<p style="margin:0; font-size:13px; color:#854d0e; line-height:1.6;"><?php echo esc_html( $promo_desc ); ?></p>
+								<h4 style="margin:0 0 6px; font-size:16px; font-weight:800; color:#6b3a22;"><?php echo esc_html( $promo_title ?: 'Travel Advisor Rewards Program' ); ?></h4>
+								<p style="margin:0; font-size:13px; color:#7a4429; line-height:1.6;"><?php echo esc_html( $promo_desc ); ?></p>
 							</div>
 						<?php endif; ?>
 					</div>
 
 					<!-- Sidebar Cards -->
 					<div>
-						<div class="tpd-card-box mb-4" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-							<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#0f172a;"><i class="fa-solid fa-id-badge text-blue"></i> <?php esc_html_e( 'Trade Desk & Support', 'tpd-tool' ); ?></h4>
+						<div class="tpd-card-box mb-4" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+							<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#111827;"><i class="fa-solid fa-id-badge text-blue"></i> <?php esc_html_e( 'Trade Desk & Support', 'tpd-tool' ); ?></h4>
 							<div style="display:flex; flex-direction:column; gap:12px; font-size:13.5px;">
 								<div>
-									<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Headquarters', 'tpd-tool' ); ?></span>
-									<strong style="color:#0f172a;"><?php echo esc_html( $headquarters ); ?></strong>
+									<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Headquarters', 'tpd-tool' ); ?></span>
+									<strong style="color:#111827;"><?php echo esc_html( $headquarters ); ?></strong>
 								</div>
 								<?php if ( $phone ) : ?>
 									<div>
-										<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Support Desk Phone', 'tpd-tool' ); ?></span>
-										<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" style="color:#00798c; font-weight:700; text-decoration:none;"><?php echo esc_html( $phone ); ?></a>
+										<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Support Desk Phone', 'tpd-tool' ); ?></span>
+										<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" style="color:#236a7f; font-weight:700; text-decoration:none;"><?php echo esc_html( $phone ); ?></a>
 									</div>
 								<?php endif; ?>
 								<?php if ( $additional_phone_1 ) : ?>
 									<div>
-										<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Additional Phone 1', 'tpd-tool' ); ?></span>
-										<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $additional_phone_1 ) ); ?>" style="color:#00798c; font-weight:700; text-decoration:none;"><?php echo esc_html( $additional_phone_1 ); ?></a>
+										<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Additional Phone 1', 'tpd-tool' ); ?></span>
+										<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $additional_phone_1 ) ); ?>" style="color:#236a7f; font-weight:700; text-decoration:none;"><?php echo esc_html( $additional_phone_1 ); ?></a>
 									</div>
 								<?php endif; ?>
 								<?php if ( $additional_phone_2 ) : ?>
 									<div>
-										<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Additional Phone 2', 'tpd-tool' ); ?></span>
-										<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $additional_phone_2 ) ); ?>" style="color:#00798c; font-weight:700; text-decoration:none;"><?php echo esc_html( $additional_phone_2 ); ?></a>
+										<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Additional Phone 2', 'tpd-tool' ); ?></span>
+										<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $additional_phone_2 ) ); ?>" style="color:#236a7f; font-weight:700; text-decoration:none;"><?php echo esc_html( $additional_phone_2 ); ?></a>
 									</div>
 								<?php endif; ?>
 								<?php if ( $booking_url ) : ?>
 									<div>
-										<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Online Booking Portal', 'tpd-tool' ); ?></span>
-										<a href="<?php echo esc_url( $booking_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#00798c; font-weight:700; word-break:break-all; text-decoration:none;">
+										<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Online Booking Portal', 'tpd-tool' ); ?></span>
+										<a href="<?php echo esc_url( $booking_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#236a7f; font-weight:700; word-break:break-all; text-decoration:none;">
 											<?php echo esc_html( $booking_url ); ?> &rarr;
 										</a>
 									</div>
 								<?php endif; ?>
 								<?php if ( $education_training_url ) : ?>
 									<div>
-										<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Education & Training Academy', 'tpd-tool' ); ?></span>
-										<a href="<?php echo esc_url( $education_training_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#00798c; font-weight:700; word-break:break-all; text-decoration:none;">
+										<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Education & Training Academy', 'tpd-tool' ); ?></span>
+										<a href="<?php echo esc_url( $education_training_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#236a7f; font-weight:700; word-break:break-all; text-decoration:none;">
 											<?php echo esc_html( $education_training_url ); ?> &rarr;
 										</a>
 									</div>
 								<?php endif; ?>
 								<?php if ( $additional_website ) : ?>
 									<div>
-										<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Official Website', 'tpd-tool' ); ?></span>
-										<a href="<?php echo esc_url( $additional_website ); ?>" target="_blank" rel="noopener noreferrer" style="color:#00798c; font-weight:700; word-break:break-all; text-decoration:none;">
+										<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase;"><?php esc_html_e( 'Official Website', 'tpd-tool' ); ?></span>
+										<a href="<?php echo esc_url( $additional_website ); ?>" target="_blank" rel="noopener noreferrer" style="color:#236a7f; font-weight:700; word-break:break-all; text-decoration:none;">
 											<?php echo esc_html( $additional_website ); ?> &rarr;
 										</a>
 									</div>
 								<?php endif; ?>
 
 								<?php if ( $social_facebook || $social_twitter || $social_youtube || $social_instagram || $social_tiktok || $social_linkedin ) : ?>
-									<div style="margin-top:10px; padding-top:12px; border-top:1px solid #f1f5f9;">
-										<span style="display:block; color:#64748b; font-size:11.5px; font-weight:700; text-transform:uppercase; margin-bottom:8px;"><?php esc_html_e( 'Official Social Channels', 'tpd-tool' ); ?></span>
+									<div style="margin-top:10px; padding-top:12px; border-top:1px solid #eeece4;">
+										<span style="display:block; color:#6b7280; font-size:11.5px; font-weight:700; text-transform:uppercase; margin-bottom:8px;"><?php esc_html_e( 'Official Social Channels', 'tpd-tool' ); ?></span>
 										<div style="display:flex; gap:8px; flex-wrap:wrap;">
 											<?php if ( $social_facebook ) : ?><a href="<?php echo esc_url( $social_facebook ); ?>" target="_blank" rel="noopener noreferrer" style="width:30px; height:30px; border-radius:50%; background:#1877f2; color:#fff; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-size:13px;"><i class="fa-brands fa-facebook-f"></i></a><?php endif; ?>
 											<?php if ( $social_twitter ) : ?><a href="<?php echo esc_url( $social_twitter ); ?>" target="_blank" rel="noopener noreferrer" style="width:30px; height:30px; border-radius:50%; background:#000000; color:#fff; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-size:13px;"><i class="fa-brands fa-x-twitter"></i></a><?php endif; ?>
@@ -532,14 +532,14 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 						<!-- Role-Aware Connect Box (Enhanced View) -->
 						<?php if ( $is_advisor_viewer ) : ?>
-							<div class="tpd-card-box" style="background:linear-gradient(135deg, #013243 0%, #00798c 100%); color:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(0,121,140,0.25);">
-								<span style="background:rgba(234,179,8,0.25); color:#fde047; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; display:inline-block; margin-bottom:10px;">
+							<div class="tpd-card-box" style="background:linear-gradient(135deg, #1e5d6f 0%, #236a7f 100%); color:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(35, 106, 127,0.25);">
+								<span style="background:rgba(240, 209, 189,0.25); color:#e8bfa3; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; display:inline-block; margin-bottom:10px;">
 									<i class="fa-solid fa-circle-check"></i> <?php esc_html_e( 'Verified Advisor Access', 'tpd-tool' ); ?>
 								</span>
 								<h4 style="margin:0 0 8px; font-size:16px; font-weight:800; color:#ffffff;"><i class="fa-solid fa-comments text-gold"></i> <?php esc_html_e( 'Connect with this Partner', 'tpd-tool' ); ?></h4>
-								<p style="margin:0 0 16px; font-size:13px; color:#e2e8f0; line-height:1.6;"><?php printf( esc_html__( 'Chat live with %s BDMs, request discovery meetings, and save to your favorites.', 'tpd-tool' ), esc_html( $company_name ) ); ?></p>
+								<p style="margin:0 0 16px; font-size:13px; color:#e7e3db; line-height:1.6;"><?php printf( esc_html__( 'Chat live with %s BDMs, request discovery meetings, and save to your favorites.', 'tpd-tool' ), esc_html( $company_name ) ); ?></p>
 								<div style="display:flex; flex-direction:column; gap:8px;">
-									<a href="<?php echo esc_url( home_url( '/advisor-dashboard/#tpd-tab-chat' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-gold" style="background:#eab308; color:#0f172a; font-weight:800; border:none; padding:10px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
+									<a href="<?php echo esc_url( home_url( '/advisor-dashboard/#tpd-tab-chat' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-gold" style="background:#c98a62; color:#111827; font-weight:800; border:none; padding:10px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
 										<i class="fa-solid fa-comment-dots"></i> <?php esc_html_e( 'Chat Live with Representative', 'tpd-tool' ); ?>
 									</a>
 									<a href="<?php echo esc_url( home_url( '/advisor-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-sm" style="background:rgba(255,255,255,0.12); color:#ffffff; border:1px solid rgba(255,255,255,0.25); padding:8px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
@@ -548,25 +548,25 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 								</div>
 							</div>
 						<?php elseif ( $is_admin_viewer || $is_supplier_owner ) : ?>
-							<div class="tpd-card-box" style="background:linear-gradient(135deg, #0b1526 0%, #1e293b 100%); color:#ffffff; border-radius:14px; padding:24px;">
-								<span style="background:rgba(59,130,246,0.25); color:#93c5fd; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; display:inline-block; margin-bottom:10px;">
+							<div class="tpd-card-box" style="background:linear-gradient(135deg, #1e5d6f 0%, #2d3748 100%); color:#ffffff; border-radius:14px; padding:24px;">
+								<span style="background:rgba(35, 106, 127,0.25); color:#97bcc7; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; display:inline-block; margin-bottom:10px;">
 									<i class="fa-solid fa-id-badge"></i> <?php esc_html_e( 'Showcase Preview Mode', 'tpd-tool' ); ?>
 								</span>
 								<h4 style="margin:0 0 8px; font-size:16px; font-weight:800; color:#ffffff;"><i class="fa-solid fa-sliders text-blue"></i> <?php esc_html_e( 'Manage this Showcase', 'tpd-tool' ); ?></h4>
-								<p style="margin:0 0 16px; font-size:13px; color:#cbd5e1; line-height:1.6;"><?php esc_html_e( 'You have administrative / partner access to update this showcase profile.', 'tpd-tool' ); ?></p>
-								<a href="<?php echo esc_url( home_url( '/supplier-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-primary" style="background:#00798c; color:#ffffff; font-weight:800; border:none; padding:10px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
+								<p style="margin:0 0 16px; font-size:13px; color:#d6d1c7; line-height:1.6;"><?php esc_html_e( 'You have administrative / partner access to update this showcase profile.', 'tpd-tool' ); ?></p>
+								<a href="<?php echo esc_url( home_url( '/supplier-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-sm tpd-btn-primary" style="background:#236a7f; color:#ffffff; font-weight:800; border:none; padding:10px 16px; border-radius:8px; text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
 									<i class="fa-solid fa-pen-to-square"></i> <?php esc_html_e( 'Edit in Supplier Dashboard', 'tpd-tool' ); ?>
 								</a>
 							</div>
 						<?php else : ?>
-							<div class="tpd-card-box" style="background:linear-gradient(135deg, #013243 0%, #00798c 100%); color:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(0,121,140,0.25);">
+							<div class="tpd-card-box" style="background:linear-gradient(135deg, #1e5d6f 0%, #236a7f 100%); color:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(35, 106, 127,0.25);">
 								<h4 style="margin:0 0 12px; font-size:16px; font-weight:800; color:#ffffff;"><i class="fa-solid fa-handshake text-gold"></i> <?php esc_html_e( 'Connect with this Supplier', 'tpd-tool' ); ?></h4>
 								
 								<div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:14px; margin-bottom:14px; border:1px solid rgba(255,255,255,0.14);">
-									<strong style="font-size:13px; color:#facc15; display:block; margin-bottom:4px;"><i class="fa-solid fa-briefcase"></i> <?php esc_html_e( 'Are you a Travel Advisor?', 'tpd-tool' ); ?></strong>
-									<p style="margin:0 0 10px; font-size:12px; color:#e2e8f0; line-height:1.5;"><?php esc_html_e( 'Sign in to access trade collateral, chat live with BDMs, and unlock exclusive advisor incentives.', 'tpd-tool' ); ?></p>
+									<strong style="font-size:13px; color:#d9a27f; display:block; margin-bottom:4px;"><i class="fa-solid fa-briefcase"></i> <?php esc_html_e( 'Are you a Travel Advisor?', 'tpd-tool' ); ?></strong>
+									<p style="margin:0 0 10px; font-size:12px; color:#e7e3db; line-height:1.5;"><?php esc_html_e( 'Sign in to access trade collateral, chat live with BDMs, and unlock exclusive advisor incentives.', 'tpd-tool' ); ?></p>
 									<div style="display:flex; gap:8px; flex-wrap:wrap;">
-										<a href="<?php echo esc_url( home_url( '/advisor-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-xs tpd-btn-gold" style="background:#eab308; color:#0f172a; font-weight:800; border:none; padding:7px 12px; border-radius:6px; text-decoration:none;">
+										<a href="<?php echo esc_url( home_url( '/advisor-dashboard/' ) ); ?>" class="tpd-btn tpd-btn-xs tpd-btn-gold" style="background:#c98a62; color:#111827; font-weight:800; border:none; padding:7px 12px; border-radius:6px; text-decoration:none;">
 											<?php esc_html_e( 'Advisor Sign In', 'tpd-tool' ); ?> &rarr;
 										</a>
 										<a href="<?php echo esc_url( home_url( '/advisor-registration/' ) ); ?>" class="tpd-btn tpd-btn-xs" style="background:rgba(255,255,255,0.15); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:7px 12px; border-radius:6px; text-decoration:none;">
@@ -577,8 +577,8 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 								<div style="background:rgba(0,0,0,0.16); border-radius:10px; padding:14px; border:1px solid rgba(255,255,255,0.08);">
 									<strong style="font-size:13px; color:#ffffff; display:block; margin-bottom:4px;"><i class="fa-solid fa-compass"></i> <?php esc_html_e( 'Planning a Trip?', 'tpd-tool' ); ?></strong>
-									<p style="margin:0 0 10px; font-size:12px; color:#cbd5e1; line-height:1.5;"><?php printf( esc_html__( 'Looking to book with %s? Connect with a verified specialist travel advisor.', 'tpd-tool' ), esc_html( $company_name ) ); ?></p>
-									<a href="<?php echo esc_url( home_url( '/find-an-advisor/' ) ); ?>" class="tpd-btn tpd-btn-xs" style="background:#ffffff; color:#013243; font-weight:700; border:none; padding:7px 12px; border-radius:6px; text-decoration:none; display:inline-block;">
+									<p style="margin:0 0 10px; font-size:12px; color:#d6d1c7; line-height:1.5;"><?php printf( esc_html__( 'Looking to book with %s? Connect with a verified specialist travel advisor.', 'tpd-tool' ), esc_html( $company_name ) ); ?></p>
+									<a href="<?php echo esc_url( home_url( '/find-an-advisor/' ) ); ?>" class="tpd-btn tpd-btn-xs" style="background:#ffffff; color:#1e5d6f; font-weight:700; border:none; padding:7px 12px; border-radius:6px; text-decoration:none; display:inline-block;">
 										<?php esc_html_e( 'Find a Travel Advisor', 'tpd-tool' ); ?> &rarr;
 									</a>
 								</div>
@@ -591,8 +591,8 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 			<!-- TAB 2: ASSOCIATIONS & CONFERENCES -->
 			<div id="pub-associations" class="tpd-pub-panel" style="display:none;">
 				<!-- Accreditations & Consortia Badges -->
-				<div class="tpd-card-box mb-4" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-					<h3 style="margin:0 0 18px; font-size:18px; font-weight:800; color:#0f172a;">
+				<div class="tpd-card-box mb-4" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+					<h3 style="margin:0 0 18px; font-size:18px; font-weight:800; color:#111827;">
 						<i class="fa-solid fa-certificate text-gold"></i> <?php esc_html_e( 'Industry Association Memberships & Accreditations', 'tpd-tool' ); ?>
 					</h3>
 					
@@ -608,11 +608,11 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 						<?php endif; ?>
 
 						<?php if ( 'Yes' === $asta ) : ?>
-							<div style="display:flex; align-items:center; gap:10px; background:#eff6ff; border:1px solid #93c5fd; padding:10px 16px; border-radius:10px;">
+							<div style="display:flex; align-items:center; gap:10px; background:#eef4f6; border:1px solid #97bcc7; padding:10px 16px; border-radius:10px;">
 								<i class="fa-solid fa-circle-check text-blue" style="font-size:18px;"></i>
 								<div>
-									<strong style="font-size:13.5px; color:#1e40af; display:block;">ASTA Member</strong>
-									<span style="font-size:11.5px; color:#1d4ed8;">American Society of Travel Advisors</span>
+									<strong style="font-size:13.5px; color:#1e5d6f; display:block;">ASTA Member</strong>
+									<span style="font-size:11.5px; color:#1e5d6f;">American Society of Travel Advisors</span>
 								</div>
 							</div>
 						<?php endif; ?>
@@ -629,19 +629,19 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 					</div>
 
 					<?php if ( $associations ) : ?>
-						<div style="padding-top:16px; border-top:1px solid #f1f5f9;">
-							<span style="display:block; font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:6px;"><?php esc_html_e( 'Consortia, Networks & Recognized Affiliations:', 'tpd-tool' ); ?></span>
-							<p style="margin:0; font-size:14px; color:#0f172a; font-weight:600;"><?php echo esc_html( $associations ); ?></p>
+						<div style="padding-top:16px; border-top:1px solid #eeece4;">
+							<span style="display:block; font-size:12px; font-weight:700; color:#6b7280; text-transform:uppercase; margin-bottom:6px;"><?php esc_html_e( 'Consortia, Networks & Recognized Affiliations:', 'tpd-tool' ); ?></span>
+							<p style="margin:0; font-size:14px; color:#111827; font-weight:600;"><?php echo esc_html( $associations ); ?></p>
 						</div>
 					<?php endif; ?>
 				</div>
 
 				<!-- Upcoming Conferences Attended -->
-				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-					<h3 style="margin:0 0 8px; font-size:18px; font-weight:800; color:#0f172a;">
+				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+					<h3 style="margin:0 0 8px; font-size:18px; font-weight:800; color:#111827;">
 						<i class="fa-solid fa-calendar-days text-purple"></i> <?php esc_html_e( 'Upcoming Conferences & Trade Shows Attended', 'tpd-tool' ); ?>
 					</h3>
-					<p style="margin:0 0 20px; font-size:13px; color:#64748b;"><?php esc_html_e( 'Meet our sales team and BDM representatives at these upcoming travel trade events.', 'tpd-tool' ); ?></p>
+					<p style="margin:0 0 20px; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Meet our sales team and BDM representatives at these upcoming travel trade events.', 'tpd-tool' ); ?></p>
 
 					<?php if ( ! empty( $conferences ) ) : ?>
 						<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">
@@ -661,24 +661,24 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 									$c_date_label = __( 'Upcoming Event', 'tpd-tool' );
 								}
 							?>
-								<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:18px; display:flex; flex-direction:column; justify-content:space-between;">
+								<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:12px; padding:18px; display:flex; flex-direction:column; justify-content:space-between;">
 									<div>
-										<span style="font-size:11px; font-weight:800; color:#0284c7; background:#e0f2fe; padding:3px 8px; border-radius:4px; text-transform:uppercase;">
+										<span style="font-size:11px; font-weight:800; color:#236a7f; background:#e8f0f3; padding:3px 8px; border-radius:4px; text-transform:uppercase;">
 											<i class="fa-solid fa-calendar-days"></i> <?php echo esc_html( $c_date_label ); ?>
 										</span>
-										<h4 style="margin:10px 0 6px; font-size:16px; font-weight:800; color:#0f172a;"><?php echo esc_html( $c_title ); ?></h4>
+										<h4 style="margin:10px 0 6px; font-size:16px; font-weight:800; color:#111827;"><?php echo esc_html( $c_title ); ?></h4>
 										<?php if ( ! empty( $c['location'] ) ) : ?>
-											<p style="margin:0 0 14px; font-size:13px; color:#475569;"><i class="fa-solid fa-map-pin text-gold"></i> <?php echo esc_html( $c['location'] ); ?></p>
+											<p style="margin:0 0 14px; font-size:13px; color:#4b5563;"><i class="fa-solid fa-map-pin text-gold"></i> <?php echo esc_html( $c['location'] ); ?></p>
 										<?php endif; ?>
 									</div>
-									<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px; padding-top:10px; border-top:1px solid #edf2f7;">
+									<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px; padding-top:10px; border-top:1px solid #eeece4;">
 										<?php if ( ! empty( $c['file_url'] ) ) : ?>
-											<a href="<?php echo esc_url( $c['file_url'] ); ?>" target="_blank" download class="tpd-btn tpd-btn-xs" style="background:#00798c; color:#ffffff; font-weight:700; border:none; padding:6px 12px; border-radius:6px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+											<a href="<?php echo esc_url( $c['file_url'] ); ?>" target="_blank" download class="tpd-btn tpd-btn-xs" style="background:#236a7f; color:#ffffff; font-weight:700; border:none; padding:6px 12px; border-radius:6px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
 												<i class="fa-solid fa-cloud-arrow-down"></i> <?php esc_html_e( 'Event Flyer / Agenda', 'tpd-tool' ); ?>
 											</a>
 										<?php endif; ?>
 										<?php if ( ! empty( $c['url'] ) ) : ?>
-											<a href="<?php echo esc_url( $c['url'] ); ?>" target="_blank" rel="noopener noreferrer" style="font-size:12.5px; font-weight:700; color:#00798c; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+											<a href="<?php echo esc_url( $c['url'] ); ?>" target="_blank" rel="noopener noreferrer" style="font-size:12.5px; font-weight:700; color:#236a7f; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
 												<?php esc_html_e( 'Event Info', 'tpd-tool' ); ?> &rarr;
 											</a>
 										<?php endif; ?>
@@ -687,8 +687,8 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 							<?php endforeach; ?>
 						</div>
 					<?php else : ?>
-						<div style="text-align:center; padding:36px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
-							<i class="fa-regular fa-calendar" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i>
+						<div style="text-align:center; padding:36px; background:#f3f4ee; border:1px dashed #d6d1c7; border-radius:10px; color:#6b7280;">
+							<i class="fa-regular fa-calendar" style="font-size:32px; color:#9ca3af; margin-bottom:8px; display:block;"></i>
 							<p style="margin:0; font-size:13.5px;"><?php esc_html_e( 'No upcoming conferences listed right now. Check back soon for updated event appearances.', 'tpd-tool' ); ?></p>
 						</div>
 					<?php endif; ?>
@@ -697,30 +697,30 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 			<!-- TAB 3: RESOURCES & BROCHURES -->
 			<div id="pub-resources" class="tpd-pub-panel" style="display:none;">
-				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-					<h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#0f172a;">
+				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+					<h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#111827;">
 						<i class="fa-solid fa-folder-open text-purple"></i> <?php esc_html_e( 'Advisor Resources, Digital Brochures & Collateral', 'tpd-tool' ); ?>
 					</h3>
-					<p style="margin:0 0 24px; font-size:13px; color:#64748b;"><?php esc_html_e( 'Download official brochures, commission schedules, sales guides, and promotional flyers.', 'tpd-tool' ); ?></p>
+					<p style="margin:0 0 24px; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Download official brochures, commission schedules, sales guides, and promotional flyers.', 'tpd-tool' ); ?></p>
 
 					<?php if ( ! empty( $resources ) ) : ?>
 						<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:18px;">
 							<?php foreach ( $resources as $r ) : ?>
-								<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; transition:all 0.2s ease;">
+								<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:12px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; transition:all 0.2s ease;">
 									<div>
 										<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-											<span style="font-size:10.5px; font-weight:800; background:#e0e7ff; color:#4338ca; padding:3px 8px; border-radius:4px; text-transform:uppercase;">
+											<span style="font-size:10.5px; font-weight:800; background:#e8f0f3; color:#4338ca; padding:3px 8px; border-radius:4px; text-transform:uppercase;">
 												<?php echo esc_html( isset( $r['category'] ) ? $r['category'] : 'Brochure' ); ?>
 											</span>
 											<i class="fa-solid fa-file-pdf" style="font-size:20px; color:#ef4444;"></i>
 										</div>
-										<h4 style="margin:0 0 6px; font-size:15px; font-weight:800; color:#0f172a;"><?php echo esc_html( isset( $r['title'] ) ? $r['title'] : 'Resource' ); ?></h4>
+										<h4 style="margin:0 0 6px; font-size:15px; font-weight:800; color:#111827;"><?php echo esc_html( isset( $r['title'] ) ? $r['title'] : 'Resource' ); ?></h4>
 										<?php if ( ! empty( $r['description'] ) ) : ?>
-											<p style="margin:0 0 14px; font-size:12.5px; color:#64748b; line-height:1.5;"><?php echo esc_html( $r['description'] ); ?></p>
+											<p style="margin:0 0 14px; font-size:12.5px; color:#6b7280; line-height:1.5;"><?php echo esc_html( $r['description'] ); ?></p>
 										<?php endif; ?>
 									</div>
 									<?php if ( ! empty( $r['file_url'] ) ) : ?>
-										<a href="<?php echo esc_url( $r['file_url'] ); ?>" target="_blank" download class="tpd-btn tpd-btn-xs" style="background:#00798c; color:#ffffff; font-weight:700; border:none; padding:8px 14px; border-radius:6px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+										<a href="<?php echo esc_url( $r['file_url'] ); ?>" target="_blank" download class="tpd-btn tpd-btn-xs" style="background:#236a7f; color:#ffffff; font-weight:700; border:none; padding:8px 14px; border-radius:6px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
 											<i class="fa-solid fa-cloud-arrow-down"></i> <?php esc_html_e( 'Download Document', 'tpd-tool' ); ?>
 										</a>
 									<?php endif; ?>
@@ -728,8 +728,8 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 							<?php endforeach; ?>
 						</div>
 					<?php else : ?>
-						<div style="text-align:center; padding:36px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
-							<i class="fa-regular fa-folder" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i>
+						<div style="text-align:center; padding:36px; background:#f3f4ee; border:1px dashed #d6d1c7; border-radius:10px; color:#6b7280;">
+							<i class="fa-regular fa-folder" style="font-size:32px; color:#9ca3af; margin-bottom:8px; display:block;"></i>
 							<p style="margin:0; font-size:13.5px;"><?php esc_html_e( 'No digital brochures or resources uploaded yet.', 'tpd-tool' ); ?></p>
 						</div>
 					<?php endif; ?>
@@ -738,29 +738,29 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 			<!-- TAB 4: FAQS -->
 			<div id="pub-faqs" class="tpd-pub-panel" style="display:none;">
-				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-					<h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#0f172a;">
+				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+					<h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#111827;">
 						<i class="fa-solid fa-circle-question text-teal"></i> <?php esc_html_e( 'Frequently Asked Questions for Travel Advisors', 'tpd-tool' ); ?>
 					</h3>
-					<p style="margin:0 0 24px; font-size:13px; color:#64748b;"><?php esc_html_e( 'Find fast answers to common questions about booking procedures, commissions, and policies.', 'tpd-tool' ); ?></p>
+					<p style="margin:0 0 24px; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Find fast answers to common questions about booking procedures, commissions, and policies.', 'tpd-tool' ); ?></p>
 
 					<?php if ( ! empty( $faqs ) ) : ?>
 						<div class="tpd-pub-faqs-accordion" style="display:flex; flex-direction:column; gap:12px;">
 							<?php foreach ( $faqs as $idx => $f ) : ?>
-								<div class="tpd-faq-item" style="border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
-									<button type="button" class="tpd-faq-trigger" style="width:100%; text-align:left; padding:16px 20px; background:#f8fafc; border:none; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-weight:700; font-size:14.5px; color:#0f172a;">
+								<div class="tpd-faq-item" style="border:1px solid #e7e3db; border-radius:10px; overflow:hidden;">
+									<button type="button" class="tpd-faq-trigger" style="width:100%; text-align:left; padding:16px 20px; background:#f3f4ee; border:none; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-weight:700; font-size:14.5px; color:#111827;">
 										<span><?php echo esc_html( isset( $f['question'] ) ? $f['question'] : '' ); ?></span>
-										<i class="fa-solid fa-chevron-down" style="font-size:12px; color:#64748b; transition:transform 0.2s ease;"></i>
+										<i class="fa-solid fa-chevron-down" style="font-size:12px; color:#6b7280; transition:transform 0.2s ease;"></i>
 									</button>
-									<div class="tpd-faq-content" style="display:none; padding:18px 20px; background:#ffffff; font-size:13.5px; color:#334155; line-height:1.7; border-top:1px solid #e2e8f0;">
+									<div class="tpd-faq-content" style="display:none; padding:18px 20px; background:#ffffff; font-size:13.5px; color:#2d3748; line-height:1.7; border-top:1px solid #e7e3db;">
 										<?php echo wpautop( isset( $f['answer'] ) ? $f['answer'] : '' ); ?>
 									</div>
 								</div>
 							<?php endforeach; ?>
 						</div>
 					<?php else : ?>
-						<div style="text-align:center; padding:36px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
-							<i class="fa-regular fa-circle-question" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i>
+						<div style="text-align:center; padding:36px; background:#f3f4ee; border:1px dashed #d6d1c7; border-radius:10px; color:#6b7280;">
+							<i class="fa-regular fa-circle-question" style="font-size:32px; color:#9ca3af; margin-bottom:8px; display:block;"></i>
 							<p style="margin:0; font-size:13.5px;"><?php esc_html_e( 'No FAQs published for this supplier yet.', 'tpd-tool' ); ?></p>
 						</div>
 					<?php endif; ?>
@@ -769,23 +769,23 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 			<!-- TAB 5: PHOTO GALLERY -->
 			<div id="pub-gallery" class="tpd-pub-panel" style="display:none;">
-				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-					<h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#0f172a;">
+				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+					<h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#111827;">
 						<i class="fa-solid fa-images text-blue"></i> <?php esc_html_e( 'Showcase Photo Gallery', 'tpd-tool' ); ?>
 					</h3>
-					<p style="margin:0 0 24px; font-size:13px; color:#64748b;"><?php esc_html_e( 'Explore high-resolution fleet, resort, cabin, suite, dining, and destination photos.', 'tpd-tool' ); ?></p>
+					<p style="margin:0 0 24px; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Explore high-resolution fleet, resort, cabin, suite, dining, and destination photos.', 'tpd-tool' ); ?></p>
 
 					<?php if ( ! empty( $gallery ) ) : ?>
 						<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:16px;">
 							<?php foreach ( $gallery as $g_url ) : ?>
-								<div class="tpd-pub-gallery-card" style="border-radius:10px; overflow:hidden; aspect-ratio:4/3; background:#e2e8f0; box-shadow:0 2px 6px rgba(0,0,0,0.06); cursor:pointer;" onclick="window.open('<?php echo esc_url( $g_url ); ?>', '_blank');">
+								<div class="tpd-pub-gallery-card" style="border-radius:10px; overflow:hidden; aspect-ratio:4/3; background:#e7e3db; box-shadow:0 2px 6px rgba(0,0,0,0.06); cursor:pointer;" onclick="window.open('<?php echo esc_url( $g_url ); ?>', '_blank');">
 									<img src="<?php echo esc_url( $g_url ); ?>" alt="Showcase Photo" style="width:100%; height:100%; object-fit:cover; transition:transform 0.3s ease;">
 								</div>
 							<?php endforeach; ?>
 						</div>
 					<?php else : ?>
-						<div style="text-align:center; padding:36px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
-							<i class="fa-regular fa-images" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i>
+						<div style="text-align:center; padding:36px; background:#f3f4ee; border:1px dashed #d6d1c7; border-radius:10px; color:#6b7280;">
+							<i class="fa-regular fa-images" style="font-size:32px; color:#9ca3af; margin-bottom:8px; display:block;"></i>
 							<p style="margin:0; font-size:13.5px;"><?php esc_html_e( 'No photo gallery items published yet.', 'tpd-tool' ); ?></p>
 						</div>
 					<?php endif; ?>
@@ -794,16 +794,16 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 			<!-- TAB 6: VIDEOS -->
 			<div id="pub-videos" class="tpd-pub-panel" style="display:none;">
-				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-					<h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#0f172a;">
+				<div class="tpd-card-box" style="background:#ffffff; border:1px solid #e7e3db; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+					<h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#111827;">
 						<i class="fa-solid fa-video text-red"></i> <?php esc_html_e( 'Showcase Videos & Recorded Webinars', 'tpd-tool' ); ?>
 					</h3>
-					<p style="margin:0 0 24px; font-size:13px; color:#64748b;"><?php esc_html_e( 'Watch official brand trailers, cabin and resort walkthroughs, and recorded advisor training webinars.', 'tpd-tool' ); ?></p>
+					<p style="margin:0 0 24px; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Watch official brand trailers, cabin and resort walkthroughs, and recorded advisor training webinars.', 'tpd-tool' ); ?></p>
 
 					<!-- Featured Main Showcase Video -->
 					<?php if ( $embed_main_video ) : ?>
 						<div style="margin-bottom:32px;">
-							<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#0f172a;"><i class="fa-solid fa-play text-red"></i> <?php esc_html_e( 'Featured Brand Video', 'tpd-tool' ); ?></h4>
+							<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#111827;"><i class="fa-solid fa-play text-red"></i> <?php esc_html_e( 'Featured Brand Video', 'tpd-tool' ); ?></h4>
 							<div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.1); background:#000;">
 								<iframe src="<?php echo esc_url( $embed_main_video ); ?>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute; top:0; left:0; width:100%; height:100%;"></iframe>
 							</div>
@@ -812,29 +812,29 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 
 					<!-- Additional Videos / Webinars -->
 					<?php if ( ! empty( $videos ) ) : ?>
-						<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#0f172a;"><i class="fa-solid fa-film text-purple"></i> <?php esc_html_e( 'Webinar Replays & Walkthroughs', 'tpd-tool' ); ?></h4>
+						<h4 style="margin:0 0 14px; font-size:15px; font-weight:800; color:#111827;"><i class="fa-solid fa-film text-purple"></i> <?php esc_html_e( 'Webinar Replays & Walkthroughs', 'tpd-tool' ); ?></h4>
 						<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:20px;">
 							<?php foreach ( $videos as $v ) :
 								$v_embed = tpd_get_video_embed_url( isset( $v['video_url'] ) ? $v['video_url'] : '' );
 							?>
-								<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">
+								<div style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:12px; overflow:hidden;">
 									<?php if ( $v_embed ) : ?>
 										<div style="position:relative; padding-bottom:56.25%; height:0; background:#000;">
 											<iframe src="<?php echo esc_url( $v_embed ); ?>" frameborder="0" allowfullscreen style="position:absolute; top:0; left:0; width:100%; height:100%;"></iframe>
 										</div>
 									<?php endif; ?>
 									<div style="padding:14px;">
-										<h5 style="margin:0 0 4px; font-size:14px; font-weight:800; color:#0f172a;"><?php echo esc_html( isset( $v['title'] ) ? $v['title'] : 'Video' ); ?></h5>
+										<h5 style="margin:0 0 4px; font-size:14px; font-weight:800; color:#111827;"><?php echo esc_html( isset( $v['title'] ) ? $v['title'] : 'Video' ); ?></h5>
 										<?php if ( ! empty( $v['description'] ) ) : ?>
-											<p style="margin:0; font-size:12px; color:#64748b;"><?php echo esc_html( $v['description'] ); ?></p>
+											<p style="margin:0; font-size:12px; color:#6b7280;"><?php echo esc_html( $v['description'] ); ?></p>
 										<?php endif; ?>
 									</div>
 								</div>
 							<?php endforeach; ?>
 						</div>
 					<?php elseif ( ! $embed_main_video ) : ?>
-						<div style="text-align:center; padding:36px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
-							<i class="fa-solid fa-video" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i>
+						<div style="text-align:center; padding:36px; background:#f3f4ee; border:1px dashed #d6d1c7; border-radius:10px; color:#6b7280;">
+							<i class="fa-solid fa-video" style="font-size:32px; color:#9ca3af; margin-bottom:8px; display:block;"></i>
 							<p style="margin:0; font-size:13.5px;"><?php esc_html_e( 'No videos or webinars published yet.', 'tpd-tool' ); ?></p>
 						</div>
 					<?php endif; ?>
@@ -859,12 +859,12 @@ if ( class_exists( 'TPD_Tool_Analytics' ) ) {
 				tabs.forEach(function(t) {
 					t.classList.remove('active');
 					t.style.borderBottom = 'none';
-					t.style.color = '#64748b';
+					t.style.color = '#6b7280';
 					t.style.fontWeight = '600';
 				});
 				this.classList.add('active');
-				this.style.borderBottom = '3px solid #00798c';
-				this.style.color = '#0f172a';
+				this.style.borderBottom = '3px solid #236a7f';
+				this.style.color = '#111827';
 				this.style.fontWeight = '700';
 
 				panels.forEach(function(p) {

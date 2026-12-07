@@ -48,7 +48,7 @@ if ( $is_standalone ) {
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title><?php esc_html_e( 'Super Admin Portal | Travel Advisor Resource Center', 'tpd-tool' ); ?></title>
 		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+		<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 		<?php wp_head(); ?>
 	</head>
@@ -59,7 +59,7 @@ if ( $is_standalone ) {
 
 <!-- Scoped Super Admin Executive Stylesheet -->
 <style>
-	@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+	@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Open+Sans:wght@400;500;600;700;800&display=swap');
 	@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css');
 
 	:root {
@@ -73,7 +73,7 @@ if ( $is_standalone ) {
 		--tarc-warm-sand:       #eee4db;
 		--tarc-soft-peach:      #f0d1bd;
 		--tarc-font-heading:    'Playfair Display', Georgia, serif;
-		--tarc-font-body:       'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+		--tarc-font-body:       'Open Sans', system-ui, -apple-system, sans-serif;
 	}
 
 	body.tpd-executive-admin-body {

@@ -195,9 +195,9 @@ class TPD_Tool_Events {
 			<div class="tpd-event-card-media" style="background-image: url('<?php echo esc_url( $ev['image_url'] ); ?>');">
 				<div class="tpd-event-card-gradient"></div>
 				<?php if ( $badge_label ) : ?>
-					<span style="position:absolute; top:10px; left:10px; z-index:2; background:#00798c; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:4px; text-transform:uppercase;"><?php echo esc_html( $badge_label ); ?></span>
+					<span style="position:absolute; top:10px; left:10px; z-index:2; background:#236a7f; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:4px; text-transform:uppercase;"><?php echo esc_html( $badge_label ); ?></span>
 				<?php elseif ( ! empty( $ev['featured'] ) ) : ?>
-					<span style="position:absolute; top:10px; left:10px; z-index:2; background:#f59e0b; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:4px; text-transform:uppercase;"><i class="fa-solid fa-star"></i> <?php esc_html_e( 'Featured', 'tpd-tool' ); ?></span>
+					<span style="position:absolute; top:10px; left:10px; z-index:2; background:#c98a62; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:4px; text-transform:uppercase;"><i class="fa-solid fa-star"></i> <?php esc_html_e( 'Featured', 'tpd-tool' ); ?></span>
 				<?php endif; ?>
 				<?php if ( $is_registered ) : ?>
 					<span style="position:absolute; top:10px; right:10px; z-index:2; background:#059669; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:4px;"><i class="fa-solid fa-check"></i> <?php esc_html_e( 'Registered', 'tpd-tool' ); ?></span>
@@ -284,10 +284,10 @@ class TPD_Tool_Events {
 			<?php endif; ?>
 
 			<?php if ( empty( $events ) ) : ?>
-				<div class="tpd-empty-state-box" style="text-align:center; padding:40px 24px; background:#ffffff; border:1.5px dashed #cbd5e1; border-radius:14px;">
-					<i class="fa-regular fa-calendar-days" style="font-size:32px; color:#94a3b8; margin-bottom:10px; display:block;"></i>
-					<h4 style="margin:0 0 6px; font-size:16px; font-weight:700; color:#0f172a;"><?php esc_html_e( 'No Upcoming Events Scheduled', 'tpd-tool' ); ?></h4>
-					<p style="margin:0; font-size:13px; color:#64748b;"><?php esc_html_e( 'New partner webinars, trade conferences, and live summits will appear here once published.', 'tpd-tool' ); ?></p>
+				<div class="tpd-empty-state-box" style="text-align:center; padding:40px 24px; background:#ffffff; border:1.5px dashed #d6d1c7; border-radius:14px;">
+					<i class="fa-regular fa-calendar-days" style="font-size:32px; color:#9ca3af; margin-bottom:10px; display:block;"></i>
+					<h4 style="margin:0 0 6px; font-size:16px; font-weight:700; color:#111827;"><?php esc_html_e( 'No Upcoming Events Scheduled', 'tpd-tool' ); ?></h4>
+					<p style="margin:0; font-size:13px; color:#6b7280;"><?php esc_html_e( 'New partner webinars, trade conferences, and live summits will appear here once published.', 'tpd-tool' ); ?></p>
 				</div>
 			<?php else : ?>
 				<div class="tpd-events-grid" style="grid-template-columns: repeat(<?php echo (int) $columns; ?>, 1fr);">
@@ -352,39 +352,39 @@ class TPD_Tool_Events {
 		?>
 		<div class="tpd-events-hub" id="tpd-events-hub-root" data-events="<?php echo esc_attr( wp_json_encode( $cal_payload ) ); ?>">
 			<!-- Hub Mode Tabs & Filter -->
-			<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; border-bottom:1.5px solid #e2e8f0; padding-bottom:12px;">
+			<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; border-bottom:1.5px solid #e7e3db; padding-bottom:12px;">
 				<div class="tpd-events-mode-tabs" style="display:flex; gap:8px; flex-wrap:wrap;">
-					<button type="button" class="tpd-btn tpd-btn-sm tpd-events-mode-btn active" data-ev-mode="all" style="background:#00798c; color:#fff; border:none; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer;">
+					<button type="button" class="tpd-btn tpd-btn-sm tpd-events-mode-btn active" data-ev-mode="all" style="background:#236a7f; color:#fff; border:none; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer;">
 						<i class="fa-solid fa-layer-group"></i> <?php esc_html_e( 'All Upcoming', 'tpd-tool' ); ?> (<?php echo count( $all_events ); ?>)
 					</button>
-					<button type="button" class="tpd-btn tpd-btn-sm tpd-events-mode-btn" data-ev-mode="featured" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer;">
+					<button type="button" class="tpd-btn tpd-btn-sm tpd-events-mode-btn" data-ev-mode="featured" style="background:#eeece4; color:#2d3748; border:1px solid #d6d1c7; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer;">
 						<i class="fa-solid fa-star text-gold"></i> <?php esc_html_e( 'Featured Events', 'tpd-tool' ); ?> (<?php echo count( $featured_events ); ?>)
 					</button>
-					<button type="button" class="tpd-btn tpd-btn-sm tpd-events-mode-btn" data-ev-mode="popular" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer;">
-						<i class="fa-solid fa-fire" style="color:#ea580c;"></i> <?php esc_html_e( 'Popular Events', 'tpd-tool' ); ?>
+					<button type="button" class="tpd-btn tpd-btn-sm tpd-events-mode-btn" data-ev-mode="popular" style="background:#eeece4; color:#2d3748; border:1px solid #d6d1c7; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer;">
+						<i class="fa-solid fa-fire" style="color:#b8754c;"></i> <?php esc_html_e( 'Popular Events', 'tpd-tool' ); ?>
 					</button>
-					<button type="button" class="tpd-btn tpd-btn-sm tpd-events-mode-btn" data-ev-mode="calendar" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer;">
+					<button type="button" class="tpd-btn tpd-btn-sm tpd-events-mode-btn" data-ev-mode="calendar" style="background:#eeece4; color:#2d3748; border:1px solid #d6d1c7; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer;">
 						<i class="fa-regular fa-calendar"></i> <?php esc_html_e( 'Events Calendar', 'tpd-tool' ); ?>
 					</button>
 				</div>
 
-				<div class="tpd-ss-input-wrap" style="min-width:220px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">
+				<div class="tpd-ss-input-wrap" style="min-width:220px; background:#f3f4ee; border:1px solid #d6d1c7; border-radius:8px;">
 					<i class="fa-solid fa-magnifying-glass"></i>
 					<input type="text" id="tpd-events-hub-search" placeholder="<?php esc_attr_e( 'Filter events or cities...', 'tpd-tool' ); ?>">
 				</div>
 			</div>
 
 			<?php if ( empty( $all_events ) ) : ?>
-				<div class="tpd-empty-state-box" style="text-align:center; padding:44px 24px; background:#ffffff; border:1.5px dashed #cbd5e1; border-radius:14px;">
-					<i class="fa-regular fa-calendar-days" style="font-size:32px; color:#94a3b8; margin-bottom:10px; display:block;"></i>
-					<h4 style="margin:0 0 6px; font-size:16px; font-weight:700; color:#0f172a;"><?php esc_html_e( 'No Upcoming Events Scheduled', 'tpd-tool' ); ?></h4>
-					<p style="margin:0; font-size:13px; color:#64748b;"><?php esc_html_e( 'New trade conferences, partner webinars, and summits published by Admin will appear here.', 'tpd-tool' ); ?></p>
+				<div class="tpd-empty-state-box" style="text-align:center; padding:44px 24px; background:#ffffff; border:1.5px dashed #d6d1c7; border-radius:14px;">
+					<i class="fa-regular fa-calendar-days" style="font-size:32px; color:#9ca3af; margin-bottom:10px; display:block;"></i>
+					<h4 style="margin:0 0 6px; font-size:16px; font-weight:700; color:#111827;"><?php esc_html_e( 'No Upcoming Events Scheduled', 'tpd-tool' ); ?></h4>
+					<p style="margin:0; font-size:13px; color:#6b7280;"><?php esc_html_e( 'New trade conferences, partner webinars, and summits published by Admin will appear here.', 'tpd-tool' ); ?></p>
 				</div>
 			<?php else : ?>
 				<!-- SECTION: FEATURED EVENTS -->
 				<div class="tpd-ev-hub-section" data-ev-section="featured" style="margin-bottom:26px;">
-					<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#013243; display:flex; align-items:center; gap:8px;">
-						<i class="fa-solid fa-star" style="color:#f59e0b;"></i> <?php esc_html_e( 'Featured Events', 'tpd-tool' ); ?>
+					<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#1e5d6f; display:flex; align-items:center; gap:8px;">
+						<i class="fa-solid fa-star" style="color:#c98a62;"></i> <?php esc_html_e( 'Featured Events', 'tpd-tool' ); ?>
 					</h4>
 					<div class="tpd-events-grid" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
 						<?php foreach ( $featured_events as $ev ) : ?>
@@ -395,8 +395,8 @@ class TPD_Tool_Events {
 
 				<!-- SECTION: POPULAR EVENTS -->
 				<div class="tpd-ev-hub-section" data-ev-section="popular" style="margin-bottom:26px;">
-					<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#013243; display:flex; align-items:center; gap:8px;">
-						<i class="fa-solid fa-fire" style="color:#ea580c;"></i> <?php esc_html_e( 'Popular Events', 'tpd-tool' ); ?>
+					<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#1e5d6f; display:flex; align-items:center; gap:8px;">
+						<i class="fa-solid fa-fire" style="color:#b8754c;"></i> <?php esc_html_e( 'Popular Events', 'tpd-tool' ); ?>
 					</h4>
 					<div class="tpd-events-grid" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
 						<?php foreach ( $popular_events as $ev ) : ?>
@@ -412,8 +412,8 @@ class TPD_Tool_Events {
 
 				<!-- SECTION: ALL UPCOMING EVENTS -->
 				<div class="tpd-ev-hub-section" data-ev-section="all" style="margin-bottom:20px;">
-					<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#013243; display:flex; align-items:center; gap:8px;">
-						<i class="fa-regular fa-calendar-check" style="color:#00798c;"></i> <?php esc_html_e( 'All Upcoming Events', 'tpd-tool' ); ?>
+					<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#1e5d6f; display:flex; align-items:center; gap:8px;">
+						<i class="fa-regular fa-calendar-check" style="color:#236a7f;"></i> <?php esc_html_e( 'All Upcoming Events', 'tpd-tool' ); ?>
 					</h4>
 					<div class="tpd-events-grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
 						<?php foreach ( $all_events as $ev ) : ?>
@@ -424,15 +424,15 @@ class TPD_Tool_Events {
 
 				<!-- SECTION: INTERACTIVE MONTHLY EVENTS CALENDAR -->
 				<div class="tpd-ev-hub-section" data-ev-section="calendar" style="display:none;">
-					<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; background:#f8fafc; padding:12px 16px; border-radius:10px; border:1px solid #e2e8f0;">
+					<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; background:#f3f4ee; padding:12px 16px; border-radius:10px; border:1px solid #e7e3db;">
 						<div style="display:flex; gap:8px; align-items:center;">
 							<button type="button" id="tpd-cal-prev-month" class="tpd-btn tpd-btn-sm tpd-btn-outline" style="padding:5px 10px;"><i class="fa-solid fa-chevron-left"></i></button>
-							<strong id="tpd-cal-month-title" style="min-width:160px; text-align:center; font-size:15px; color:#013243;"></strong>
+							<strong id="tpd-cal-month-title" style="min-width:160px; text-align:center; font-size:15px; color:#1e5d6f;"></strong>
 							<button type="button" id="tpd-cal-next-month" class="tpd-btn tpd-btn-sm tpd-btn-outline" style="padding:5px 10px;"><i class="fa-solid fa-chevron-right"></i></button>
 						</div>
-						<button type="button" id="tpd-cal-today-btn" class="tpd-btn tpd-btn-sm" style="background:#00798c; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-weight:700;"><?php esc_html_e( 'Today / Next Event', 'tpd-tool' ); ?></button>
+						<button type="button" id="tpd-cal-today-btn" class="tpd-btn tpd-btn-sm" style="background:#236a7f; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-weight:700;"><?php esc_html_e( 'Today / Next Event', 'tpd-tool' ); ?></button>
 					</div>
-					<div id="tpd-events-calendar-grid" style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;"></div>
+					<div id="tpd-events-calendar-grid" style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); border:1px solid #d6d1c7; border-radius:10px; overflow:hidden; background:#fff;"></div>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -474,30 +474,30 @@ class TPD_Tool_Events {
 
 		ob_start();
 		?>
-		<div class="tpd-single-event-meta-card" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:22px; margin-bottom:22px;">
+		<div class="tpd-single-event-meta-card" style="background:#f3f4ee; border:1px solid #d6d1c7; border-radius:14px; padding:22px; margin-bottom:22px;">
 			<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-				<span style="background:#e0f2fe; color:#0369a1; font-size:12px; font-weight:700; padding:4px 10px; border-radius:99px;"><?php echo esc_html( $series ); ?></span>
+				<span style="background:#e8f0f3; color:#236a7f; font-size:12px; font-weight:700; padding:4px 10px; border-radius:99px;"><?php echo esc_html( $series ); ?></span>
 				<?php if ( $is_reg ) : ?>
 					<span style="background:#dcfce7; color:#15803d; font-size:12px; font-weight:700; padding:4px 10px; border-radius:99px;"><i class="fa-solid fa-check"></i> <?php esc_html_e( 'Registered', 'tpd-tool' ); ?></span>
 				<?php endif; ?>
 			</div>
 			<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:18px;">
-				<div><small style="display:block; color:#64748b; font-weight:700;"><?php esc_html_e( 'DATE', 'tpd-tool' ); ?></small><strong><?php echo esc_html( self::format_event_date( $start_iso ) . ( $end_iso !== $start_iso ? ' – ' . self::format_event_date( $end_iso ) : '' ) ); ?></strong></div>
-				<div><small style="display:block; color:#64748b; font-weight:700;"><?php esc_html_e( 'TIME', 'tpd-tool' ); ?></small><strong><?php echo esc_html( $time ); ?></strong></div>
-				<div><small style="display:block; color:#64748b; font-weight:700;"><?php esc_html_e( 'LOCATION', 'tpd-tool' ); ?></small><strong><?php echo esc_html( $location ); ?></strong></div>
+				<div><small style="display:block; color:#6b7280; font-weight:700;"><?php esc_html_e( 'DATE', 'tpd-tool' ); ?></small><strong><?php echo esc_html( self::format_event_date( $start_iso ) . ( $end_iso !== $start_iso ? ' – ' . self::format_event_date( $end_iso ) : '' ) ); ?></strong></div>
+				<div><small style="display:block; color:#6b7280; font-weight:700;"><?php esc_html_e( 'TIME', 'tpd-tool' ); ?></small><strong><?php echo esc_html( $time ); ?></strong></div>
+				<div><small style="display:block; color:#6b7280; font-weight:700;"><?php esc_html_e( 'LOCATION', 'tpd-tool' ); ?></small><strong><?php echo esc_html( $location ); ?></strong></div>
 			</div>
 			<div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
 				<?php if ( $uid ) : ?>
-					<button type="button" class="tpd-btn tpd-btn-primary tpd-single-event-register-btn" data-event-id="<?php echo esc_attr( $pid ); ?>" data-ext-url="<?php echo esc_url( $ext_url && '#' !== $ext_url ? $ext_url : '' ); ?>" style="background:#00798c; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:700; cursor:pointer;">
+					<button type="button" class="tpd-btn tpd-btn-primary tpd-single-event-register-btn" data-event-id="<?php echo esc_attr( $pid ); ?>" data-ext-url="<?php echo esc_url( $ext_url && '#' !== $ext_url ? $ext_url : '' ); ?>" style="background:#236a7f; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:700; cursor:pointer;">
 						<i class="fa-solid fa-ticket"></i> <?php echo $is_reg ? esc_html__( 'Registered', 'tpd-tool' ) : esc_html__( 'Register Now', 'tpd-tool' ); ?>
 					</button>
 				<?php elseif ( $ext_url && '#' !== $ext_url ) : ?>
-					<a href="<?php echo esc_url( $ext_url ); ?>" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-primary" style="background:#00798c; color:#fff; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-ticket"></i> <?php esc_html_e( 'Register Now', 'tpd-tool' ); ?></a>
+					<a href="<?php echo esc_url( $ext_url ); ?>" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-primary" style="background:#236a7f; color:#fff; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-ticket"></i> <?php esc_html_e( 'Register Now', 'tpd-tool' ); ?></a>
 				<?php endif; ?>
-				<a href="<?php echo esc_url( $gcal_url ); ?>" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-outline" style="border:1px solid #00798c; color:#00798c; background:#fff; padding:9px 16px; border-radius:8px; font-weight:700; text-decoration:none;">
+				<a href="<?php echo esc_url( $gcal_url ); ?>" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-outline" style="border:1px solid #236a7f; color:#236a7f; background:#fff; padding:9px 16px; border-radius:8px; font-weight:700; text-decoration:none;">
 					<i class="fa-regular fa-calendar-plus"></i> <?php esc_html_e( 'Add to Google Calendar', 'tpd-tool' ); ?>
 				</a>
-				<button type="button" class="tpd-btn tpd-btn-outline tpd-download-ics-btn" data-title="<?php echo esc_attr( $ev_data['title'] ); ?>" data-start-iso="<?php echo esc_attr( $start_iso ); ?>" data-end-iso="<?php echo esc_attr( $end_iso ); ?>" data-loc="<?php echo esc_attr( $location ); ?>" data-desc="<?php echo esc_attr( $ev_data['details'] ); ?>" style="border:1px solid #cbd5e1; background:#fff; color:#0f172a; padding:9px 16px; border-radius:8px; font-weight:700; cursor:pointer;">
+				<button type="button" class="tpd-btn tpd-btn-outline tpd-download-ics-btn" data-title="<?php echo esc_attr( $ev_data['title'] ); ?>" data-start-iso="<?php echo esc_attr( $start_iso ); ?>" data-end-iso="<?php echo esc_attr( $end_iso ); ?>" data-loc="<?php echo esc_attr( $location ); ?>" data-desc="<?php echo esc_attr( $ev_data['details'] ); ?>" style="border:1px solid #d6d1c7; background:#fff; color:#111827; padding:9px 16px; border-radius:8px; font-weight:700; cursor:pointer;">
 					<i class="fa-solid fa-download"></i> <?php esc_html_e( 'Download .ICS', 'tpd-tool' ); ?>
 				</button>
 			</div>

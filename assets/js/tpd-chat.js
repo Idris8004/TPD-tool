@@ -31,9 +31,9 @@
 			if (!$s.length) return;
 
 			if (!messages || !messages.length) {
-				var emptyHtml = '<div class="tpd-chat-empty-state" style="text-align:center; padding:48px 20px; color:#64748b;">' +
-					'<i class="fa-regular fa-paper-plane" style="font-size:32px; color:#94a3b8; margin-bottom:10px; display:block;"></i>' +
-					'<strong style="color:#0b1526; display:block; margin-bottom:4px;">Start a conversation with ' + $('<div>').text(partnerName || 'Partner').html() + '</strong>' +
+				var emptyHtml = '<div class="tpd-chat-empty-state" style="text-align:center; padding:48px 20px; color:#6b7280;">' +
+					'<i class="fa-regular fa-paper-plane" style="font-size:32px; color:#9ca3af; margin-bottom:10px; display:block;"></i>' +
+					'<strong style="color:#1e5d6f; display:block; margin-bottom:4px;">Start a conversation with ' + $('<div>').text(partnerName || 'Partner').html() + '</strong>' +
 					'<span style="font-size:12.5px;">Messages are saved directly to your portal inbox and trigger an instant email alert to the recipient.</span>' +
 					'</div>';
 				$s.html(emptyHtml);
@@ -115,8 +115,8 @@
 				borderLeftColor: 'transparent'
 			});
 			$item.addClass('active').css({
-				background: '#eff6ff',
-				borderLeftColor: '#2563eb'
+				background: '#eef4f6',
+				borderLeftColor: '#236a7f'
 			});
 			$item.find('.tpd-unread-dot').remove();
 

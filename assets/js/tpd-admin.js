@@ -137,30 +137,30 @@
 						var d = res.data;
 						var isSupplier = (d.role === 'supplier');
 						var html = '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13.5px;">' +
-							'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Full Name:</strong><br>' + (d.display_name || (d.first_name + ' ' + d.last_name)) + '</div>' +
-							'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Username:</strong><br>@' + (d.username || '—') + '</div>' +
-							'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Email Address:</strong><br>' + (d.email || '—') + '</div>' +
-							'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Phone Number:</strong><br>' + (d.phone || '—') + '</div>';
+							'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Full Name:</strong><br>' + (d.display_name || (d.first_name + ' ' + d.last_name)) + '</div>' +
+							'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Username:</strong><br>@' + (d.username || '—') + '</div>' +
+							'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Email Address:</strong><br>' + (d.email || '—') + '</div>' +
+							'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Phone Number:</strong><br>' + (d.phone || '—') + '</div>';
 
 						if (isSupplier) {
-							html += '<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Supplier / Company Name:</strong><br>' + (d.company_name || '—') + '</div>' +
-								'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Position / Title:</strong><br>' + (d.position_title || '—') + '</div>' +
-								'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Country:</strong><br>' + (d.country || '—') + '</div>';
+							html += '<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Supplier / Company Name:</strong><br>' + (d.company_name || '—') + '</div>' +
+								'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Position / Title:</strong><br>' + (d.position_title || '—') + '</div>' +
+								'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Country:</strong><br>' + (d.country || '—') + '</div>';
 						} else {
-							html += '<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Agency Name:</strong><br>' + (d.agency_name || '—') + '</div>' +
-								'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Location:</strong><br>' + (d.location || '—') + '</div>' +
-								'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Consortia / Host Agency:</strong><br>' + ((d.consortia || '—') + ' / ' + (d.host_agency || '—')) + '</div>' +
-								'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Certifications (CLIA / IATA):</strong><br>' + ((d.clia_num || '—') + ' / ' + (d.iata_num || '—')) + '</div>';
+							html += '<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Agency Name:</strong><br>' + (d.agency_name || '—') + '</div>' +
+								'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Location:</strong><br>' + (d.location || '—') + '</div>' +
+								'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Consortia / Host Agency:</strong><br>' + ((d.consortia || '—') + ' / ' + (d.host_agency || '—')) + '</div>' +
+								'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Certifications (CLIA / IATA):</strong><br>' + ((d.clia_num || '—') + ' / ' + (d.iata_num || '—')) + '</div>';
 						}
 
-						html += '<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Membership Plan:</strong><br><span style="text-transform:uppercase; font-weight:800; color:#164e87;">' + (d.tier || 'basic') + '</span> (' + (d.status || 'active') + ')</div>' +
-							'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"><strong>Registered Date:</strong><br>' + (d.registered || '—') + '</div>' +
+						html += '<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Membership Plan:</strong><br><span style="text-transform:uppercase; font-weight:800; color:#236a7f;">' + (d.tier || 'basic') + '</span> (' + (d.status || 'active') + ')</div>' +
+							'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Registered Date:</strong><br>' + (d.registered || '—') + '</div>' +
 						'</div>';
 
 						if (d.post_id) {
-							html += '<div style="margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">' +
-								'<span style="font-size:12.5px; color:#64748b;">Paired Directory CPT Post ID: <strong>#' + d.post_id + '</strong></span>' +
-								'<a href="/wp-admin/post.php?post=' + d.post_id + '&action=edit" target="_blank" class="tpd-btn tpd-btn-xs tpd-btn-darkblue" style="background:#164e87; color:#fff; text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Edit Full Post in WP Admin</a>' +
+							html += '<div style="margin-top:16px; padding-top:12px; border-top:1px solid #e7e3db; display:flex; justify-content:space-between; align-items:center;">' +
+								'<span style="font-size:12.5px; color:#6b7280;">Paired Directory CPT Post ID: <strong>#' + d.post_id + '</strong></span>' +
+								'<a href="/wp-admin/post.php?post=' + d.post_id + '&action=edit" target="_blank" class="tpd-btn tpd-btn-xs tpd-btn-darkblue" style="background:#236a7f; color:#fff; text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Edit Full Post in WP Admin</a>' +
 							'</div>';
 						}
 						$('#tpd-view-modal-body').html(html);
@@ -488,9 +488,9 @@
 				success: function(res) {
 					if (res && res.success) {
 						if (res.data.featured === 'yes') {
-							$btn.css({ background: '#fef3c7', color: '#b45309' }).html('<i class="fa-solid fa-star"></i> Featured Spotlight');
+							$btn.css({ background: '#f6e3d6', color: '#9a5b3a' }).html('<i class="fa-solid fa-star"></i> Featured Spotlight');
 						} else {
-							$btn.css({ background: '#f1f5f9', color: '#64748b' }).html('<i class="fa-solid fa-star"></i> Standard');
+							$btn.css({ background: '#eeece4', color: '#6b7280' }).html('<i class="fa-solid fa-star"></i> Standard');
 						}
 						showAdminToast(res.data.message);
 					}
@@ -524,7 +524,7 @@
 				success: function(res) {
 					if (res && res.success) {
 						$statusBadge.text(decision + 'd');
-						$row.find('.tpd-claim-action-btn').parent().html('<span style="font-size:12px; color:#64748b;">Reviewed</span>');
+						$row.find('.tpd-claim-action-btn').parent().html('<span style="font-size:12px; color:#6b7280;">Reviewed</span>');
 						showAdminToast(res.data.message);
 					} else {
 						showAdminError((res && res.data && res.data.message) ? res.data.message : 'Failed to process claim.');
@@ -1052,7 +1052,7 @@
 						if (res.data.remote_version) {
 							var rv = String(res.data.remote_version);
 							var label = /^\d/.test(rv) ? ('Remote Version: v' + rv) : rv;
-							$('#tpd-updater-remote-status').empty().append($('<span style="color:#00798c; font-weight:700;"></span>').text(label));
+							$('#tpd-updater-remote-status').empty().append($('<span style="color:#236a7f; font-weight:700;"></span>').text(label));
 						}
 					} else {
 						showAdminError((res && res.data && res.data.message) ? res.data.message : 'Failed to save token.');
@@ -1122,7 +1122,7 @@
 				position: 'fixed',
 				bottom: '24px',
 				right: '24px',
-				background: '#0b1526',
+				background: '#1e5d6f',
 				color: '#ffffff',
 				padding: '12px 20px',
 				borderRadius: '10px',

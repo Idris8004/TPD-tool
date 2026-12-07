@@ -5,9 +5,9 @@
 
 .tpd-chat-messenger-box {
 	background: #ffffff;
-	border: 1px solid #e2e8f0;
+	border: 1px solid #e7e3db;
 	border-radius: 14px;
-	box-shadow: 0 4px 20px -2px rgba(11, 21, 38, 0.06);
+	box-shadow: 0 4px 20px -2px rgba(21, 65, 79, 0.06);
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -19,7 +19,7 @@
 .tpd-cmb-header {
 	padding: 16px 22px;
 	background: #ffffff;
-	border-bottom: 1px solid #f1f5f9;
+	border-bottom: 1px solid #eeece4;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -42,7 +42,7 @@
 	height: 44px;
 	border-radius: 50%;
 	object-fit: cover;
-	border: 2px solid #e2e8f0;
+	border: 2px solid #e7e3db;
 }
 
 .tpd-online-dot {
@@ -60,12 +60,12 @@
 	margin: 0;
 	font-size: 15px;
 	font-weight: 700;
-	color: #0f172a;
+	color: #111827;
 }
 
 .tpd-cmb-status {
 	font-size: 12px;
-	color: #64748b;
+	color: #6b7280;
 	display: flex;
 	align-items: center;
 	gap: 6px;
@@ -81,7 +81,7 @@
 	flex: 1;
 	padding: 24px;
 	overflow-y: auto;
-	background: #f8fafc;
+	background: #f3f4ee;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -92,7 +92,7 @@
 }
 
 .tpd-cmb-stream::-webkit-scrollbar-thumb {
-	background-color: #cbd5e1;
+	background-color: #d6d1c7;
 	border-radius: 4px;
 }
 
@@ -115,8 +115,8 @@
 .tpd-bubble-inbound {
 	align-self: flex-start;
 	background: #ffffff;
-	border: 1px solid #e2e8f0;
-	color: #1e293b;
+	border: 1px solid #e7e3db;
+	color: #2d3748;
 	border-bottom-left-radius: 4px;
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
@@ -124,17 +124,17 @@
 .tpd-bubble-inbound .tpd-cb-sender {
 	font-size: 11.5px;
 	font-weight: 700;
-	color: #2563eb;
+	color: #236a7f;
 	margin-bottom: 5px;
 }
 
 /* Outbound (Sent) */
 .tpd-bubble-outbound {
 	align-self: flex-end;
-	background: linear-gradient(135deg, #0b1526 0%, #1e3a8a 100%);
+	background: linear-gradient(135deg, #1e5d6f 0%, #15414f 100%);
 	color: #ffffff;
 	border-bottom-right-radius: 4px;
-	box-shadow: 0 4px 12px rgba(11, 21, 38, 0.12);
+	box-shadow: 0 4px 12px rgba(21, 65, 79, 0.12);
 }
 
 .tpd-bubble-outbound .tpd-cb-sender {
@@ -153,18 +153,18 @@
 }
 
 .tpd-bubble-inbound .tpd-cb-time {
-	color: #64748b;
+	color: #6b7280;
 }
 
 .tpd-bubble-outbound .tpd-cb-time {
-	color: #cbd5e1;
+	color: #d6d1c7;
 }
 
 /* Footer / Composer */
 .tpd-cmb-footer {
 	padding: 16px 20px;
 	background: #ffffff;
-	border-top: 1px solid #e2e8f0;
+	border-top: 1px solid #e7e3db;
 }
 
 .tpd-guest-fields-row {
@@ -182,7 +182,7 @@
 
 .tpd-chat-textarea {
 	flex: 1;
-	border: 1px solid #cbd5e1;
+	border: 1px solid #d6d1c7;
 	border-radius: 12px;
 	padding: 12px 14px;
 	font-family: inherit;
@@ -195,8 +195,8 @@
 }
 
 .tpd-chat-textarea:focus {
-	border-color: #2563eb;
-	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+	border-color: #236a7f;
+	box-shadow: 0 0 0 3px rgba(35, 106, 127, 0.12);
 }
 
 .tpd-chat-send-btn {
@@ -207,7 +207,7 @@
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	background: #0b1526;
+	background: #1e5d6f;
 	color: #ffffff;
 	border: none;
 	cursor: pointer;
@@ -215,7 +215,7 @@
 }
 
 .tpd-chat-send-btn:hover {
-	background: #1e3a8a;
+	background: #15414f;
 	transform: translateY(-1px);
 }
 
@@ -227,21 +227,21 @@
 .tpd-chat-alert-note {
 	margin: 8px 0 0;
 	font-size: 11.5px;
-	color: #64748b;
+	color: #6b7280;
 	display: flex;
 	align-items: center;
 	gap: 6px;
 }
 
 .tpd-chat-alert-note i {
-	color: #d97706;
+	color: #b8754c;
 }
 
 /* Chat Drawer / Modal */
 .tpd-chat-modal-backdrop {
 	position: fixed;
 	inset: 0;
-	background: rgba(11, 21, 38, 0.5);
+	background: rgba(21, 65, 79, 0.5);
 	backdrop-filter: blur(4px);
 	z-index: 99999;
 	display: flex;
@@ -264,7 +264,7 @@
 	position: absolute;
 	top: 14px;
 	right: 16px;
-	background: #f1f5f9;
+	background: #eeece4;
 	border: none;
 	width: 32px;
 	height: 32px;
@@ -273,7 +273,7 @@
 	align-items: center;
 	justify-content: center;
 	cursor: pointer;
-	color: #64748b;
+	color: #6b7280;
 	transition: background 0.15s, color 0.15s;
 	z-index: 10;
 }

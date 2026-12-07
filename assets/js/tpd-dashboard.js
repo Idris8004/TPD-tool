@@ -146,7 +146,7 @@
 					$(this).css({ 'border-color': '#ef4444', 'border-bottom-color': '#ef4444' });
 					if (!firstInvalid) firstInvalid = $(this);
 				} else {
-					$(this).css({ 'border-color': '#cbd5e1', 'border-bottom-color': '#334155' });
+					$(this).css({ 'border-color': '#d6d1c7', 'border-bottom-color': '#2d3748' });
 				}
 			});
 
@@ -206,8 +206,8 @@
 		$(document).on('click', '.tpd-acct-nav-item[data-sec]', function(e) {
 			e.preventDefault();
 			var sec = $(this).data('sec');
-			$('.tpd-acct-nav-item').removeClass('active').css({ 'color': '#475569', 'border-bottom': 'none', 'font-weight': '600' });
-			$(this).addClass('active').css({ 'color': '#00798c', 'border-bottom': '2.5px solid #00798c', 'font-weight': '700' });
+			$('.tpd-acct-nav-item').removeClass('active').css({ 'color': '#4b5563', 'border-bottom': 'none', 'font-weight': '600' });
+			$(this).addClass('active').css({ 'color': '#236a7f', 'border-bottom': '2.5px solid #236a7f', 'font-weight': '700' });
 
 			if (sec === 'all') {
 				$('.tpd-acct-section').show();
@@ -231,7 +231,7 @@
 				$('#tpd-preview-banner').attr('src', url);
 				$('#tpd_banner_url').val(url);
 				$('.tpd-preset-banner-tile').css('border-color', 'transparent');
-				$(this).closest('.tpd-preset-banner-tile').css('border-color', '#00798c');
+				$(this).closest('.tpd-preset-banner-tile').css('border-color', '#236a7f');
 				showToast('<i class="fa-regular fa-image"></i> Preset banner selected! Click Submit to save.');
 			}
 		});
@@ -348,22 +348,22 @@
 			var notes = $(this).data('notes') || 'No additional notes provided.';
 
 			var html = '<div style="display:flex; flex-direction:column; gap:14px;">' +
-				'<div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">' +
-					'<h4 style="margin:0 0 4px; color:#013243; font-size:16px;">' + name + '</h4>' +
-					'<div style="font-size:12.5px; color:#475569;">' +
+				'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;">' +
+					'<h4 style="margin:0 0 4px; color:#1e5d6f; font-size:16px;">' + name + '</h4>' +
+					'<div style="font-size:12.5px; color:#4b5563;">' +
 						'<div><i class="fa-regular fa-envelope text-blue"></i> ' + email + '</div>' +
 						(phone !== 'N/A' ? '<div style="margin-top:2px;"><i class="fa-solid fa-phone text-blue"></i> ' + phone + '</div>' : '') +
 					'</div>' +
 				'</div>' +
 				'<div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-size:13px;">' +
-					'<div><strong style="color:#013243; display:block;">Destination:</strong> <span>' + dest + '</span></div>' +
-					'<div><strong style="color:#013243; display:block;">Travel Dates:</strong> <span>' + dates + '</span></div>' +
-					'<div><strong style="color:#013243; display:block;">Passengers:</strong> <span>' + pax + ' Guest(s)</span></div>' +
-					'<div><strong style="color:#013243; display:block;">Estimated Budget:</strong> <span style="color:#00798c; font-weight:700;">' + budget + '</span></div>' +
+					'<div><strong style="color:#1e5d6f; display:block;">Destination:</strong> <span>' + dest + '</span></div>' +
+					'<div><strong style="color:#1e5d6f; display:block;">Travel Dates:</strong> <span>' + dates + '</span></div>' +
+					'<div><strong style="color:#1e5d6f; display:block;">Passengers:</strong> <span>' + pax + ' Guest(s)</span></div>' +
+					'<div><strong style="color:#1e5d6f; display:block;">Estimated Budget:</strong> <span style="color:#236a7f; font-weight:700;">' + budget + '</span></div>' +
 				'</div>' +
 				'<div>' +
-					'<strong style="color:#013243; display:block; margin-bottom:4px; font-size:13px;">Trip Details & Special Requests:</strong>' +
-					'<p style="margin:0; font-size:13px; line-height:1.5; color:#334155; background:#f1f5f9; padding:12px; border-radius:8px; white-space:pre-wrap;">' + notes + '</p>' +
+					'<strong style="color:#1e5d6f; display:block; margin-bottom:4px; font-size:13px;">Trip Details & Special Requests:</strong>' +
+					'<p style="margin:0; font-size:13px; line-height:1.5; color:#2d3748; background:#eeece4; padding:12px; border-radius:8px; white-space:pre-wrap;">' + notes + '</p>' +
 				'</div>' +
 				(email !== 'N/A' ? '<div style="margin-top:4px;"><a href="mailto:' + email + '?subject=' + encodeURIComponent('Your Trip Inquiry to ' + dest) + '" class="tpd-btn tpd-btn-sm tpd-btn-primary" style="display:inline-block; text-decoration:none;"><i class="fa-solid fa-reply"></i> Reply via Email</a></div>' : '') +
 			'</div>';
@@ -506,12 +506,12 @@
 									$(this).remove();
 									if (!$('.tpd-saved-supplier-card').length) {
 										$('.tpd-saved-suppliers-grid').replaceWith(
-											'<div class="tpd-empty-state-box" style="text-align:center; padding:48px 24px; background:#ffffff; border:1.5px dashed #cbd5e1; border-radius:14px; margin-top:8px;">' +
-												'<div style="width:64px; height:64px; border-radius:50%; background:#f0f9ff; color:#0284c7; display:inline-flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:16px;">' +
+											'<div class="tpd-empty-state-box" style="text-align:center; padding:48px 24px; background:#ffffff; border:1.5px dashed #d6d1c7; border-radius:14px; margin-top:8px;">' +
+												'<div style="width:64px; height:64px; border-radius:50%; background:#eef4f6; color:#236a7f; display:inline-flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:16px;">' +
 													'<i class="fa-regular fa-bookmark"></i>' +
 												'</div>' +
-												'<h4 style="margin:0 0 8px; font-size:18px; font-weight:700; color:#0f172a;">No Saved Suppliers Yet</h4>' +
-												'<p style="margin:0 0 20px; font-size:13.5px; color:#64748b; max-width:440px; margin-left:auto; margin-right:auto; line-height:1.5;">' +
+												'<h4 style="margin:0 0 8px; font-size:18px; font-weight:700; color:#111827;">No Saved Suppliers Yet</h4>' +
+												'<p style="margin:0 0 20px; font-size:13.5px; color:#6b7280; max-width:440px; margin-left:auto; margin-right:auto; line-height:1.5;">' +
 													'Bookmark preferred supplier partners while browsing the directory to save them here for fast 1-click access and direct communication.' +
 												'</p>' +
 												'<a href="#tpd-view-suppliers" class="tpd-btn tpd-btn-sm tpd-btn-darkblue tpd-tab-link" data-view="suppliers" style="padding:10px 22px; font-weight:700; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;">' +
@@ -1105,7 +1105,7 @@
 				}
 			});
 			if (!exists) {
-				var pillHtml = '<span class="tpd-dest-pill" style="display:inline-flex; align-items:center; gap:6px; background:#00798c; color:#ffffff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:6px;">' +
+				var pillHtml = '<span class="tpd-dest-pill" style="display:inline-flex; align-items:center; gap:6px; background:#236a7f; color:#ffffff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:6px;">' +
 					'<span>' + destName + '</span>' +
 					'<button type="button" class="tpd-remove-dest-pill" data-dest="' + destName + '" style="background:none; border:none; color:#ffffff; font-size:11px; cursor:pointer; padding:0; line-height:1;" title="Remove">&times;</button>' +
 					'<input type="hidden" name="destinations[]" value="' + destName + '">' +
@@ -1305,15 +1305,15 @@
 		// Repeater Add / Remove Events
 		$(document).on('click', '#tpd-btn-add-conference', function(e) {
 			e.preventDefault();
-			var rowHtml = '<div class="tpd-repeater-row tpd-conf-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px;">' +
+			var rowHtml = '<div class="tpd-repeater-row tpd-conf-row" style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px;">' +
 				'<div style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:10px; align-items:center;">' +
 					'<input type="text" class="tpd-input tpd-input-sm conf-name" placeholder="Conference / Event Title *">' +
 					'<div style="display:flex; flex-direction:column;">' +
-						'<span style="font-size:10.5px; color:#64748b; font-weight:700; margin-bottom:2px;">Start Date</span>' +
+						'<span style="font-size:10.5px; color:#6b7280; font-weight:700; margin-bottom:2px;">Start Date</span>' +
 						'<input type="date" class="tpd-input tpd-input-sm conf-start-date" title="Start Date">' +
 					'</div>' +
 					'<div style="display:flex; flex-direction:column;">' +
-						'<span style="font-size:10.5px; color:#64748b; font-weight:700; margin-bottom:2px;">End Date</span>' +
+						'<span style="font-size:10.5px; color:#6b7280; font-weight:700; margin-bottom:2px;">End Date</span>' +
 						'<input type="date" class="tpd-input tpd-input-sm conf-end-date" title="End Date">' +
 					'</div>' +
 					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-danger tpd-remove-repeater-row" style="background:#fee2e2; color:#dc2626; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;" title="Remove conference"><i class="fa-solid fa-trash-can"></i></button>' +
@@ -1335,7 +1335,7 @@
 
 		$(document).on('click', '#tpd-btn-add-resource', function(e) {
 			e.preventDefault();
-			var rowHtml = '<div class="tpd-repeater-row tpd-res-row" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px; display:grid; grid-template-columns: 2fr 1.5fr 2fr 2fr auto; gap:10px; align-items:center;">' +
+			var rowHtml = '<div class="tpd-repeater-row tpd-res-row" style="background:#ffffff; border:1px solid #e7e3db; border-radius:10px; padding:14px; display:grid; grid-template-columns: 2fr 1.5fr 2fr 2fr auto; gap:10px; align-items:center;">' +
 				'<input type="text" class="tpd-input tpd-input-sm res-title" placeholder="Resource Title (e.g. 2026 Fleet Brochure)">' +
 				'<select class="tpd-select tpd-input-sm res-category">' +
 					'<option value="Brochure">Brochure</option>' +
@@ -1358,7 +1358,7 @@
 			if (!file) return;
 			var fileName = file.name.replace(/\.[^/.]+$/, "");
 			uploadMediaFile(file, function(url) {
-				var rowHtml = '<div class="tpd-repeater-row tpd-res-row" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px; display:grid; grid-template-columns: 2fr 1.5fr 2fr 2fr auto; gap:10px; align-items:center;">' +
+				var rowHtml = '<div class="tpd-repeater-row tpd-res-row" style="background:#ffffff; border:1px solid #e7e3db; border-radius:10px; padding:14px; display:grid; grid-template-columns: 2fr 1.5fr 2fr 2fr auto; gap:10px; align-items:center;">' +
 					'<input type="text" class="tpd-input tpd-input-sm res-title" placeholder="Resource Title" value="' + fileName + '">' +
 					'<select class="tpd-select tpd-input-sm res-category">' +
 						'<option value="Brochure" selected>Brochure</option>' +
@@ -1381,13 +1381,13 @@
 
 		$(document).on('click', '#tpd-btn-add-faq', function(e) {
 			e.preventDefault();
-			var rowHtml = '<div class="tpd-repeater-row tpd-faq-row" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">' +
+			var rowHtml = '<div class="tpd-repeater-row tpd-faq-row" style="background:#ffffff; border:1px solid #e7e3db; border-radius:10px; padding:14px;">' +
 				'<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
-					'<label style="font-weight:700; font-size:13px; color:#1e293b;"><i class="fa-solid fa-circle-question text-blue"></i> Question:</label>' +
+					'<label style="font-weight:700; font-size:13px; color:#2d3748;"><i class="fa-solid fa-circle-question text-blue"></i> Question:</label>' +
 					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-danger tpd-remove-repeater-row" style="background:#fee2e2; color:#dc2626; border:none; padding:4px 8px; border-radius:6px; cursor:pointer;" title="Remove FAQ"><i class="fa-solid fa-trash-can"></i> Remove</button>' +
 				'</div>' +
 				'<input type="text" class="tpd-input tpd-input-sm faq-question mb-2" placeholder="e.g. What is your advisor commission payment schedule?" style="width:100%;">' +
-				'<label style="font-weight:700; font-size:12.5px; color:#475569; display:block; margin-bottom:4px;">Answer:</label>' +
+				'<label style="font-weight:700; font-size:12.5px; color:#4b5563; display:block; margin-bottom:4px;">Answer:</label>' +
 				'<textarea class="tpd-textarea faq-answer" rows="2" placeholder="e.g. Commissions are paid bi-weekly upon receipt of final client payment..." style="width:100%; font-size:12.5px;"></textarea>' +
 			'</div>';
 			$('#tpd-faqs-container').append(rowHtml);
@@ -1396,7 +1396,7 @@
 
 		$(document).on('click', '#tpd-btn-add-video', function(e) {
 			e.preventDefault();
-			var rowHtml = '<div class="tpd-repeater-row tpd-vid-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; display:grid; grid-template-columns: 2fr 3fr 2fr auto; gap:10px; align-items:center;">' +
+			var rowHtml = '<div class="tpd-repeater-row tpd-vid-row" style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:8px; padding:12px; display:grid; grid-template-columns: 2fr 3fr 2fr auto; gap:10px; align-items:center;">' +
 				'<input type="text" class="tpd-input tpd-input-sm vid-title" placeholder="Video Title (e.g. 2026 Fleet Walkthrough)">' +
 				'<input type="url" class="tpd-input tpd-input-sm vid-url" placeholder="YouTube or Vimeo URL">' +
 				'<input type="text" class="tpd-input tpd-input-sm vid-desc" placeholder="Brief note / duration">' +
@@ -1625,15 +1625,15 @@
 						if (d.conferences && d.conferences.length) {
 							$.each(d.conferences, function(i, c) {
 								var cTitle = c.title || c.name || '';
-								var rowHtml = '<div class="tpd-repeater-row tpd-conf-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px;">' +
+								var rowHtml = '<div class="tpd-repeater-row tpd-conf-row" style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px;">' +
 									'<div style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:10px; align-items:center;">' +
 										'<input type="text" class="tpd-input tpd-input-sm conf-name" placeholder="Conference / Event Title *" value="' + cTitle + '">' +
 										'<div style="display:flex; flex-direction:column;">' +
-											'<span style="font-size:10.5px; color:#64748b; font-weight:700; margin-bottom:2px;">Start Date</span>' +
+											'<span style="font-size:10.5px; color:#6b7280; font-weight:700; margin-bottom:2px;">Start Date</span>' +
 											'<input type="date" class="tpd-input tpd-input-sm conf-start-date" value="' + (c.start_date || '') + '" title="Start Date">' +
 										'</div>' +
 										'<div style="display:flex; flex-direction:column;">' +
-											'<span style="font-size:10.5px; color:#64748b; font-weight:700; margin-bottom:2px;">End Date</span>' +
+											'<span style="font-size:10.5px; color:#6b7280; font-weight:700; margin-bottom:2px;">End Date</span>' +
 											'<input type="date" class="tpd-input tpd-input-sm conf-end-date" value="' + (c.end_date || '') + '" title="End Date">' +
 										'</div>' +
 										'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-danger tpd-remove-repeater-row" style="background:#fee2e2; color:#dc2626; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;" title="Remove conference"><i class="fa-solid fa-trash-can"></i></button>' +
@@ -1658,7 +1658,7 @@
 						$resContainer.empty();
 						if (d.resources && d.resources.length) {
 							$.each(d.resources, function(i, r) {
-								var rowHtml = '<div class="tpd-repeater-row tpd-res-row" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px; display:grid; grid-template-columns: 2fr 1.5fr 2fr 2fr auto; gap:10px; align-items:center;">' +
+								var rowHtml = '<div class="tpd-repeater-row tpd-res-row" style="background:#ffffff; border:1px solid #e7e3db; border-radius:10px; padding:14px; display:grid; grid-template-columns: 2fr 1.5fr 2fr 2fr auto; gap:10px; align-items:center;">' +
 									'<input type="text" class="tpd-input tpd-input-sm res-title" placeholder="Resource Title" value="' + (r.title || '') + '">' +
 									'<select class="tpd-select tpd-input-sm res-category">' +
 										'<option value="Brochure"' + (r.category === 'Brochure' ? ' selected' : '') + '>Brochure</option>' +
@@ -1681,13 +1681,13 @@
 						$faqContainer.empty();
 						if (d.faqs && d.faqs.length) {
 							$.each(d.faqs, function(i, f) {
-								var rowHtml = '<div class="tpd-repeater-row tpd-faq-row" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">' +
+								var rowHtml = '<div class="tpd-repeater-row tpd-faq-row" style="background:#ffffff; border:1px solid #e7e3db; border-radius:10px; padding:14px;">' +
 									'<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
-										'<label style="font-weight:700; font-size:13px; color:#1e293b;"><i class="fa-solid fa-circle-question text-blue"></i> Question:</label>' +
+										'<label style="font-weight:700; font-size:13px; color:#2d3748;"><i class="fa-solid fa-circle-question text-blue"></i> Question:</label>' +
 										'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-danger tpd-remove-repeater-row" style="background:#fee2e2; color:#dc2626; border:none; padding:4px 8px; border-radius:6px; cursor:pointer;" title="Remove FAQ"><i class="fa-solid fa-trash-can"></i> Remove</button>' +
 									'</div>' +
 									'<input type="text" class="tpd-input tpd-input-sm faq-question mb-2" placeholder="e.g. Question" value="' + (f.question || '') + '" style="width:100%;">' +
-									'<label style="font-weight:700; font-size:12.5px; color:#475569; display:block; margin-bottom:4px;">Answer:</label>' +
+									'<label style="font-weight:700; font-size:12.5px; color:#4b5563; display:block; margin-bottom:4px;">Answer:</label>' +
 									'<textarea class="tpd-textarea faq-answer" rows="2" placeholder="e.g. Answer" style="width:100%; font-size:12.5px;">' + (f.answer || '') + '</textarea>' +
 								'</div>';
 								$faqContainer.append(rowHtml);
@@ -1699,7 +1699,7 @@
 						$vidContainer.empty();
 						if (d.videos && d.videos.length) {
 							$.each(d.videos, function(i, v) {
-								var rowHtml = '<div class="tpd-repeater-row tpd-vid-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; display:grid; grid-template-columns: 2fr 3fr 2fr auto; gap:10px; align-items:center;">' +
+								var rowHtml = '<div class="tpd-repeater-row tpd-vid-row" style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:8px; padding:12px; display:grid; grid-template-columns: 2fr 3fr 2fr auto; gap:10px; align-items:center;">' +
 									'<input type="text" class="tpd-input tpd-input-sm vid-title" placeholder="Video Title" value="' + (v.title || '') + '">' +
 									'<input type="url" class="tpd-input tpd-input-sm vid-url" placeholder="YouTube or Vimeo URL" value="' + (v.video_url || '') + '">' +
 									'<input type="text" class="tpd-input tpd-input-sm vid-desc" placeholder="Brief note / duration" value="' + (v.description || '') + '">' +
@@ -1738,7 +1738,7 @@
 
 						// Highlight active row in table
 						$('#tpd-supp-listings-tbody tr').css('background', '');
-						$('#tpd-listing-row-' + d.listing_id).css('background', '#f0f9ff');
+						$('#tpd-listing-row-' + d.listing_id).css('background', '#eef4f6');
 
 						$('#tpd-supp-claim-section').slideUp(200);
 						$('#tpd-supp-manage-section').slideDown(250);
@@ -1823,12 +1823,12 @@
 			var $btn = $form.find('#tpd-btn-upgrade-plan');
 
 			$form.find('.tpd-tier-option').css({
-				'border-color': '#e2e8f0',
+				'border-color': '#e7e3db',
 				'background': '#fff'
 			});
 			$selectedOption.css({
-				'border-color': '#2563eb',
-				'background': '#f8fbff'
+				'border-color': '#236a7f',
+				'background': '#f7f9fa'
 			});
 
 			if (selectedTier === currentTier) {
@@ -1990,8 +1990,8 @@
 		$(document).on('click', '.tpd-tab-btn[data-target]', function(e) {
 			e.preventDefault();
 			var target = $(this).data('target');
-			$('.tpd-tab-btn[data-target]').removeClass('active').css({ 'color': '#64748b', 'border-bottom': 'none', 'font-weight': '600' });
-			$(this).addClass('active').css({ 'color': '#0b1526', 'border-bottom': '3px solid #2563eb', 'font-weight': '700' });
+			$('.tpd-tab-btn[data-target]').removeClass('active').css({ 'color': '#6b7280', 'border-bottom': 'none', 'font-weight': '600' });
+			$(this).addClass('active').css({ 'color': '#1e5d6f', 'border-bottom': '3px solid #236a7f', 'font-weight': '700' });
 
 			$('.tpd-editor-panel').hide();
 			$('#' + target).fadeIn(200);
@@ -2030,11 +2030,11 @@
 					$btn.prop('disabled', false).text('Save Team Member');
 					if (res.success) {
 						var initial = name.charAt(0).toUpperCase();
-						var newRepHtml = '<div class="tpd-team-card" style="display:flex; align-items:center; gap:12px; padding:12px; background:#fff; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:10px;">' +
-							'<div style="width:40px; height:40px; border-radius:50%; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700;">' + initial + '</div>' +
+						var newRepHtml = '<div class="tpd-team-card" style="display:flex; align-items:center; gap:12px; padding:12px; background:#fff; border:1px solid #e7e3db; border-radius:10px; margin-bottom:10px;">' +
+							'<div style="width:40px; height:40px; border-radius:50%; background:#236a7f; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700;">' + initial + '</div>' +
 							'<div style="flex:1;">' +
 								'<h5 style="margin:0; font-size:13.5px; font-weight:700;">' + name + '</h5>' +
-								'<p style="margin:0; font-size:12px; color:#64748b;">' + (title || 'Sales Representative') + ' · ' + email + (phone ? ' · ' + phone : '') + '</p>' +
+								'<p style="margin:0; font-size:12px; color:#6b7280;">' + (title || 'Sales Representative') + ' · ' + email + (phone ? ' · ' + phone : '') + '</p>' +
 							'</div>' +
 							'<span class="text-green" style="font-size:12px; font-weight:700;"><i class="fa-solid fa-circle"></i> Active</span>' +
 						'</div>';
@@ -2254,7 +2254,7 @@
 				position: 'fixed',
 				bottom: '24px',
 				right: '24px',
-				background: '#0b1526',
+				background: '#1e5d6f',
 				color: '#ffffff',
 				padding: '12px 20px',
 				borderRadius: '10px',
@@ -2313,13 +2313,13 @@
 			var isReg = String(ev.registered) === '1';
 			var extUrl = (ev.link && ev.link !== '#' && ev.link !== ev.permalink) ? ev.link : '';
 			var regLabel = isReg ? '<i class="fa-solid fa-check"></i> Registered' : '<i class="fa-solid fa-ticket"></i> Register Now';
-			var regBtn = '<button type="button" class="tpd-btn tpd-btn-primary tpd-event-modal-register" data-event-id="' + escHtml(ev.id) + '" data-ext-url="' + escHtml(extUrl) + '" ' + (isReg && !extUrl ? 'disabled' : '') + ' style="background:#00798c;border-color:#00798c;color:#fff;padding:9px 18px;border-radius:8px;font-weight:700;cursor:pointer;">' + regLabel + '</button>';
+			var regBtn = '<button type="button" class="tpd-btn tpd-btn-primary tpd-event-modal-register" data-event-id="' + escHtml(ev.id) + '" data-ext-url="' + escHtml(extUrl) + '" ' + (isReg && !extUrl ? 'disabled' : '') + ' style="background:#236a7f;border-color:#236a7f;color:#fff;padding:9px 18px;border-radius:8px;font-weight:700;cursor:pointer;">' + regLabel + '</button>';
 			var gcalBtn = ev.gcal
-				? '<a href="' + escHtml(ev.gcal) + '" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-outline" style="border:1px solid #00798c;color:#00798c;background:#fff;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:12.5px;"><i class="fa-regular fa-calendar-plus"></i> Google Calendar</a>'
+				? '<a href="' + escHtml(ev.gcal) + '" target="_blank" rel="noopener noreferrer" class="tpd-btn tpd-btn-outline" style="border:1px solid #236a7f;color:#236a7f;background:#fff;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:12.5px;"><i class="fa-regular fa-calendar-plus"></i> Google Calendar</a>'
 				: '';
-			var icsBtn = '<button type="button" class="tpd-btn tpd-btn-outline tpd-download-ics-btn" data-title="' + escHtml(ev.title) + '" data-start-iso="' + escHtml(ev.start_iso) + '" data-end-iso="' + escHtml(ev.end_iso) + '" data-loc="' + escHtml(ev.loc) + '" data-desc="' + escHtml(ev.desc) + '" style="border:1px solid #cbd5e1;background:#fff;color:#0f172a;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12.5px;"><i class="fa-solid fa-download"></i> Add (.ICS)</button>';
+			var icsBtn = '<button type="button" class="tpd-btn tpd-btn-outline tpd-download-ics-btn" data-title="' + escHtml(ev.title) + '" data-start-iso="' + escHtml(ev.start_iso) + '" data-end-iso="' + escHtml(ev.end_iso) + '" data-loc="' + escHtml(ev.loc) + '" data-desc="' + escHtml(ev.desc) + '" style="border:1px solid #d6d1c7;background:#fff;color:#111827;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12.5px;"><i class="fa-solid fa-download"></i> Add (.ICS)</button>';
 			var permaLinkBtn = ev.permalink
-				? '<a href="' + escHtml(ev.permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#00798c;font-size:12.5px;font-weight:700;text-decoration:underline;margin-right:auto;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Full Event Page</a>'
+				? '<a href="' + escHtml(ev.permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#236a7f;font-size:12.5px;font-weight:700;text-decoration:underline;margin-right:auto;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Full Event Page</a>'
 				: '';
 
 			var modalHtml =
@@ -2330,7 +2330,7 @@
 							'<h3>' + escHtml(ev.title || 'Upcoming Event') + '</h3>' +
 						'</div>' +
 						'<div class="tpd-event-modal-content">' +
-							(ev.series ? '<div style="margin-bottom:10px;"><span style="background:#e0f2fe;color:#0369a1;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;">' + escHtml(ev.series) + '</span></div>' : '') +
+							(ev.series ? '<div style="margin-bottom:10px;"><span style="background:#e8f0f3;color:#236a7f;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;">' + escHtml(ev.series) + '</span></div>' : '') +
 							'<div class="tpd-event-modal-meta-grid">' +
 								'<div class="tpd-event-modal-meta-item"><span>Start Date</span><strong>' + escHtml(ev.start || 'TBD') + '</strong></div>' +
 								'<div class="tpd-event-modal-meta-item"><span>End Date</span><strong>' + escHtml(ev.end || 'TBD') + '</strong></div>' +
@@ -2343,7 +2343,7 @@
 								icsBtn +
 								gcalBtn +
 								regBtn +
-								'<button type="button" class="tpd-btn tpd-btn-outline tpd-event-modal-close-btn" style="border:1px solid #cbd5e1;background:#fff;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;">Close</button>' +
+								'<button type="button" class="tpd-btn tpd-btn-outline tpd-event-modal-close-btn" style="border:1px solid #d6d1c7;background:#fff;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;">Close</button>' +
 							'</div>' +
 						'</div>' +
 					'</div>' +
@@ -2456,10 +2456,10 @@
 			var daysInMonth = new Date(calDateState.year, calDateState.month + 1, 0).getDate();
 			var html = '';
 			for (var d = 0; d < 7; d++) {
-				html += '<div style="background:#013243;color:#fff;font-size:11.5px;font-weight:700;padding:8px 6px;text-align:center;">' + dayNames[d] + '</div>';
+				html += '<div style="background:#1e5d6f;color:#fff;font-size:11.5px;font-weight:700;padding:8px 6px;text-align:center;">' + dayNames[d] + '</div>';
 			}
 			for (var blank = 0; blank < firstDay; blank++) {
-				html += '<div style="min-height:92px;background:#f8fafc;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;"></div>';
+				html += '<div style="min-height:92px;background:#f3f4ee;border-top:1px solid #e7e3db;border-right:1px solid #e7e3db;"></div>';
 			}
 			for (var day = 1; day <= daysInMonth; day++) {
 				var mm = String(calDateState.month + 1).padStart(2, '0');
@@ -2468,10 +2468,10 @@
 				var dayEvents = events.filter(function(ev) {
 					return ev.start_iso && ev.end_iso && iso >= ev.start_iso && iso <= ev.end_iso;
 				});
-				html += '<div style="min-height:92px;padding:6px;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;background:#fff;vertical-align:top;">';
-				html += '<div style="font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px;">' + day + '</div>';
+				html += '<div style="min-height:92px;padding:6px;border-top:1px solid #e7e3db;border-right:1px solid #e7e3db;background:#fff;vertical-align:top;">';
+				html += '<div style="font-size:11.5px;font-weight:700;color:#4b5563;margin-bottom:4px;">' + day + '</div>';
 				dayEvents.forEach(function(ev) {
-					html += '<button type="button" class="tpd-cal-event-pill" data-event-id="' + escHtml(ev.id) + '" style="display:block;width:100%;text-align:left;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;border-radius:4px;padding:3px 5px;font-size:10.5px;font-weight:700;margin-bottom:3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + escHtml(ev.title) + '">' + escHtml(ev.title) + '</button>';
+					html += '<button type="button" class="tpd-cal-event-pill" data-event-id="' + escHtml(ev.id) + '" style="display:block;width:100%;text-align:left;background:#e8f0f3;color:#236a7f;border:1px solid #c9dce2;border-radius:4px;padding:3px 5px;font-size:10.5px;font-weight:700;margin-bottom:3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + escHtml(ev.title) + '">' + escHtml(ev.title) + '</button>';
 				});
 				html += '</div>';
 			}
@@ -2481,8 +2481,8 @@
 
 		$(document).on('click', '.tpd-events-mode-btn', function() {
 			var mode = $(this).attr('data-ev-mode');
-			$('.tpd-events-mode-btn').removeClass('active').css({ background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1' });
-			$(this).addClass('active').css({ background: '#00798c', color: '#fff', border: 'none' });
+			$('.tpd-events-mode-btn').removeClass('active').css({ background: '#eeece4', color: '#2d3748', border: '1px solid #d6d1c7' });
+			$(this).addClass('active').css({ background: '#236a7f', color: '#fff', border: 'none' });
 			$('.tpd-ev-hub-section').hide();
 			if (mode === 'all') {
 				$('.tpd-ev-hub-section[data-ev-section="featured"], .tpd-ev-hub-section[data-ev-section="popular"], .tpd-ev-hub-section[data-ev-section="all"]').show();
@@ -2533,11 +2533,11 @@
 				var isMatch = ($b.data('subtab') === subtab);
 				$b.toggleClass('active', isMatch);
 				if (isMatch) {
-					$b.css({ background: '#00798c', color: '#ffffff', borderColor: '#00798c' });
+					$b.css({ background: '#236a7f', color: '#ffffff', borderColor: '#236a7f' });
 					$b.find('.tpd-res-pill-count').css({ background: 'rgba(255,255,255,0.22)', color: '#ffffff' });
 				} else {
-					$b.css({ background: '#f8fafc', color: '#334155', borderColor: '#cbd5e1' });
-					$b.find('.tpd-res-pill-count').css({ background: '#e2e8f0', color: '#0f172a' });
+					$b.css({ background: '#f3f4ee', color: '#2d3748', borderColor: '#d6d1c7' });
+					$b.find('.tpd-res-pill-count').css({ background: '#e7e3db', color: '#111827' });
 				}
 			});
 			$('.tpd-res-pane').hide().removeClass('active');
@@ -2648,6 +2648,10 @@
 					$('#tpd-co-item-title').text(item.item_title);
 					$('#tpd-co-item-desc').text(item.description || '');
 					$('#tpd-co-item-price').text(item.amount <= 0 ? 'Free' : (sym + parseFloat(item.amount).toFixed(2)));
+					// Referral credit: show the price before credit (a coupon's own display handles coupons).
+					if (item.credit_note && item.list_amount && !item.coupon_ok) {
+						$('#tpd-co-item-price').prepend($('<s>').css({ color: '#9ca3af', 'font-weight': 500, 'margin-right': '6px' }).text(sym + parseFloat(item.list_amount).toFixed(2)));
+					}
 
 					$('#tpd_co_item_type').val(item.item_type);
 					$('#tpd_co_item_id').val(item.item_id);
@@ -2911,7 +2915,7 @@
 		// Advisor 12-Tab Repeaters (Promotions, Blogs, Highlight Videos/Albums, FAQs, Group Pages, Custom Links)
 		$(document).on('click', '#tpd-add-adv-promo-btn', function() {
 			$('#tpd-adv-promo-list').append(
-				'<div class="tpd-adv-promo-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; background:#f8fafc;">' +
+				'<div class="tpd-adv-promo-row" style="border:1px solid #e7e3db; border-radius:8px; padding:12px; background:#f3f4ee;">' +
 					'<div class="tpd-form-grid-2"><input type="text" class="tpd-input tpd-adv-promo-title" placeholder="Promotion Title"><input type="text" class="tpd-input tpd-adv-promo-dates" placeholder="Offer Dates"></div>' +
 					'<textarea class="tpd-textarea tpd-adv-promo-details" rows="2" style="margin-top:8px;" placeholder="Offer details..."></textarea>' +
 					'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="margin-top:6px; color:#dc2626;">Remove</button>' +
@@ -2927,7 +2931,7 @@
 				return;
 			}
 			$list.append(
-				'<div class="tpd-adv-blog-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:14px; background:#f8fafc;">' +
+				'<div class="tpd-adv-blog-row" style="border:1px solid #e7e3db; border-radius:8px; padding:14px; background:#f3f4ee;">' +
 					'<input type="text" class="tpd-input tpd-adv-blog-title" placeholder="Blog Post Title" style="margin-bottom:8px;">' +
 					'<textarea class="tpd-textarea tpd-adv-blog-content" rows="3" placeholder="Article content..."></textarea>' +
 					'<input type="text" class="tpd-input tpd-adv-blog-photos" placeholder="Photo URLs (comma-separated) or upload below" style="margin-top:8px;">' +
@@ -2974,7 +2978,7 @@
 				return;
 			}
 			$list.append(
-				'<div class="tpd-adv-hl-album-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; background:#f8fafc;">' +
+				'<div class="tpd-adv-hl-album-row" style="border:1px solid #e7e3db; border-radius:8px; padding:12px; background:#f3f4ee;">' +
 					'<input type="text" class="tpd-input tpd-hl-album-title" placeholder="Album Title" style="margin-bottom:6px;">' +
 					'<input type="text" class="tpd-input tpd-hl-album-photos" placeholder="Image URLs (comma-separated) or upload below">' +
 					'<div style="display:flex; gap:10px; align-items:center; margin-top:6px;"><input type="file" class="tpd-adv-album-photo-upload" accept="image/*" style="font-size:12px;"><button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626; margin-left:auto;">Remove Album</button></div>' +
@@ -2984,7 +2988,7 @@
 
 		$(document).on('click', '#tpd-add-adv-faq-btn', function() {
 			$('#tpd-adv-faq-list').append(
-				'<div class="tpd-adv-faq-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; background:#f8fafc;">' +
+				'<div class="tpd-adv-faq-row" style="border:1px solid #e7e3db; border-radius:8px; padding:12px; background:#f3f4ee;">' +
 					'<input type="text" class="tpd-input tpd-adv-faq-q" placeholder="Question" style="margin-bottom:6px;">' +
 					'<textarea class="tpd-textarea tpd-adv-faq-a" rows="2" placeholder="Answer"></textarea>' +
 					'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline tpd-remove-repeater-row" style="margin-top:6px; color:#dc2626;">Remove</button>' +
@@ -2994,7 +2998,7 @@
 
 		$(document).on('click', '#tpd-add-adv-group-btn', function() {
 			$('#tpd-adv-group-list').append(
-				'<div class="tpd-adv-group-row" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; background:#f8fafc;">' +
+				'<div class="tpd-adv-group-row" style="border:1px solid #e7e3db; border-radius:8px; padding:12px; background:#f3f4ee;">' +
 					'<div class="tpd-form-grid-2"><input type="text" class="tpd-input tpd-gp-title" placeholder="Group Trip Title"><input type="text" class="tpd-input tpd-gp-dest" placeholder="Destination"></div>' +
 					'<input type="text" class="tpd-input tpd-gp-dates" placeholder="Departure / Return Dates" style="margin-top:8px;">' +
 					'<textarea class="tpd-textarea tpd-gp-summary" rows="2" style="margin-top:8px;" placeholder="Itinerary summary..."></textarea>' +
@@ -3086,7 +3090,7 @@
 				return;
 			}
 			$('#tpd-photo-galleries-list').append(
-				'<div class="tpd-pg-row" style="border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#fff;">' +
+				'<div class="tpd-pg-row" style="border:1px solid #d6d1c7; border-radius:8px; padding:12px; background:#fff;">' +
 					'<input type="text" class="tpd-input tpd-input-sm tpd-pg-title" placeholder="Gallery Title" style="margin-bottom:6px;">' +
 					'<input type="text" class="tpd-input tpd-input-sm tpd-pg-photos" placeholder="Comma-separated image URLs or upload below">' +
 					'<div style="display:flex; gap:8px; align-items:center; margin-top:6px;"><input type="file" class="tpd-pg-upload-input" accept="image/*" style="font-size:12px;"><button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row" style="color:#dc2626; margin-left:auto;">Remove Gallery</button></div>' +
@@ -3101,7 +3105,7 @@
 				return;
 			}
 			$('#tpd-supp-news-list').append(
-				'<div class="tpd-supp-news-row" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+				'<div class="tpd-supp-news-row" style="background:#fff; border:1px solid #e7e3db; border-radius:8px; padding:12px;">' +
 					'<div class="tpd-form-grid-2"><input type="text" class="tpd-input tpd-input-sm tpd-sn-title" placeholder="Headline *"><input type="date" class="tpd-input tpd-input-sm tpd-sn-date"></div>' +
 					'<input type="url" class="tpd-input tpd-input-sm tpd-sn-url mt-2" placeholder="Press Release URL (optional)">' +
 					'<textarea class="tpd-textarea tpd-sn-summary mt-2" rows="2" placeholder="News summary..."></textarea>' +
@@ -3117,7 +3121,7 @@
 				return;
 			}
 			$('#tpd-supp-events-list').append(
-				'<div class="tpd-supp-event-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+				'<div class="tpd-supp-event-row" style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:8px; padding:12px;">' +
 					'<div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px;"><input type="text" class="tpd-input tpd-input-sm tpd-se-title" placeholder="Event Title *"><input type="date" class="tpd-input tpd-input-sm tpd-se-start"><input type="date" class="tpd-input tpd-input-sm tpd-se-end"></div>' +
 					'<div class="tpd-form-grid-2 mt-2"><input type="text" class="tpd-input tpd-input-sm tpd-se-location" placeholder="Location or Virtual"><input type="url" class="tpd-input tpd-input-sm tpd-se-url" placeholder="Registration URL"></div>' +
 					'<textarea class="tpd-textarea tpd-se-desc mt-2" rows="2" placeholder="Event description..."></textarea>' +
@@ -3148,7 +3152,7 @@
 				return;
 			}
 			$('#tpd-supp-promotions-list').append(
-				'<div class="tpd-supp-promo-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+				'<div class="tpd-supp-promo-row" style="background:#f3f4ee; border:1px solid #e7e3db; border-radius:8px; padding:12px;">' +
 					'<div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px;"><input type="text" class="tpd-input tpd-input-sm tpd-sp-title-inp" placeholder="Offer Title *"><input type="date" class="tpd-input tpd-input-sm tpd-sp-start"><input type="date" class="tpd-input tpd-input-sm tpd-sp-end"></div>' +
 					'<textarea class="tpd-textarea tpd-sp-details mt-2" rows="2" placeholder="Offer details..."></textarea>' +
 					'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-remove-repeater-row mt-2" style="color:#dc2626;">Remove</button>' +
@@ -3163,7 +3167,7 @@
 				return;
 			}
 			$('#tpd-supp-blogs-list').append(
-				'<div class="tpd-supp-blog-row" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+				'<div class="tpd-supp-blog-row" style="background:#fff; border:1px solid #e7e3db; border-radius:8px; padding:12px;">' +
 					'<input type="text" class="tpd-input tpd-input-sm tpd-sb-title-inp" placeholder="Article Headline *" style="margin-bottom:6px;">' +
 					'<textarea class="tpd-textarea tpd-sb-content" rows="3" placeholder="Article body..."></textarea>' +
 					'<input type="url" class="tpd-input tpd-input-sm tpd-sb-img mt-2" placeholder="Featured Image URL (optional)">' +

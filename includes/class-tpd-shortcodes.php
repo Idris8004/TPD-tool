@@ -99,7 +99,7 @@ class TPD_Tool_Shortcodes {
 			$items = array_filter( array_map( 'trim', explode( ',', $val ) ) );
 			$out   = '<span class="tpd-sc-badges ' . esc_attr( $cls ) . '" style="display:inline-flex; flex-wrap:wrap; gap:6px;">';
 			foreach ( $items as $item ) {
-				$out .= '<span style="background:#e0f2fe; color:#0369a1; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">' . esc_html( $item ) . '</span>';
+				$out .= '<span style="background:#e8f0f3; color:#236a7f; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">' . esc_html( $item ) . '</span>';
 			}
 			$out .= '</span>';
 			return $out;
@@ -265,10 +265,10 @@ class TPD_Tool_Shortcodes {
 					foreach ( $all_avail as $av ) {
 						$avail_hints[] = sprintf( '<code>[tpd_supplier_profile id="%d"]</code> (%s)', $av->ID, esc_html( $av->post_title ) );
 					}
-					$notice_banner = '<div class="tpd-alert" style="margin:16px auto; max-width:1200px; padding:14px 20px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; color:#92400e; font-size:13px; line-height:1.6; font-family:\'Plus Jakarta Sans\',sans-serif;">' .
+					$notice_banner = '<div class="tpd-alert" style="margin:16px auto; max-width:1200px; padding:14px 20px; background:#fbf3ed; border:1px solid #f0d1bd; border-radius:10px; color:#8a4f31; font-size:13px; line-height:1.6; font-family:\'Open Sans\',sans-serif;">' .
 						'<strong><i class="fa-solid fa-circle-info"></i> Notice:</strong> Supplier listing with ID <code>#' . esc_html( $raw_id ) . '</code> was not found. ' .
 						'Displaying preview for <strong>' . esc_html( $target_post->post_title ) . ' (ID: ' . $target_post->ID . ')</strong>.<br>' .
-						( ! empty( $avail_hints ) ? '<span style="font-size:12px; color:#b45309;">Available listings: ' . implode( ', ', $avail_hints ) . '</span>' : '' ) .
+						( ! empty( $avail_hints ) ? '<span style="font-size:12px; color:#9a5b3a;">Available listings: ' . implode( ', ', $avail_hints ) . '</span>' : '' ) .
 						'</div>';
 				}
 			}
@@ -283,10 +283,10 @@ class TPD_Tool_Shortcodes {
 		}
 
 		if ( ! $target_post ) {
-			return '<div class="tpd-alert tpd-alert-info" style="margin:20px auto; max-width:800px; padding:20px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; color:#1e40af; font-size:14px; text-align:center; font-family:\'Plus Jakarta Sans\',sans-serif;">' .
+			return '<div class="tpd-alert tpd-alert-info" style="margin:20px auto; max-width:800px; padding:20px; background:#eef4f6; border:1px solid #c9dce2; border-radius:12px; color:#1e5d6f; font-size:14px; text-align:center; font-family:\'Open Sans\',sans-serif;">' .
 				'<i class="fa-solid fa-circle-info" style="font-size:24px; margin-bottom:8px; display:block;"></i>' .
 				'<strong>' . esc_html__( 'No Supplier Listing Found', 'tpd-tool' ) . '</strong><br>' .
-				'<span style="color:#64748b; font-size:13px;">' . esc_html__( 'Please create a supplier listing in the Supplier Dashboard or verify the listing ID / slug in the shortcode.', 'tpd-tool' ) . '</span>' .
+				'<span style="color:#6b7280; font-size:13px;">' . esc_html__( 'Please create a supplier listing in the Supplier Dashboard or verify the listing ID / slug in the shortcode.', 'tpd-tool' ) . '</span>' .
 				'</div>';
 		}
 
@@ -730,9 +730,9 @@ class TPD_Tool_Shortcodes {
 
 		ob_start();
 		?>
-		<div class="tpd-inquiry-form-card" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:24px; box-shadow:0 4px 14px rgba(0,0,0,0.04); max-width:620px; margin:0 auto;">
-			<h4 style="margin:0 0 8px; font-size:18px; color:#0b1526; font-weight:800;"><i class="fa-solid fa-paper-plane text-gold"></i> <?php echo esc_html( $atts['title'] ); ?></h4>
-			<p style="margin:0 0 16px; font-size:13px; color:#64748b;"><?php esc_html_e( 'Submit your travel dates, preferred destination, and budget directly to this verified travel advisor.', 'tpd-tool' ); ?></p>
+		<div class="tpd-inquiry-form-card" style="background:#ffffff; border:1px solid #e7e3db; border-radius:12px; padding:24px; box-shadow:0 4px 14px rgba(0,0,0,0.04); max-width:620px; margin:0 auto;">
+			<h4 style="margin:0 0 8px; font-size:18px; color:#1e5d6f; font-weight:800;"><i class="fa-solid fa-paper-plane text-gold"></i> <?php echo esc_html( $atts['title'] ); ?></h4>
+			<p style="margin:0 0 16px; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Submit your travel dates, preferred destination, and budget directly to this verified travel advisor.', 'tpd-tool' ); ?></p>
 
 			<form class="tpd-client-inquiry-form" method="post">
 				<input type="hidden" name="action" value="tpd_submit_client_inquiry">
@@ -741,27 +741,27 @@ class TPD_Tool_Shortcodes {
 
 				<div class="tpd-form-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
 					<div>
-						<label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;"><?php esc_html_e( 'Your Name *', 'tpd-tool' ); ?></label>
-						<input type="text" name="traveler_name" required placeholder="Full Name" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+						<label style="display:block; font-size:12px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php esc_html_e( 'Your Name *', 'tpd-tool' ); ?></label>
+						<input type="text" name="traveler_name" required placeholder="Full Name" style="width:100%; padding:10px 12px; border:1px solid #d6d1c7; border-radius:8px; font-size:13px;">
 					</div>
 					<div>
-						<label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;"><?php esc_html_e( 'Your Email *', 'tpd-tool' ); ?></label>
-						<input type="email" name="traveler_email" required placeholder="email@example.com" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+						<label style="display:block; font-size:12px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php esc_html_e( 'Your Email *', 'tpd-tool' ); ?></label>
+						<input type="email" name="traveler_email" required placeholder="email@example.com" style="width:100%; padding:10px 12px; border:1px solid #d6d1c7; border-radius:8px; font-size:13px;">
 					</div>
 				</div>
 
 				<div class="tpd-form-grid-3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:12px;">
 					<div>
-						<label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;"><?php esc_html_e( 'Phone Number', 'tpd-tool' ); ?></label>
-						<input type="tel" name="traveler_phone" placeholder="+1 (555) 000-0000" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+						<label style="display:block; font-size:12px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php esc_html_e( 'Phone Number', 'tpd-tool' ); ?></label>
+						<input type="tel" name="traveler_phone" placeholder="+1 (555) 000-0000" style="width:100%; padding:10px 12px; border:1px solid #d6d1c7; border-radius:8px; font-size:13px;">
 					</div>
 					<div>
-						<label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;"><?php esc_html_e( 'Destination *', 'tpd-tool' ); ?></label>
-						<input type="text" name="destination" required placeholder="e.g. Italy, Caribbean" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+						<label style="display:block; font-size:12px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php esc_html_e( 'Destination *', 'tpd-tool' ); ?></label>
+						<input type="text" name="destination" required placeholder="e.g. Italy, Caribbean" style="width:100%; padding:10px 12px; border:1px solid #d6d1c7; border-radius:8px; font-size:13px;">
 					</div>
 					<div>
-						<label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;"><?php esc_html_e( 'Approx Budget', 'tpd-tool' ); ?></label>
-						<select name="budget" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;">
+						<label style="display:block; font-size:12px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php esc_html_e( 'Approx Budget', 'tpd-tool' ); ?></label>
+						<select name="budget" style="width:100%; padding:10px 12px; border:1px solid #d6d1c7; border-radius:8px; font-size:13px; background:#fff;">
 							<option value="$2,500 - $5,000">$2,500 - $5,000</option>
 							<option value="$5,000 - $10,000" selected>$5,000 - $10,000</option>
 							<option value="$10,000 - $20,000">$10,000 - $20,000</option>
@@ -772,18 +772,18 @@ class TPD_Tool_Shortcodes {
 
 				<div class="tpd-form-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
 					<div>
-						<label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;"><?php esc_html_e( 'Estimated Travel Dates', 'tpd-tool' ); ?></label>
-						<input type="text" name="travel_dates" placeholder="e.g. June 2026 or Spring 2026" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+						<label style="display:block; font-size:12px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php esc_html_e( 'Estimated Travel Dates', 'tpd-tool' ); ?></label>
+						<input type="text" name="travel_dates" placeholder="e.g. June 2026 or Spring 2026" style="width:100%; padding:10px 12px; border:1px solid #d6d1c7; border-radius:8px; font-size:13px;">
 					</div>
 					<div>
-						<label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;"><?php esc_html_e( 'Number of Travelers', 'tpd-tool' ); ?></label>
-						<input type="text" name="passengers" placeholder="e.g. 2 Adults, 2 Kids" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+						<label style="display:block; font-size:12px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php esc_html_e( 'Number of Travelers', 'tpd-tool' ); ?></label>
+						<input type="text" name="passengers" placeholder="e.g. 2 Adults, 2 Kids" style="width:100%; padding:10px 12px; border:1px solid #d6d1c7; border-radius:8px; font-size:13px;">
 					</div>
 				</div>
 
 				<div style="margin-bottom:14px;">
-					<label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;"><?php esc_html_e( 'Trip Details & Requests *', 'tpd-tool' ); ?></label>
-					<textarea name="message" rows="3" required placeholder="Tell the advisor about your dream itinerary, preferences, accommodation style, etc." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
+					<label style="display:block; font-size:12px; font-weight:700; color:#2d3748; margin-bottom:4px;"><?php esc_html_e( 'Trip Details & Requests *', 'tpd-tool' ); ?></label>
+					<textarea name="message" rows="3" required placeholder="Tell the advisor about your dream itinerary, preferences, accommodation style, etc." style="width:100%; padding:10px 12px; border:1px solid #d6d1c7; border-radius:8px; font-size:13px;"></textarea>
 				</div>
 
 				<div class="tpd-inquiry-status" style="display:none; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:12px;"></div>

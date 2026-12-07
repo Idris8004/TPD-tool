@@ -141,7 +141,7 @@ class TPD_Tool_Chat {
 		$partner_role = self::get_user_organization_label( $partner_id );
 		$partner_avatar = get_user_meta( $partner_id, 'tpd_avatar_url', true );
 		if ( empty( $partner_avatar ) ) {
-			$partner_avatar = 'https://ui-avatars.com/api/?name=' . rawurlencode( $partner_name ) . '&background=00798c&color=fff&size=120';
+			$partner_avatar = 'https://ui-avatars.com/api/?name=' . rawurlencode( $partner_name ) . '&background=236a7f&color=fff&size=120';
 		}
 
 		$messages = self::get_thread_messages( $current_user_id, $partner_id );
@@ -320,7 +320,7 @@ class TPD_Tool_Chat {
 				$name       = $other_user->display_name ?: $other_user->user_login;
 				$avatar     = get_user_meta( $other_id, 'tpd_avatar_url', true );
 				if ( empty( $avatar ) ) {
-					$avatar = 'https://ui-avatars.com/api/?name=' . rawurlencode( $name ) . '&background=00798c&color=fff&size=120';
+					$avatar = 'https://ui-avatars.com/api/?name=' . rawurlencode( $name ) . '&background=236a7f&color=fff&size=120';
 				}
 				$ts      = (int) get_post_meta( $m->ID, '_tpd_timestamp', true );
 				$is_read = (int) get_post_meta( $m->ID, '_tpd_is_read', true );
@@ -356,7 +356,7 @@ class TPD_Tool_Chat {
 			$name       = $u->display_name ?: $u->user_login;
 			$avatar     = get_user_meta( $u->ID, 'tpd_avatar_url', true );
 			if ( empty( $avatar ) ) {
-				$avatar = 'https://ui-avatars.com/api/?name=' . rawurlencode( $name ) . '&background=1d4ed8&color=fff&size=120';
+				$avatar = 'https://ui-avatars.com/api/?name=' . rawurlencode( $name ) . '&background=1e5d6f&color=fff&size=120';
 			}
 
 			$contacts[] = array(

@@ -107,7 +107,7 @@
 	// Word-style formatting: font, size, bold/italic/underline/strikethrough,
 	// subscript/superscript, highlight and text colour, clear formatting, plus
 	// headings, lists, alignment, quotes, links, dividers and images.
-	var EDITOR_FONTS = 'Default=inherit;Plus Jakarta Sans=Plus Jakarta Sans,sans-serif;Arial=arial,helvetica,sans-serif;Calibri=calibri,carlito,sans-serif;Georgia=georgia,serif;Playfair Display=Playfair Display,serif;Times New Roman=times new roman,times,serif;Verdana=verdana,geneva,sans-serif;Courier New=courier new,courier,monospace';
+	var EDITOR_FONTS = 'Default=inherit;Open Sans=Open Sans,sans-serif;Arial=arial,helvetica,sans-serif;Calibri=calibri,carlito,sans-serif;Georgia=georgia,serif;Playfair Display=Playfair Display,serif;Times New Roman=times new roman,times,serif;Verdana=verdana,geneva,sans-serif;Courier New=courier new,courier,monospace';
 	var EDITOR_SIZES = '10px 11px 12px 14px 16px 18px 20px 24px 28px 32px 36px';
 	var EDITOR_COLORS = ['0b1526', 'Navy', '164e87', 'Blue', '00798c', 'Teal', '166534', 'Green', 'b45309', 'Amber', 'b91c1c', 'Red', '64748b', 'Grey', '000000', 'Black',
 		'fef08a', 'Yellow highlight', 'bbf7d0', 'Green highlight', 'bae6fd', 'Blue highlight', 'fecaca', 'Pink highlight', 'ffffff', 'White'];
@@ -134,7 +134,7 @@
 				wp_autoresize_on: true,
 				autoresize_min_height: compact ? 90 : 220,
 				height: compact ? 110 : 280,
-				content_style: 'body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1e293b}'
+				content_style: 'body{font-family:"Open Sans",system-ui,sans-serif;font-size:15px;line-height:1.6;color:#2d3748}'
 			},
 			quicktags: true,
 			mediaButtons: !compact
@@ -216,6 +216,7 @@
 			'<div class="tpd-lms-bar"><h3 class="tpd-sa-card-title">Courses</h3>' +
 			'<span class="tpd-lms-bar-actions"><button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="coupons"><i class="fa-solid fa-tag"></i> Coupons</button> ' +
 			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="affiliates"><i class="fa-solid fa-handshake"></i> Affiliates</button> ' +
+			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="referrals"><i class="fa-solid fa-user-group"></i> Referrals</button> ' +
 			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-outline" data-go="proctoring"><i class="fa-solid fa-user-shield"></i> Proctoring' + (state.settings && state.settings.pending_proctor ? ' <span class="tpd-lms-count">' + state.settings.pending_proctor + '</span>' : '') + '</button> ' +
 			'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" id="tpd-lms-new-course"><i class="fa-solid fa-plus"></i> New course</button></span></div>' +
 			(state.courses.length ?
@@ -371,6 +372,76 @@
 			'<p class="tpd-lms-help">Pay affiliates outside TPD (bank transfer, PayPal…), then click “Mark paid” and note how you paid. A refunded order voids its commission automatically.</p></div>';
 
 		$root.html(program + affiliates + commissions);
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* View: member referrals and store credit                             */
+	/* ------------------------------------------------------------------ */
+
+	var CREDIT_STATES = { pending: 'Pending', usable: 'Usable', void: 'Void' };
+	var CREDIT_KINDS = { referral: 'Referral', spend: 'Spent at checkout', adjust: 'Admin adjustment' };
+
+	function showReferrals() {
+		removeEditors();
+		state.view = 'referrals';
+		crumbs([{ label: 'Courses', go: 'list' }, { label: 'Referrals' }]);
+		$root.html('<div class="tpd-sa-card tpd-lms-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading referrals…</div>');
+		api('referral_list').then(renderReferrals, function (msg) { notify(msg, 'error'); showList(); });
+	}
+
+	function creditBadge(r) {
+		return '<span class="tpd-lms-badge ' + (r.state === 'usable' ? 'is-published' : (r.state === 'void' ? 'is-error' : 'is-draft')) + '">' + CREDIT_STATES[r.state] + '</span>';
+	}
+
+	function signedUsd(n) {
+		n = Number(n || 0);
+		return (n < 0 ? '−$' : '+$') + Math.abs(n).toFixed(2);
+	}
+
+	function renderReferrals(data) {
+		var s = data.settings;
+		var program = '<div class="tpd-sa-card"><h3 class="tpd-sa-card-title">Referral program</h3>' +
+			'<p class="tpd-lms-help" style="margin-top:0">Every member gets a referral link. When a friend they referred makes their first paid purchase (a course or a membership), the member earns store credit. Credit comes off their next checkout automatically and is never paid out as cash. Affiliates keep earning cash through their affiliate links instead.</p>' +
+			'<form class="tpd-lms-form" data-form="referral-settings">' +
+			checkbox('enabled', 'Referral program is on', s.enabled, 'When off, member links aren’t tracked, no credit is earned and members don’t see their referral card. Credit already earned can still be spent.') +
+			'<div class="tpd-form-grid-2">' +
+			field('Credit per referred friend ($)', '<input type="number" name="reward" class="tpd-input" required min="0.01" step="0.01" value="' + esc(s.reward) + '">', 'Earned once per friend, on their first paid course or membership. Promo codes don’t affect it.') +
+			field('Usable after (days)', '<input type="number" name="wait_days" class="tpd-input" min="0" max="365" value="' + esc(s.wait_days) + '">', 'Credit is pending until then; a refund in that time cancels it.') +
+			'</div>' +
+			'<p class="tpd-lms-help">Links count for ' + esc(data.tracking) + ' days (set in Affiliates → Link tracking), and the first link a friend clicks wins.</p>' +
+			'<div class="tpd-lms-form-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue"><i class="fa-solid fa-floppy-disk"></i> Save program settings</button></div>' +
+			'</form></div>';
+
+		var linkRows = data.links.map(function (l) {
+			return '<tr><td>' + fmtDate(l.created_at) + '</td><td>' + esc(l.referrer) + '</td><td>' + esc(l.friend) + '</td>' +
+				'<td>' + (l.reward ? '<strong>' + usd(l.reward.amount) + '</strong> ' + creditBadge(l.reward) + (l.reward.state === 'pending' ? '<div class="tpd-lms-muted">Usable from ' + fmtDate(l.reward.available_at) + '</div>' : '') : '<span class="tpd-lms-muted">Not yet: waiting for their first paid purchase</span>') + '</td></tr>';
+		}).join('');
+		var links = '<div class="tpd-sa-card"><h3 class="tpd-sa-card-title">Referred friends</h3>' +
+			(linkRows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Linked</th><th>Referred by</th><th>Friend</th><th>Credit earned</th></tr></thead><tbody>' + linkRows + '</tbody></table></div>' :
+				'<div class="tpd-lms-empty"><i class="fa-solid fa-user-group"></i><p>No referred friends yet.</p></div>') + '</div>';
+
+		var balRows = data.balances.map(function (b) {
+			return '<tr><td><strong>' + esc(b.user) + '</strong><div class="tpd-lms-muted">' + esc(b.email) + '</div></td><td><strong>' + usd(b.balance) + '</strong></td><td>' + usd(b.pending) + '</td></tr>';
+		}).join('');
+		var balances = '<div class="tpd-sa-card"><h3 class="tpd-sa-card-title">Member credit</h3>' +
+			(balRows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Member</th><th>Usable</th><th>Pending</th></tr></thead><tbody>' + balRows + '</tbody></table></div>' :
+				'<div class="tpd-lms-empty"><i class="fa-solid fa-wallet"></i><p>No member has credit yet.</p></div>') +
+			'<form class="tpd-lms-form" data-form="credit-adjust"><h4 class="tpd-sa-card-title" style="font-size:15px;margin-top:18px;">Add or remove credit</h4>' +
+			'<div class="tpd-form-grid-2">' +
+			field('Member’s email or username', '<input type="text" name="user" class="tpd-input" required placeholder="name@agency.com">') +
+			field('Amount ($)', '<input type="number" name="amount" class="tpd-input" required step="0.01" placeholder="20 to add, -20 to remove">', 'Added credit is usable right away.') +
+			'</div>' +
+			field('Reason', '<input type="text" name="note" class="tpd-input" maxlength="255" placeholder="e.g. Goodwill credit for a late refund">') +
+			'<div class="tpd-lms-form-actions"><button type="submit" class="tpd-btn tpd-btn-sm tpd-btn-darkblue"><i class="fa-solid fa-plus-minus"></i> Save credit change</button></div></form></div>';
+
+		var ledgerRows = data.ledger.map(function (r) {
+			return '<tr><td>' + fmtDate(r.created_at) + '</td><td>' + esc(r.user) + '</td><td>' + esc(CREDIT_KINDS[r.kind] || r.kind) + '</td><td><strong>' + signedUsd(r.amount) + '</strong></td><td>' + creditBadge(r) + '</td><td class="tpd-lms-muted">' + esc(r.note) + '</td></tr>';
+		}).join('');
+		var ledger = '<div class="tpd-sa-card"><h3 class="tpd-sa-card-title">Credit history</h3>' +
+			(ledgerRows ? '<div class="tpd-lms-table-wrap"><table class="tpd-lms-table"><thead><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead><tbody>' + ledgerRows + '</tbody></table></div>' :
+				'<div class="tpd-lms-empty"><i class="fa-solid fa-receipt"></i><p>No credit activity yet.</p></div>') + '</div>';
+
+		$root.html(program + links + balances + ledger);
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -1308,6 +1379,7 @@
 				if (go === 'course') openCourse(state.tree.course.id);
 				if (go === 'coupons') showCoupons();
 				if (go === 'affiliates') showAffiliates();
+				if (go === 'referrals') showReferrals();
 				if (go === 'proctoring') showProctoring();
 				if (go === 'students') showStudents();
 				if (go === 'quiz_report') showQuizReport();
@@ -1416,6 +1488,25 @@
 					notify(data.settings.enabled ? 'Saved. The affiliate program is on.' : 'Saved. The affiliate program is off.');
 					renderAffiliates(data);
 				}, function (msg) { busy($b, false); notify(msg, 'error'); });
+			})
+			.on('submit', '[data-form=referral-settings]', function (e) {
+				e.preventDefault();
+				var $f = $(this), $b = $f.find('[type=submit]');
+				busy($b, true);
+				api('referral_settings_save', {
+					enabled: $f.find('[name=enabled]').is(':checked') ? '1' : '0',
+					reward: $f.find('[name=reward]').val(),
+					wait_days: $f.find('[name=wait_days]').val()
+				}).then(function (data) {
+					notify(data.settings.enabled ? 'Saved. The referral program is on.' : 'Saved. The referral program is off.');
+					renderReferrals(data);
+				}, function (msg) { busy($b, false); notify(msg, 'error'); });
+			})
+			.on('submit', '[data-form=credit-adjust]', function (e) {
+				e.preventDefault();
+				var $f = $(this), $b = $f.find('[type=submit]');
+				busy($b, true);
+				api('credit_adjust', formData($f)).then(function (data) { notify('Credit updated.'); renderReferrals(data); }, function (msg) { busy($b, false); notify(msg, 'error'); });
 			})
 			.on('submit', '[data-form=affiliate-new]', function (e) {
 				e.preventDefault();
