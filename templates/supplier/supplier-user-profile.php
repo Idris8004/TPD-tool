@@ -62,10 +62,10 @@ if ( $target_user && ( ! TPD_Tool_Roles::is_supplier( $target_user_id ) || ! TPD
 if ( ! $target_user ) :
 ?>
 	<div class="tpd-container" style="padding:60px 20px; text-align:center;">
-		<div style="background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:40px; max-width:600px; margin:0 auto; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
-			<i class="fa-solid fa-user-slash" style="font-size:40px; color:#94a3b8; margin-bottom:16px;"></i>
-			<h2 style="font-size:22px; font-weight:800; color:#0f172a; margin:0 0 8px;"><?php esc_html_e( 'Supplier Profile Not Found', 'tpd-tool' ); ?></h2>
-			<p style="color:#64748b; font-size:14px; margin-bottom:20px;"><?php esc_html_e( 'The requested supplier representative profile does not exist or has been deactivated.', 'tpd-tool' ); ?></p>
+		<div style="background:#fff; border:1px solid #e7e3db; border-radius:16px; padding:40px; max-width:600px; margin:0 auto; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+			<i class="fa-solid fa-user-slash" style="font-size:40px; color:#9ca3af; margin-bottom:16px;"></i>
+			<h2 style="font-size:22px; font-weight:800; color:#111827; margin:0 0 8px;"><?php esc_html_e( 'Supplier Profile Not Found', 'tpd-tool' ); ?></h2>
+			<p style="color:#6b7280; font-size:14px; margin-bottom:20px;"><?php esc_html_e( 'The requested supplier representative profile does not exist or has been deactivated.', 'tpd-tool' ); ?></p>
 			<a href="<?php echo esc_url( home_url( '/suppliers/' ) ); ?>" class="tpd-btn tpd-btn-teal" style="display:inline-flex; align-items:center; gap:8px;">
 				<i class="fa-solid fa-building"></i> <?php esc_html_e( 'Browse Supplier Directory', 'tpd-tool' ); ?>
 			</a>
@@ -257,8 +257,8 @@ $is_own_profile = ( $viewer_id === $target_user_id );
 							<?php endforeach; ?>
 						</div>
 					<?php else : ?>
-						<div class="tpd-empty-box" style="padding:24px; background:#f8fafc; border-radius:12px; text-align:center;">
-							<p style="color:#64748b; margin:0;"><?php esc_html_e( 'No active public listings assigned to this representative.', 'tpd-tool' ); ?></p>
+						<div class="tpd-empty-box" style="padding:24px; background:#f3f4ee; border-radius:12px; text-align:center;">
+							<p style="color:#6b7280; margin:0;"><?php esc_html_e( 'No active public listings assigned to this representative.', 'tpd-tool' ); ?></p>
 						</div>
 					<?php endif; ?>
 				</div>

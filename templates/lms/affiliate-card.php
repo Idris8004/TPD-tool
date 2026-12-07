@@ -30,7 +30,7 @@ $tpd_aff_names = array(
 ?>
 		<div class="tpd-card-box mb-4 tpd-lms-aff-card">
 			<h3 style="margin:0 0 4px; font-size:17px;"><i class="fa-solid fa-handshake text-blue"></i> <?php esc_html_e( 'My Affiliate Link', 'tpd-tool' ); ?></h3>
-			<p style="margin:0 0 14px; font-size:12.5px; color:#64748b;">
+			<p style="margin:0 0 14px; font-size:12.5px; color:#6b7280;">
 				<?php
 				echo esc_html( sprintf(
 					/* translators: 1: commission like "25%" or "$50.00 per sale", 2: number of days */
@@ -44,7 +44,7 @@ $tpd_aff_names = array(
 				<input type="text" readonly value="<?php echo esc_attr( $tpd_aff_link ); ?>" aria-label="<?php esc_attr_e( 'Your affiliate link', 'tpd-tool' ); ?>" onclick="this.select();">
 				<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-aff-copy="<?php echo esc_attr( $tpd_aff_link ); ?>"><i class="fa-regular fa-copy"></i> <?php esc_html_e( 'Copy link', 'tpd-tool' ); ?></button>
 			</div>
-			<p style="margin:6px 0 16px; font-size:12px; color:#64748b;"><?php echo esc_html( sprintf( /* translators: %s: referral code */ __( 'Your code is %s. You can add ?ref=%s to any link to this site.', 'tpd-tool' ), $tpd_aff->code, $tpd_aff->code ) ); ?></p>
+			<p style="margin:6px 0 16px; font-size:12px; color:#6b7280;"><?php echo esc_html( sprintf( /* translators: %s: referral code */ __( 'Your code is %s. You can add ?ref=%s to any link to this site.', 'tpd-tool' ), $tpd_aff->code, $tpd_aff->code ) ); ?></p>
 
 			<div class="tpd-lms-aff-stats">
 				<div><strong><?php echo esc_html( number_format_i18n( $tpd_aff_stats['clicks'] ) ); ?></strong><span><?php esc_html_e( 'Clicks', 'tpd-tool' ); ?></span></div>
@@ -72,7 +72,7 @@ $tpd_aff_names = array(
 					</table>
 				</div>
 			<?php else : ?>
-				<p style="margin:14px 0 0; font-size:13px; color:#64748b;"><?php esc_html_e( 'No commissions yet. They show here as soon as a student you referred buys a course.', 'tpd-tool' ); ?></p>
+				<p style="margin:14px 0 0; font-size:13px; color:#6b7280;"><?php esc_html_e( 'No commissions yet. They show here as soon as a student you referred buys a course.', 'tpd-tool' ); ?></p>
 			<?php endif; ?>
-			<p style="margin:12px 0 0; font-size:12px; color:#64748b;"><?php esc_html_e( 'TARC pays approved commissions directly. New commissions stay pending for a while in case of refunds.', 'tpd-tool' ); ?></p>
+			<p style="margin:12px 0 0; font-size:12px; color:#6b7280;"><?php esc_html_e( 'TARC pays approved commissions directly. New commissions stay pending for a while in case of refunds.', 'tpd-tool' ); ?></p>
 		</div>

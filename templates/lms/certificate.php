@@ -24,15 +24,15 @@ $site = TPD_LMS_Native::issuer_name();
 	<meta name="robots" content="noindex">
 	<title><?php echo esc_html( $cert ? sprintf( /* translators: %s: course title */ __( 'Certificate: %s', 'tpd-tool' ), $course ? $course->title : '' ) : __( 'Verify a certificate', 'tpd-tool' ) ); ?></title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 	<style>
-		:root { --navy: #0b1526; --blue: #164e87; --teal: #00798c; --gold: #b45309; --line: #e2e8f0; --muted: #64748b; }
+		:root { --navy: #1e5d6f; --blue: #236a7f; --teal: #236a7f; --gold: #9a5b3a; --line: #e7e3db; --muted: #6b7280; }
 		* { box-sizing: border-box; }
-		body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f1f5f9; color: var(--navy); }
+		body { margin: 0; font-family: 'Open Sans', system-ui, sans-serif; background: #eeece4; color: var(--navy); }
 		.wrap { max-width: 960px; margin: 0 auto; padding: 32px 16px 48px; }
 		.verified { display: flex; gap: 10px; align-items: center; background: #dcfce7; color: #166534; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 14px; margin-bottom: 18px; }
 		.missing { background: #fee2e2; color: #b91c1c; }
-		.cert { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 56px 48px; text-align: center; position: relative; box-shadow: 0 10px 30px rgba(11,21,38,.08); }
+		.cert { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 56px 48px; text-align: center; position: relative; box-shadow: 0 10px 30px rgba(21, 65, 79,.08); }
 		.cert::before { content: ""; position: absolute; inset: 14px; border: 2px solid var(--teal); border-radius: 8px; pointer-events: none; }
 		.org { font-size: 13px; font-weight: 800; letter-spacing: .08em; color: var(--teal); text-transform: uppercase; }
 		h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 40px; margin: 14px 0 6px; color: var(--navy); }
@@ -47,7 +47,7 @@ $site = TPD_LMS_Native::issuer_name();
 		form.lookup { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px; max-width: 520px; margin: 0 auto; }
 		form.lookup h1 { font-size: 28px; margin-top: 0; }
 		label { display: block; font-weight: 700; font-size: 14px; margin: 16px 0 6px; }
-		input[type=text] { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; }
+		input[type=text] { width: 100%; padding: 11px 12px; border: 1px solid #d6d1c7; border-radius: 8px; font: inherit; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; }
 		@media (max-width: 640px) { .cert { padding: 40px 22px; } h1 { font-size: 30px; } .name { font-size: 26px; } }
 		@media print {
 			body { background: #fff; }

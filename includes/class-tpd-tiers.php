@@ -715,19 +715,19 @@ class TPD_Tool_Tiers {
 	public static function render_enhanced_tab_locked( $tab_title, $description = '', $icon = 'fa-crown' ) {
 		ob_start();
 		?>
-		<div class="tpd-enhanced-tab-locked-box" style="padding:40px 24px; text-align:center; background:linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); border:2px dashed #cbd5e1; border-radius:14px; margin:16px 0;">
-			<div style="width:58px; height:58px; border-radius:50%; background:#fef3c7; color:#b45309; display:inline-flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:16px; box-shadow:0 4px 12px rgba(234,179,8,0.2);">
+		<div class="tpd-enhanced-tab-locked-box" style="padding:40px 24px; text-align:center; background:linear-gradient(180deg, #f3f4ee 0%, #eeece4 100%); border:2px dashed #d6d1c7; border-radius:14px; margin:16px 0;">
+			<div style="width:58px; height:58px; border-radius:50%; background:#f6e3d6; color:#9a5b3a; display:inline-flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:16px; box-shadow:0 4px 12px rgba(240, 209, 189,0.2);">
 				<i class="fa-solid <?php echo esc_attr( $icon ); ?>"></i>
 			</div>
-			<div style="display:inline-block; padding:4px 12px; background:#e0f2fe; color:#0284c7; border-radius:999px; font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">
+			<div style="display:inline-block; padding:4px 12px; background:#e8f0f3; color:#236a7f; border-radius:999px; font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">
 				<i class="fa-solid fa-lock"></i> <?php esc_html_e( 'Enhanced Listing Feature', 'tpd-tool' ); ?>
 			</div>
-			<h3 style="margin:0 0 8px; font-size:19px; font-weight:800; color:#0f172a;"><?php echo esc_html( $tab_title ); ?></h3>
-			<p style="margin:0 auto 24px; max-width:560px; font-size:13.5px; color:#475569; line-height:1.6;">
+			<h3 style="margin:0 0 8px; font-size:19px; font-weight:800; color:#111827;"><?php echo esc_html( $tab_title ); ?></h3>
+			<p style="margin:0 auto 24px; max-width:560px; font-size:13.5px; color:#4b5563; line-height:1.6;">
 				<?php echo esc_html( $description ?: 'This section is available on Enhanced / Paid Supplier Listings. Upgrade your membership plan to unlock this tab and showcase this content to travel advisors.' ); ?>
 			</p>
 			<div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-				<button type="button" class="tpd-btn tpd-btn-gold tpd-btn-trigger-plan-tab" style="background:#eab308; color:#0f172a; font-weight:800; padding:11px 24px; border:none; border-radius:8px; cursor:pointer; box-shadow:0 4px 14px rgba(234,179,8,0.35);">
+				<button type="button" class="tpd-btn tpd-btn-gold tpd-btn-trigger-plan-tab" style="background:#c98a62; color:#111827; font-weight:800; padding:11px 24px; border:none; border-radius:8px; cursor:pointer; box-shadow:0 4px 14px rgba(240, 209, 189,0.35);">
 					<i class="fa-solid fa-crown"></i> <?php esc_html_e( 'Upgrade to Enhanced Listing', 'tpd-tool' ); ?> &rarr;
 				</button>
 			</div>

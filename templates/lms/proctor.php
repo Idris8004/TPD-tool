@@ -23,11 +23,11 @@ $issuer  = TPD_LMS_Native::issuer_name();
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="referrer" content="no-referrer">
 	<title><?php esc_html_e( 'Proctor page', 'tpd-tool' ); ?></title>
-	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 	<style>
-		:root { --navy: #0b1526; --teal: #00798c; --line: #e2e8f0; --muted: #64748b; }
+		:root { --navy: #1e5d6f; --teal: #236a7f; --line: #e7e3db; --muted: #6b7280; }
 		* { box-sizing: border-box; }
-		body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f1f5f9; color: var(--navy); }
+		body { margin: 0; font-family: 'Open Sans', system-ui, sans-serif; background: #eeece4; color: var(--navy); }
 		.wrap { max-width: 640px; margin: 0 auto; padding: 32px 16px 48px; }
 		.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-bottom: 16px; }
 		.org { font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--teal); text-transform: uppercase; }
@@ -38,13 +38,13 @@ $issuer  = TPD_LMS_Native::issuer_name();
 		dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: 15px; }
 		dt { color: var(--muted); }
 		dd { margin: 0; font-weight: 600; }
-		.code { font-size: 34px; font-weight: 800; letter-spacing: .12em; text-align: center; background: #f8fafc; border: 2px dashed var(--teal); border-radius: 12px; padding: 18px; margin: 12px 0; font-variant-numeric: tabular-nums; }
+		.code { font-size: 34px; font-weight: 800; letter-spacing: .12em; text-align: center; background: #f3f4ee; border: 2px dashed var(--teal); border-radius: 12px; padding: 18px; margin: 12px 0; font-variant-numeric: tabular-nums; }
 		.badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
-		.ok { background: #dcfce7; color: #166534; } .warn { background: #fef3c7; color: #92400e; } .err { background: #fee2e2; color: #b91c1c; }
+		.ok { background: #dcfce7; color: #166534; } .warn { background: #f6e3d6; color: #8a4f31; } .err { background: #fee2e2; color: #b91c1c; }
 		.notice { padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-bottom: 16px; }
 		button { font: inherit; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--navy); background: var(--navy); color: #fff; cursor: pointer; }
 		button.secondary { background: #fff; color: var(--navy); border-color: var(--line); }
-		textarea { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin: 8px 0 10px; }
+		textarea { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid #d6d1c7; border-radius: 8px; margin: 8px 0 10px; }
 		label { font-weight: 700; font-size: 14px; }
 	</style>
 </head>

@@ -40,7 +40,7 @@ class TPD_Tool_Core {
 		wp_enqueue_style( 'font-awesome-6', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css', array(), '6.5.1' );
 
 		// Google Fonts
-		wp_enqueue_style( 'tpd-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Caveat:wght@600&display=swap', array(), null );
+		wp_enqueue_style( 'tpd-fonts', 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Caveat:wght@600&display=swap', array(), null );
 
 		// TPD Tool Stylesheet
 		wp_enqueue_style( 'tpd-tool-style', TPD_TOOL_URL . 'assets/css/tpd-tool.css', array( 'font-awesome-6', 'tpd-fonts' ), $css_ver );
@@ -95,7 +95,7 @@ class TPD_Tool_Core {
 		$adm_ver = file_exists( TPD_TOOL_DIR . 'assets/js/tpd-admin.js' ) ? filemtime( TPD_TOOL_DIR . 'assets/js/tpd-admin.js' ) : TPD_TOOL_VERSION;
 
 		wp_enqueue_style( 'font-awesome-6', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css', array(), '6.5.1' );
-		wp_enqueue_style( 'tpd-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap', array(), null );
+		wp_enqueue_style( 'tpd-fonts', 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap', array(), null );
 		wp_enqueue_style( 'tpd-tool-style', TPD_TOOL_URL . 'assets/css/tpd-tool.css', array( 'font-awesome-6' ), $css_ver );
 		wp_enqueue_script( 'tpd-admin-js', TPD_TOOL_URL . 'assets/js/tpd-admin.js', array( 'jquery' ), $adm_ver, true );
 

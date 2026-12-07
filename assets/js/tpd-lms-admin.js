@@ -107,7 +107,7 @@
 	// Word-style formatting: font, size, bold/italic/underline/strikethrough,
 	// subscript/superscript, highlight and text colour, clear formatting, plus
 	// headings, lists, alignment, quotes, links, dividers and images.
-	var EDITOR_FONTS = 'Default=inherit;Plus Jakarta Sans=Plus Jakarta Sans,sans-serif;Arial=arial,helvetica,sans-serif;Calibri=calibri,carlito,sans-serif;Georgia=georgia,serif;Playfair Display=Playfair Display,serif;Times New Roman=times new roman,times,serif;Verdana=verdana,geneva,sans-serif;Courier New=courier new,courier,monospace';
+	var EDITOR_FONTS = 'Default=inherit;Open Sans=Open Sans,sans-serif;Arial=arial,helvetica,sans-serif;Calibri=calibri,carlito,sans-serif;Georgia=georgia,serif;Playfair Display=Playfair Display,serif;Times New Roman=times new roman,times,serif;Verdana=verdana,geneva,sans-serif;Courier New=courier new,courier,monospace';
 	var EDITOR_SIZES = '10px 11px 12px 14px 16px 18px 20px 24px 28px 32px 36px';
 	var EDITOR_COLORS = ['0b1526', 'Navy', '164e87', 'Blue', '00798c', 'Teal', '166534', 'Green', 'b45309', 'Amber', 'b91c1c', 'Red', '64748b', 'Grey', '000000', 'Black',
 		'fef08a', 'Yellow highlight', 'bbf7d0', 'Green highlight', 'bae6fd', 'Blue highlight', 'fecaca', 'Pink highlight', 'ffffff', 'White'];
@@ -134,7 +134,7 @@
 				wp_autoresize_on: true,
 				autoresize_min_height: compact ? 90 : 220,
 				height: compact ? 110 : 280,
-				content_style: 'body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1e293b}'
+				content_style: 'body{font-family:"Open Sans",system-ui,sans-serif;font-size:15px;line-height:1.6;color:#2d3748}'
 			},
 			quicktags: true,
 			mediaButtons: !compact

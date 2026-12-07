@@ -40,7 +40,7 @@ $additional_phone = get_user_meta( $current_user_id, 'tpd_additional_phone', tru
 $country          = get_user_meta( $current_user_id, 'tpd_country_of_residence', true ) ?: 'United States';
 $bio              = $user ? $user->description : get_user_meta( $current_user_id, 'tpd_bio', true );
 $headshot_url     = get_user_meta( $current_user_id, 'tpd_headshot_url', true ) ?: get_user_meta( $current_user_id, 'tpd_avatar_url', true );
-$avatar_src       = $headshot_url ?: 'https://ui-avatars.com/api/?name=' . rawurlencode( $full_name ?: 'Partner' ) . '&background=00798c&color=fff&size=200';
+$avatar_src       = $headshot_url ?: 'https://ui-avatars.com/api/?name=' . rawurlencode( $full_name ?: 'Partner' ) . '&background=236a7f&color=fff&size=200';
 
 $linkedin = get_user_meta( $current_user_id, 'tpd_social_linkedin', true );
 $twitter  = get_user_meta( $current_user_id, 'tpd_social_twitter', true );
@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			fd.append('file', file);
 
 			if (msgSpan) {
-				msgSpan.innerHTML = '<span style="color:#00798c;"><i class="fa-solid fa-spinner fa-spin"></i> Uploading photo...</span>';
+				msgSpan.innerHTML = '<span style="color:#236a7f;"><i class="fa-solid fa-spinner fa-spin"></i> Uploading photo...</span>';
 			}
 
 			fetch('<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>', {
