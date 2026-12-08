@@ -461,6 +461,21 @@ if ( $is_standalone ) {
 		color: #166534;
 		border: 1px solid #bbf7d0;
 	}
+	.tpd-step-error-msg {
+		display: none;
+		margin-top: 14px;
+		padding: 11px 14px;
+		border-radius: 8px;
+		background: #fef2f2;
+		border: 1px solid #fecaca;
+		color: #991b1b;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 1.45;
+	}
+	.tpd-step-error-msg.visible {
+		display: block;
+	}
 	.tpd-addr-ac-wrap {
 		position: relative;
 	}
@@ -1310,27 +1325,87 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 		}
 	}
 
+	function getStepErrorBox(pane) {
+		if (!pane) return null;
+		var box = pane.querySelector('.tpd-step-error-msg');
+		if (!box) {
+			box = document.createElement('div');
+			box.className = 'tpd-step-error-msg';
+			var actions = pane.querySelector('.tpd-wizard-next-btn');
+			var actionsRow = actions ? actions.parentElement : null;
+			if (actionsRow && actionsRow.parentNode) {
+				actionsRow.parentNode.insertBefore(box, actionsRow);
+			} else {
+				pane.appendChild(box);
+			}
+		}
+		return box;
+	}
+
+	function showStepError(pane, msg) {
+		var box = getStepErrorBox(pane);
+		if (!box) return;
+		box.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>' + msg;
+		box.classList.add('visible');
+	}
+
+	function clearStepError(pane) {
+		if (!pane) return;
+		var box = pane.querySelector('.tpd-step-error-msg');
+		if (box) {
+			box.classList.remove('visible');
+			box.textContent = '';
+		}
+	}
+
+	function getFieldLabelText(inp) {
+		var grp = inp.closest('.tpd-f-group');
+		var lbl = grp ? grp.querySelector('label') : null;
+		if (!lbl) {
+			var row = inp.closest('.tpd-check-select-row');
+			lbl = row ? row.querySelector('.tpd-check-select-left span') : null;
+		}
+		var text = lbl ? lbl.textContent : (inp.getAttribute('placeholder') || inp.name || 'Required field');
+		return text.replace(/\s*\*\s*$/, '').trim();
+	}
+
 	document.addEventListener('click', function(e) {
 		var nextBtn = e.target.closest('#tpd-advisor-registration-form .tpd-wizard-next-btn');
 		if (nextBtn) {
 			e.preventDefault();
 			e.stopImmediatePropagation();
 			var currentPane = nextBtn.closest('.tpd-step-pane');
+			clearStepError(currentPane);
 			var nextStep = parseInt(nextBtn.getAttribute('data-next'), 10);
 			var requiredFields = currentPane.querySelectorAll('input[required], select[required], textarea[required]');
 			var valid = true;
 			var firstBad = null;
+			var missingNames = [];
 			requiredFields.forEach(function(inp) {
+				if (inp.offsetParent === null) {
+					return;
+				}
 				if (!inp.value || !inp.value.trim()) {
 					valid = false;
 					inp.style.borderBottomColor = '#dc2626';
 					if (!firstBad) firstBad = inp;
+					var lblTxt = getFieldLabelText(inp);
+					if (lblTxt && missingNames.indexOf(lblTxt) === -1) {
+						missingNames.push(lblTxt);
+					}
 				} else {
 					inp.style.borderBottomColor = '#2d3748';
 				}
 			});
 			if (!valid) {
-				if (firstBad) firstBad.focus();
+				var msgText = missingNames.length
+					? '<?php echo esc_js( __( 'Please complete the required field(s): ', 'tpd-tool' ) ); ?>' + missingNames.join(', ')
+					: '<?php echo esc_js( __( 'Please complete all required (*) fields before continuing.', 'tpd-tool' ) ); ?>';
+				showStepError(currentPane, msgText);
+				if (firstBad) {
+					firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+					setTimeout(function() { firstBad.focus(); }, 120);
+				}
 				return;
 			}
 
@@ -1342,6 +1417,8 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 							advPhoneStat.textContent = '<?php echo esc_js( __( 'Please enter a valid numeric phone number.', 'tpd-tool' ) ); ?>';
 							advPhoneStat.style.display = 'block';
 						}
+						showStepError(currentPane, '<?php echo esc_js( __( 'Please enter a valid numeric phone number.', 'tpd-tool' ) ); ?>');
+						advPhoneInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
 						advPhoneInp.focus();
 						return;
 					}
@@ -1352,23 +1429,29 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 						advEmailStat.style.display = 'block';
 					}
 					emailInp.style.borderBottomColor = '#dc2626';
+					showStepError(currentPane, '<?php echo esc_js( __( 'Please enter a valid email address (name@domain.com).', 'tpd-tool' ) ); ?>');
+					emailInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
 					emailInp.focus();
 					return;
 				}
 				if (window.tpdAdvHandleTaken) {
 					var hdEl = document.getElementById('tpd_adv_handle');
-					if (hdEl) hdEl.focus();
+					showStepError(currentPane, '<?php echo esc_js( __( 'This Profile Handle is already taken. Please choose another.', 'tpd-tool' ) ); ?>');
+					if (hdEl) { hdEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); hdEl.focus(); }
 					return;
 				}
 				if (window.tpdAdvUsernameTaken) {
 					var unEl = document.getElementById('tpd_adv_username');
-					if (unEl) unEl.focus();
+					showStepError(currentPane, '<?php echo esc_js( __( 'This Username is already taken. Please choose another.', 'tpd-tool' ) ); ?>');
+					if (unEl) { unEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); unEl.focus(); }
 					return;
 				}
 				if (emailInp) {
 					checkAdvisorEmail(emailInp.value.trim(), function(status) {
 						if (status !== 'same_role_exists') {
 							switchAdvisorStep(nextStep);
+						} else {
+							showStepError(currentPane, '<?php echo esc_js( __( 'This email is already registered as a Travel Advisor. Please log in instead.', 'tpd-tool' ) ); ?>');
 						}
 					});
 					return;
@@ -1387,9 +1470,10 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 					}
 				});
 				if (!anyAccr) {
+					var accrMsg = '<?php echo esc_js( __( 'Please check at least one Industry Accreditation Type (ARC#, CLIA#, IATA, or TRUE) and add your number.', 'tpd-tool' ) ); ?>';
+					showStepError(currentPane, accrMsg);
 					var ag = document.getElementById('tpd-accreditation-group');
 					if (ag) ag.scrollIntoView({ behavior: 'smooth', block: 'center' });
-					alert('<?php echo esc_js( __( 'Please select at least one Industry Accreditation Type (CLIA, IATA, ARC, or TRUE) and enter your number.', 'tpd-tool' ) ); ?>');
 					return;
 				}
 			}

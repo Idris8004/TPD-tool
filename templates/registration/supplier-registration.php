@@ -366,6 +366,21 @@ if ( $is_standalone ) {
 		color: #166534;
 		border: 1px solid #bbf7d0;
 	}
+	.tpd-step-error-msg {
+		display: none;
+		margin-top: 14px;
+		padding: 11px 14px;
+		border-radius: 8px;
+		background: #fef2f2;
+		border: 1px solid #fecaca;
+		color: #991b1b;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 1.45;
+	}
+	.tpd-step-error-msg.visible {
+		display: block;
+	}
 	@media (max-width: 900px) {
 		.tpd-split-auth-shell { flex-direction: column; }
 		.tpd-split-aside { width: 100%; padding: 32px 20px; }
@@ -849,27 +864,65 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 		}
 	}
 
+	function showSuppStepError(pane, msg) {
+		if (!pane) return;
+		var box = pane.querySelector('.tpd-step-error-msg');
+		if (!box) {
+			box = document.createElement('div');
+			box.className = 'tpd-step-error-msg';
+			var actions = pane.querySelector('.tpd-wizard-next-btn');
+			var actionsRow = actions ? actions.parentElement : null;
+			if (actionsRow && actionsRow.parentNode) {
+				actionsRow.parentNode.insertBefore(box, actionsRow);
+			} else {
+				pane.appendChild(box);
+			}
+		}
+		box.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>' + msg;
+		box.classList.add('visible');
+	}
+
+	function clearSuppStepError(pane) {
+		if (!pane) return;
+		var box = pane.querySelector('.tpd-step-error-msg');
+		if (box) {
+			box.classList.remove('visible');
+			box.textContent = '';
+		}
+	}
+
 	document.addEventListener('click', function(e) {
 		var nextBtn = e.target.closest('#tpd-supplier-registration-form .tpd-wizard-next-btn');
 		if (nextBtn) {
 			e.preventDefault();
 			e.stopImmediatePropagation();
 			var currentPane = nextBtn.closest('.tpd-step-pane');
+			clearSuppStepError(currentPane);
 			var nextStep = parseInt(nextBtn.getAttribute('data-next'), 10);
 			var requiredFields = currentPane.querySelectorAll('input[required], select[required], textarea[required]');
 			var valid = true;
 			var firstBad = null;
+			var missingNames = [];
 			requiredFields.forEach(function(inp) {
+				if (inp.offsetParent === null) return;
 				if (!inp.value || !inp.value.trim()) {
 					valid = false;
 					inp.style.borderBottomColor = '#dc2626';
 					if (!firstBad) firstBad = inp;
+					var grp = inp.closest('.tpd-f-group');
+					var lbl = grp ? grp.querySelector('label') : null;
+					var lblTxt = lbl ? lbl.textContent.replace(/\s*\*\s*$/, '').trim() : (inp.name || 'Required field');
+					if (lblTxt && missingNames.indexOf(lblTxt) === -1) missingNames.push(lblTxt);
 				} else {
 					inp.style.borderBottomColor = '#2d3748';
 				}
 			});
 			if (!valid) {
-				if (firstBad) firstBad.focus();
+				showSuppStepError(currentPane, '<?php echo esc_js( __( 'Please complete the required field(s): ', 'tpd-tool' ) ); ?>' + missingNames.join(', '));
+				if (firstBad) {
+					firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+					setTimeout(function() { firstBad.focus(); }, 120);
+				}
 				return;
 			}
 
@@ -881,6 +934,8 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 							suppPhoneStat.textContent = '<?php echo esc_js( __( 'Please enter a valid numeric phone number.', 'tpd-tool' ) ); ?>';
 							suppPhoneStat.style.display = 'block';
 						}
+						showSuppStepError(currentPane, '<?php echo esc_js( __( 'Please enter a valid numeric phone number.', 'tpd-tool' ) ); ?>');
+						suppPhoneInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
 						suppPhoneInp.focus();
 						return;
 					}
@@ -891,18 +946,23 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 						suppEmailStat.style.display = 'block';
 					}
 					emailInp.style.borderBottomColor = '#dc2626';
+					showSuppStepError(currentPane, '<?php echo esc_js( __( 'Please enter a valid email address (name@domain.com).', 'tpd-tool' ) ); ?>');
+					emailInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
 					emailInp.focus();
 					return;
 				}
 				if (window.tpdSuppUsernameTaken) {
 					var unEl = document.getElementById('tpd_supp_username');
-					if (unEl) unEl.focus();
+					showSuppStepError(currentPane, '<?php echo esc_js( __( 'This Username is already taken. Please choose another.', 'tpd-tool' ) ); ?>');
+					if (unEl) { unEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); unEl.focus(); }
 					return;
 				}
 				if (emailInp) {
 					checkSupplierEmail(emailInp.value.trim(), function(status) {
 						if (status !== 'same_role_exists') {
 							switchSupplierStep(nextStep);
+						} else {
+							showSuppStepError(currentPane, '<?php echo esc_js( __( 'This email is already registered as a Supplier Partner. Please log in instead.', 'tpd-tool' ) ); ?>');
 						}
 					});
 					return;
