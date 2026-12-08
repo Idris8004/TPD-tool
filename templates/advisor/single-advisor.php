@@ -41,9 +41,21 @@ if ( ! $advisor_post_id && $advisor_user_id ) {
 		'meta_value'     => $advisor_user_id,
 		'fields'         => 'ids',
 	) );
+	if ( empty( $found ) ) {
+		$found = get_posts( array(
+			'post_type'      => 'travel_advisor',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'author'         => $advisor_user_id,
+			'fields'         => 'ids',
+		) );
+	}
 	if ( ! empty( $found ) ) {
 		$advisor_post_id = (int) $found[0];
 	}
+}
+if ( $advisor_post_id && class_exists( 'TPD_Tool_Analytics' ) ) {
+	TPD_Tool_Analytics::record_profile_view( $advisor_post_id );
 }
 if ( $advisor_post_id && ! $advisor_user_id ) {
 	$advisor_user_id = (int) get_post_meta( $advisor_post_id, 'tpd_assigned_user', true );
@@ -72,10 +84,16 @@ $full_name = '';
 if ( $advisor_user ) {
 	$fn = trim( (string) $advisor_user->first_name );
 	$ln = trim( (string) $advisor_user->last_name );
-	$full_name = trim( $fn . ' ' . $ln ) ?: $advisor_user->display_name;
+	$full_name = trim( $fn . ' ' . $ln );
+	if ( '' === $full_name && $advisor_user->display_name && $advisor_user->display_name !== $advisor_user->user_login ) {
+		$full_name = $advisor_user->display_name;
+	}
 }
 if ( '' === $full_name && $advisor_post ) {
 	$full_name = $advisor_post->post_title;
+}
+if ( '' === $full_name && $advisor_user && $advisor_user->display_name ) {
+	$full_name = $advisor_user->display_name;
 }
 $full_name = $full_name ?: __( 'Travel Advisor', 'tpd-tool' );
 
@@ -198,10 +216,23 @@ if ( $reviews_count > 0 ) {
 	$avg_rating = round( $sum / $reviews_count, 1 );
 }
 
-$uid_attr  = wp_unique_id( 'tpd-ap4-' );
-$nonce_val = wp_create_nonce( 'tpd_nonce' );
-$ajax_url  = admin_url( 'admin-ajax.php' );
-?>
+$uid_attr                   = wp_unique_id( 'tpd-ap4-' );
+$nonce_val                  = wp_create_nonce( 'tpd_nonce' );
+$ajax_url                   = admin_url( 'admin-ajax.php' );
+$tpd_is_standalone_template = ! did_action( 'get_header' ) && ! defined( 'TPD_EMBEDDED_PROFILE' );
+
+if ( $tpd_is_standalone_template ) :
+	?><!DOCTYPE html>
+	<html <?php language_attributes(); ?>>
+	<head>
+		<meta charset="<?php bloginfo( 'charset' ); ?>">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title><?php echo esc_html( $full_name ); ?> | <?php bloginfo( 'name' ); ?></title>
+		<?php wp_head(); ?>
+	</head>
+	<body <?php body_class( 'tpd-standalone-advisor-profile' ); ?> style="margin:0; padding:0; background:#ffffff;">
+	<?php wp_body_open(); ?>
+<?php endif; ?>
 <div id="<?php echo esc_attr( $uid_attr ); ?>"
      class="tpd-ap4-root"
      data-advisor-post="<?php echo esc_attr( $advisor_post_id ); ?>"
@@ -1084,3 +1115,8 @@ $ajax_url  = admin_url( 'admin-ajax.php' );
 	})();
 	</script>
 </div>
+<?php
+if ( ! empty( $tpd_is_standalone_template ) ) {
+	wp_footer();
+	echo '</body></html>';
+}

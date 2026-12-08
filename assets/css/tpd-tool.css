@@ -1982,6 +1982,79 @@ body.tpd-app-body {
 	display: block;
 	border-radius: 8px;
 }
+.tpd-sb-ad-card.is-tall .tpd-sb-ad-img {
+	aspect-ratio: 1 / 2.25;
+	min-height: 360px;
+}
+.tpd-analytics-square-ads {
+	margin-top: 18px;
+	margin-bottom: 22px;
+}
+.tpd-square-ads-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+.tpd-square-ad-card {
+	border-radius: 12px;
+	overflow: hidden;
+	border: 1px solid #e7e3db;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+	transition: all 0.2s ease;
+	background: #fff;
+	aspect-ratio: 1 / 1;
+}
+.tpd-square-ad-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+	border-color: #d6d1c7;
+}
+.tpd-square-ad-card img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.tpd-tier-card-premium {
+	border: 2px solid #c98a62 !important;
+	box-shadow: 0 4px 14px rgba(201, 138, 98, 0.16) !important;
+}
+.tpd-tier-card-standard {
+	border: 2px solid #236a7f !important;
+	box-shadow: 0 4px 14px rgba(35, 106, 127, 0.14) !important;
+}
+.tpd-tier-card-basic {
+	border: 1.5px solid #cbd5e1 !important;
+}
+.tpd-directory-filter-card {
+	background: linear-gradient(135deg, #f7f8f4 0%, #eef2f3 100%);
+	border: 1px solid #d6d1c7;
+	border-radius: 12px;
+	padding: 16px;
+	margin-bottom: 20px;
+}
+.tpd-directory-filter-grid {
+	display: grid;
+	grid-template-columns: 1.6fr 1fr 1fr 1fr 0.85fr auto;
+	gap: 10px;
+	align-items: center;
+}
+@media (max-width: 1200px) {
+	.tpd-directory-filter-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 992px) {
+	.tpd-square-ads-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 600px) {
+	.tpd-square-ads-grid,
+	.tpd-directory-filter-grid {
+		grid-template-columns: 1fr;
+	}
+}
 
 /* ==========================================================================
    Super Admin Dynamic Ad Manager (WP Bannerize Style)

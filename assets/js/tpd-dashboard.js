@@ -57,6 +57,10 @@
 			$('.tpd-tab-panel').removeClass('active').css('display', 'none');
 			$targetPanel.addClass('active').css('display', 'block');
 
+			if (resolvedPanelId === 'tpd-view-saved' && typeof refreshSavedSuppliers === 'function') {
+				refreshSavedSuppliers();
+			}
+
 			// Optional: activate inner sub-tab (e.g. set-basic, set-media, set-resources, set-team, set-promos)
 			if (subTabId) {
 				var $subBtn = $('.tpd-tab-btn[data-target="' + subTabId + '"]');
@@ -240,25 +244,43 @@
 		function filterSupplierDirectory() {
 			var keyword = ($('#tpd-directory-keyword-input').val() || '').toLowerCase().trim();
 			var category = ($('#tpd-directory-cat-select').val() || '').toLowerCase().trim();
+			var dest = ($('#tpd-directory-dest-select').val() || '').toLowerCase().trim();
+			var style = ($('#tpd-directory-style-select').val() || '').toLowerCase().trim();
+			var tier = ($('#tpd-directory-tier-select').val() || '').toLowerCase().trim();
+			var total = 0;
+			var visible = 0;
 
 			$('#tpd-directory-results-grid .tpd-supplier-profile-card').each(function() {
+				total++;
 				var $card = $(this);
 				var title = ($card.attr('data-title') || '').toLowerCase();
 				var cat = ($card.attr('data-cat') || '').toLowerCase();
-				var dest = ($card.attr('data-dest') || '').toLowerCase();
-				var style = ($card.attr('data-style') || '').toLowerCase();
+				var cardDest = ($card.attr('data-dest') || '').toLowerCase();
+				var cardStyle = ($card.attr('data-style') || '').toLowerCase();
+				var cardTier = ($card.attr('data-tier') || 'basic').toLowerCase();
 				var fullText = $card.text().toLowerCase();
-				var hay = title + ' ' + cat + ' ' + dest + ' ' + style + ' ' + fullText;
+				var hay = title + ' ' + cat + ' ' + cardDest + ' ' + cardStyle + ' ' + fullText;
 
 				var matchesKeyword = (!keyword || hay.indexOf(keyword) !== -1);
 				var matchesCategory = (!category || cat.indexOf(category) !== -1 || hay.indexOf(category) !== -1);
+				var matchesDest = (!dest || cardDest.indexOf(dest) !== -1 || hay.indexOf(dest) !== -1);
+				var matchesStyle = (!style || cardStyle.indexOf(style) !== -1 || hay.indexOf(style) !== -1);
+				var matchesTier = (!tier || cardTier === tier);
 
-				if (matchesKeyword && matchesCategory) {
+				if (matchesKeyword && matchesCategory && matchesDest && matchesStyle && matchesTier) {
 					$card.show();
+					visible++;
 				} else {
 					$card.hide();
 				}
 			});
+
+			if ($('#tpd-dir-count-label').length) {
+				$('#tpd-dir-count-label').text(visible + ' of ' + total + ' Partner Brands · Sorted: Preferred (Premium) → Partner (Standard) → Basic');
+			}
+			if ($('#tpd-dir-empty-state').length) {
+				$('#tpd-dir-empty-state').toggle(visible === 0);
+			}
 		}
 
 		// Filter events in the Supplier Directory tab
@@ -266,7 +288,7 @@
 			filterSupplierDirectory();
 		});
 
-		$(document).on('change', '#tpd-directory-cat-select', function() {
+		$(document).on('change', '#tpd-directory-cat-select, #tpd-directory-dest-select, #tpd-directory-style-select, #tpd-directory-tier-select', function() {
 			filterSupplierDirectory();
 		});
 
@@ -274,8 +296,27 @@
 			e.preventDefault();
 			$('#tpd-directory-keyword-input').val('');
 			$('#tpd-directory-cat-select').val('');
+			$('#tpd-directory-dest-select').val('');
+			$('#tpd-directory-style-select').val('');
+			$('#tpd-directory-tier-select').val('');
 			filterSupplierDirectory();
 		});
+
+		function matchSelectOption($select, needle) {
+			if (!$select.length || !needle) return '';
+			var n = needle.toLowerCase();
+			var matched = '';
+			$select.find('option').each(function() {
+				var v = ($(this).val() || '').trim();
+				if (!v) return;
+				var vl = v.toLowerCase();
+				if (vl === n || vl.indexOf(n) !== -1 || n.indexOf(vl) !== -1) {
+					matched = v;
+					return false;
+				}
+			});
+			return matched;
+		}
 
 		// Overview "Find Your Next Supplier" Search Button (Carries filters to Supplier Directory tab)
 		$('#tpd-btn-search-suppliers').on('click', function(e) {
@@ -287,22 +328,23 @@
 
 			switchTab('suppliers');
 
-			// Populate directory filters
-			var combinedSearch = query;
-			if (dest) {
-				combinedSearch = combinedSearch ? (combinedSearch + ' ' + dest) : dest;
-			}
-			$('#tpd-directory-keyword-input').val(combinedSearch);
+			$('#tpd-directory-keyword-input').val(query);
+			$('#tpd-directory-tier-select').val('');
 
-			var categoryFilter = type || style || '';
-			if (categoryFilter) {
-				// Match existing option if possible
-				var $opt = $('#tpd-directory-cat-select option').filter(function() {
-					return $(this).val().toLowerCase().indexOf(categoryFilter.toLowerCase()) !== -1;
-				});
-				if ($opt.length) {
-					$('#tpd-directory-cat-select').val($opt.first().val());
-				}
+			var matchedDest = matchSelectOption($('#tpd-directory-dest-select'), dest);
+			$('#tpd-directory-dest-select').val(matchedDest);
+			if (dest && !matchedDest) {
+				$('#tpd-directory-keyword-input').val(query ? (query + ' ' + dest) : dest);
+			}
+
+			var matchedStyle = matchSelectOption($('#tpd-directory-style-select'), style);
+			$('#tpd-directory-style-select').val(matchedStyle);
+
+			var matchedType = matchSelectOption($('#tpd-directory-cat-select'), type);
+			$('#tpd-directory-cat-select').val(matchedType);
+			if (type && !matchedType) {
+				var curKw = $('#tpd-directory-keyword-input').val();
+				$('#tpd-directory-keyword-input').val(curKw ? (curKw + ' ' + type) : type);
 			}
 
 			filterSupplierDirectory();
@@ -318,17 +360,20 @@
 		// Quick Supplier Search Category Tiles
 		$(document).on('click', '.tpd-quick-cat-btn', function(e) {
 			e.preventDefault();
-			var category = $(this).data('category') || $(this).text().trim();
+			var category = ($(this).data('category') || $(this).text() || '').trim();
 
 			switchTab('suppliers');
 
-			// Set category in directory select
-			var $opt = $('#tpd-directory-cat-select option').filter(function() {
-				return $(this).val().toLowerCase().indexOf(category.toLowerCase()) !== -1 || category.toLowerCase().indexOf($(this).val().toLowerCase()) !== -1;
-			});
-			if ($opt.length) {
-				$('#tpd-directory-cat-select').val($opt.first().val());
+			$('#tpd-directory-keyword-input').val('');
+			$('#tpd-directory-dest-select').val('');
+			$('#tpd-directory-style-select').val('');
+			$('#tpd-directory-tier-select').val('');
+
+			var matchedType = matchSelectOption($('#tpd-directory-cat-select'), category);
+			if (matchedType) {
+				$('#tpd-directory-cat-select').val(matchedType);
 			} else {
+				$('#tpd-directory-cat-select').val('');
 				$('#tpd-directory-keyword-input').val(category);
 			}
 
@@ -437,17 +482,46 @@
 			});
 		});
 
-		// 4. Event & Webinar One-Click Registration
+		function refreshSavedSuppliers() {
+			if (!$('#tpd-saved-suppliers-container').length || typeof tpd_data === 'undefined') {
+				return;
+			}
+			$.post(tpd_data.ajax_url, {
+				action: 'tpd_get_saved_suppliers',
+				nonce: tpd_data.nonce
+			}, function(res) {
+				if (res && res.success && res.data) {
+					if (typeof res.data.html === 'string') {
+						$('#tpd-saved-suppliers-container').html(res.data.html);
+					}
+					if (typeof res.data.overview_html === 'string' && $('#tpd-overview-saved-list').length) {
+						$('#tpd-overview-saved-list').html(res.data.overview_html);
+					}
+				}
+			});
+		}
+
+		// 4. Event & Webinar Registration (Opens external Super Admin registration URL if configured)
 		$(document).on('click', '.tpd-reg-event-btn', function(e) {
-			e.preventDefault();
 			var $btn = $(this);
 			var eventId = $btn.data('event-id');
+			var extUrl = ($btn.attr('data-ext-url') || '').trim();
+			var isAnchor = $btn.is('a') && extUrl && extUrl !== '#';
+
+			if (!isAnchor) {
+				e.preventDefault();
+				if (extUrl && extUrl !== '#') {
+					window.open(extUrl, '_blank', 'noopener,noreferrer');
+				}
+			}
 
 			if ($btn.hasClass('registered')) {
 				return;
 			}
 
-			$btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i>');
+			if (!isAnchor) {
+				$btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i>');
+			}
 
 			$.ajax({
 				url: tpd_data.ajax_url,
@@ -458,24 +532,27 @@
 					nonce: tpd_data.nonce
 				},
 				success: function(res) {
-					if (res.success) {
+					if (res && res.success) {
 						$btn.removeClass('tpd-btn-outline')
 							.addClass('tpd-btn-primary registered')
 							.html('<i class="fa-solid fa-circle-check"></i> Registered');
-						showToast(res.data.message || 'Successfully registered for webinar!');
-					} else {
-						showError(res.data.message || 'Registration failed.');
+						$('.tpd-event-btn-view[data-event-id="' + eventId + '"]').attr('data-registered', '1');
+						showToast(res.data.message || 'Successfully registered for event!');
+					} else if (!isAnchor) {
+						showError((res && res.data && res.data.message) ? res.data.message : 'Registration failed.');
 						$btn.prop('disabled', false).text('Register');
 					}
 				},
 				error: function() {
-					showError('Connection error. Please try again.');
-					$btn.prop('disabled', false).text('Register');
+					if (!isAnchor) {
+						showError('Connection error. Please try again.');
+						$btn.prop('disabled', false).text('Register');
+					}
 				}
 			});
 		});
 
-		// 5. Save / Bookmark Supplier Toggle
+		// 5. Save / Bookmark Supplier Toggle (Live-syncs Directory, Overview & Saved Suppliers tab)
 		$(document).on('click', '.tpd-toggle-favorite-btn, .tpd-btn-bookmark', function(e) {
 			e.preventDefault();
 			var $btn = $(this);
@@ -493,35 +570,33 @@
 				},
 				success: function(res) {
 					$btn.prop('disabled', false);
-					if (res.success) {
+					if (res && res.success) {
+						var $matchingBtns = $('.tpd-toggle-favorite-btn[data-supplier-id="' + supplierId + '"], .tpd-btn-bookmark[data-supplier-id="' + supplierId + '"]');
 						if (res.data.is_saved) {
-							$btn.addClass('active saved text-gold').html('<i class="fa-solid fa-bookmark"></i> Saved');
+							$matchingBtns.addClass('active saved text-gold').each(function() {
+								var $b = $(this);
+								if ($b.closest('#tpd-directory-results-grid').length) {
+									$b.html('<i class="fa-solid fa-bookmark"></i>');
+								} else {
+									$b.html('<i class="fa-solid fa-bookmark"></i> Saved');
+								}
+							});
 						} else {
-							$btn.removeClass('active saved text-gold').html('<i class="fa-regular fa-bookmark"></i> Save');
+							$matchingBtns.removeClass('active saved text-gold').each(function() {
+								var $b = $(this);
+								if ($b.closest('#tpd-directory-results-grid').length) {
+									$b.html('<i class="fa-regular fa-bookmark"></i>');
+								} else {
+									$b.html('<i class="fa-regular fa-bookmark"></i> Save');
+								}
+							});
+						}
 
-							// If inside Saved Suppliers tab, smoothly animate out the card
-							var $savedCard = $('#tpd-saved-card-' + supplierId);
-							if ($savedCard.length) {
-								$savedCard.fadeOut(250, function() {
-									$(this).remove();
-									if (!$('.tpd-saved-supplier-card').length) {
-										$('.tpd-saved-suppliers-grid').replaceWith(
-											'<div class="tpd-empty-state-box" style="text-align:center; padding:48px 24px; background:#ffffff; border:1.5px dashed #d6d1c7; border-radius:14px; margin-top:8px;">' +
-												'<div style="width:64px; height:64px; border-radius:50%; background:#eef4f6; color:#236a7f; display:inline-flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:16px;">' +
-													'<i class="fa-regular fa-bookmark"></i>' +
-												'</div>' +
-												'<h4 style="margin:0 0 8px; font-size:18px; font-weight:700; color:#111827;">No Saved Suppliers Yet</h4>' +
-												'<p style="margin:0 0 20px; font-size:13.5px; color:#6b7280; max-width:440px; margin-left:auto; margin-right:auto; line-height:1.5;">' +
-													'Bookmark preferred supplier partners while browsing the directory to save them here for fast 1-click access and direct communication.' +
-												'</p>' +
-												'<a href="#tpd-view-suppliers" class="tpd-btn tpd-btn-sm tpd-btn-darkblue tpd-tab-link" data-view="suppliers" style="padding:10px 22px; font-weight:700; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;">' +
-													'<i class="fa-solid fa-compass"></i> Explore Supplier Directory' +
-												'</a>' +
-											'</div>'
-										);
-									}
-								});
-							}
+						if (typeof res.data.html === 'string' && $('#tpd-saved-suppliers-container').length) {
+							$('#tpd-saved-suppliers-container').html(res.data.html);
+						}
+						if (typeof res.data.overview_html === 'string' && $('#tpd-overview-saved-list').length) {
+							$('#tpd-overview-saved-list').html(res.data.overview_html);
 						}
 						showToast(res.data.message);
 					}
@@ -989,6 +1064,29 @@
 						}
 						if (res.data.headshot_url) {
 							$('.tpd-user-avatar-sm').attr('src', res.data.headshot_url);
+						}
+						if (res.data.listing_status && $('#tpd-listing-status-widget').length) {
+							var ls = res.data.listing_status;
+							var pct = parseInt(ls.percent || 0, 10);
+							$('#tpd-listing-status-pct').text(pct + '% Complete');
+							$('#tpd-listing-status-bar').css('width', pct + '%');
+							if (Array.isArray(ls.items) && $('#tpd-listing-status-list').length) {
+								var listHtml = '';
+								ls.items.forEach(function(itm) {
+									var done = !!itm.done;
+									listHtml += '<li style="display:flex; align-items:center; gap:8px; font-size:12px; color:' + (done ? '#10b981' : '#6b7280') + ';">' +
+										'<i class="fa-solid ' + (done ? 'fa-circle-check text-green' : 'fa-circle-notch text-muted') + '" style="font-size:13px;"></i>' +
+										'<span style="' + (done ? 'text-decoration:line-through; opacity:0.75;' : 'font-weight:600; color:#2d3748;') + '">' + $('<div>').text(itm.label || '').html() + '</span>' +
+										(!done ? '<a href="#tpd-view-profile" class="tpd-tab-link" data-view="profile" style="margin-left:auto; font-size:11px; font-weight:700; color:#236a7f; text-decoration:none;">Fill &rarr;</a>' : '') +
+									'</li>';
+								});
+								$('#tpd-listing-status-list').html(listHtml);
+							}
+							if (pct >= 100) {
+								$('#tpd-listing-status-widget').hide();
+							} else {
+								$('#tpd-listing-status-widget').show();
+							}
 						}
 					} else {
 						$status.addClass('error')
@@ -2478,11 +2576,70 @@
 			showToast('<i class="fa-solid fa-calendar-check"></i> Calendar (.ics) file downloaded!');
 		});
 
+		// Help & Support Contact Us Form Submission
+		$(document).on('submit', '#tpd-support-contact-form', function(e) {
+			e.preventDefault();
+			var $form = $(this);
+			var $btn = $form.find('button[type="submit"]');
+			var $status = $('#tpd-support-form-status');
+			var origHtml = $btn.html();
+
+			$status.hide().removeClass('error success');
+			$btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Sending...');
+
+			$.ajax({
+				url: (typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php',
+				type: 'POST',
+				data: $form.serialize(),
+				success: function(res) {
+					$btn.prop('disabled', false).html(origHtml);
+					if (res && res.success) {
+						$status.css({
+							display: 'block',
+							background: '#f0fdf4',
+							color: '#166534',
+							border: '1px solid #bbf7d0',
+							padding: '10px 14px',
+							borderRadius: '8px',
+							fontSize: '13px'
+						}).html('<i class="fa-solid fa-circle-check"></i> ' + (res.data.message || 'Message sent!'));
+						$form.find('input[name="subject"], textarea[name="message"]').val('');
+						showToast(res.data.message || 'Support message sent!');
+					} else {
+						$status.css({
+							display: 'block',
+							background: '#fef2f2',
+							color: '#991b1b',
+							border: '1px solid #fecaca',
+							padding: '10px 14px',
+							borderRadius: '8px',
+							fontSize: '13px'
+						}).html('<i class="fa-solid fa-circle-exclamation"></i> ' + ((res && res.data && res.data.message) ? res.data.message : 'Failed to send message.'));
+					}
+				},
+				error: function() {
+					$btn.prop('disabled', false).html(origHtml);
+					$status.css({
+						display: 'block',
+						background: '#fef2f2',
+						color: '#991b1b',
+						border: '1px solid #fecaca',
+						padding: '10px 14px',
+						borderRadius: '8px',
+						fontSize: '13px'
+					}).html('<i class="fa-solid fa-triangle-exclamation"></i> Connection error. Please try again.');
+				}
+			});
+		});
+
 		$(document).on('click', '.tpd-event-modal-register, .tpd-single-event-register-btn', function(e) {
 			e.preventDefault();
 			var $btn = $(this);
 			var evId = $btn.attr('data-event-id');
-			var extUrl = $btn.attr('data-ext-url') || '';
+			var extUrl = ($btn.attr('data-ext-url') || '').trim();
+			if (extUrl && extUrl !== '#') {
+				window.open(extUrl, '_blank', 'noopener,noreferrer');
+			}
 			$btn.prop('disabled', true);
 			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', {
 				action: 'tpd_register_event',
@@ -2493,9 +2650,6 @@
 					$btn.html('<i class="fa-solid fa-check"></i> Registered');
 					$('.tpd-event-btn-view[data-event-id="' + evId + '"]').attr('data-registered', '1');
 					showToast('<i class="fa-solid fa-calendar-check"></i> ' + (res.data.message || 'Registered for event!'));
-					if (extUrl && extUrl !== '#') {
-						window.open(extUrl, '_blank', 'noopener,noreferrer');
-					}
 				} else {
 					$btn.prop('disabled', false);
 					showError((res && res.data && res.data.message) ? res.data.message : 'Registration failed.');

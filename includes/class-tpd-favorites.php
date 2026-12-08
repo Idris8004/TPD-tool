@@ -12,6 +12,25 @@ class TPD_Tool_Favorites {
 
 	public static function init() {
 		add_action( 'wp_ajax_tpd_toggle_favorite_supplier', array( __CLASS__, 'ajax_toggle_favorite' ) );
+		add_action( 'wp_ajax_tpd_get_saved_suppliers', array( __CLASS__, 'ajax_get_saved_suppliers' ) );
+	}
+
+	/**
+	 * AJAX: Return fresh Saved Suppliers HTML + Overview sidebar snippet without page reload.
+	 */
+	public static function ajax_get_saved_suppliers() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$user_id = get_current_user_id();
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
+		}
+
+		wp_send_json_success( array(
+			'html'          => self::render_saved_suppliers( $user_id ),
+			'overview_html' => self::render_overview_saved_list( $user_id ),
+			'saved_ids'     => self::get_saved_supplier_ids( $user_id ),
+		) );
 	}
 
 	public static function ajax_toggle_favorite() {
@@ -49,10 +68,55 @@ class TPD_Tool_Favorites {
 		update_post_meta( $supplier_id, 'tpd_listing_saves', max( 0, $current_saves + ( $is_saved ? 1 : -1 ) ) );
 
 		wp_send_json_success( array(
-			'is_saved' => $is_saved,
-			'message'  => $msg,
-			'count'    => count( $saved ),
+			'is_saved'      => $is_saved,
+			'message'       => $msg,
+			'count'         => count( $saved ),
+			'saved_ids'     => array_values( $saved ),
+			'html'          => self::render_saved_suppliers( $user_id ),
+			'overview_html' => self::render_overview_saved_list( $user_id ),
 		) );
+	}
+
+	/**
+	 * Render compact Saved Suppliers list for the Advisor Dashboard Overview sidebar.
+	 */
+	public static function render_overview_saved_list( $user_id = null ) {
+		if ( ! $user_id ) {
+			$user_id = get_current_user_id();
+		}
+		$saved_ids = self::get_saved_supplier_ids( $user_id );
+		if ( empty( $saved_ids ) ) {
+			return '<p class="text-muted" style="font-size:12.5px; margin:8px 0; text-align:center;">' .
+				esc_html__( 'No saved suppliers yet. Bookmark partners in Search Suppliers for quick access.', 'tpd-tool' ) .
+				'</p>';
+		}
+		$saved_list = get_posts( array(
+			'post_type'      => 'supplier_listing',
+			'post__in'       => $saved_ids,
+			'posts_per_page' => 5,
+			'post_status'    => 'publish',
+			'orderby'        => 'post__in',
+		) );
+		if ( empty( $saved_list ) ) {
+			return '<p class="text-muted" style="font-size:12.5px; margin:8px 0; text-align:center;">' .
+				esc_html__( 'No saved suppliers yet.', 'tpd-tool' ) .
+				'</p>';
+		}
+		ob_start();
+		foreach ( $saved_list as $sv_sp ) :
+			?>
+			<div class="tpd-saved-supp-item">
+				<div class="tpd-ssi-icon"><i class="fa-solid fa-building text-blue"></i></div>
+				<div class="tpd-ssi-info">
+					<a href="<?php echo esc_url( get_permalink( $sv_sp->ID ) ); ?>" target="_blank" style="text-decoration:none; color:inherit;">
+						<strong><?php echo esc_html( $sv_sp->post_title ); ?></strong>
+					</a>
+					<span><?php echo esc_html( get_post_meta( $sv_sp->ID, 'tpd_tagline', true ) ?: __( 'Verified Supplier', 'tpd-tool' ) ); ?></span>
+				</div>
+			</div>
+			<?php
+		endforeach;
+		return ob_get_clean();
 	}
 
 	public static function get_saved_supplier_ids( $user_id = null ) {
@@ -121,11 +185,12 @@ class TPD_Tool_Favorites {
 				$sp_banner = get_post_meta( $sp->ID, 'tpd_banner_url', true ) ?: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=500&auto=format&fit=crop&q=80';
 				$sp_logo   = get_post_meta( $sp->ID, 'tpd_logo_url', true ) ?: '';
 				$sp_cat    = get_post_meta( $sp->ID, 'tpd_tagline', true ) ?: get_post_meta( $sp->ID, 'tpd_supplier_category', true ) ?: 'Verified Supplier Partner';
-				$sp_owner  = (int) get_post_meta( $sp->ID, 'tpd_assigned_user', true ) ?: 1;
-				$sp_tier   = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_user_tier( $sp_owner ) : 'free';
+				$sp_owner  = (int) get_post_meta( $sp->ID, 'tpd_assigned_user', true ) ?: (int) $sp->post_author;
+				$sp_tier   = class_exists( 'TPD_Tool_Tiers' ) ? TPD_Tool_Tiers::get_listing_tier( $sp->ID ) : 'basic';
 				$sp_hq     = get_post_meta( $sp->ID, 'tpd_headquarters', true ) ?: '';
+				$tier_cls  = 'tpd-tier-card-' . sanitize_html_class( $sp_tier );
 			?>
-				<div class="tpd-supp-showcase-card tpd-saved-supplier-card" id="tpd-saved-card-<?php echo esc_attr( $sp->ID ); ?>" style="border-radius:12px; overflow:hidden; border:1px solid #e7e3db; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.04); display:flex; flex-direction:column; transition:transform 0.2s ease, box-shadow 0.2s ease;">
+				<div class="tpd-supp-showcase-card tpd-saved-supplier-card <?php echo esc_attr( $tier_cls ); ?>" id="tpd-saved-card-<?php echo esc_attr( $sp->ID ); ?>" style="border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.04); display:flex; flex-direction:column; transition:transform 0.2s ease, box-shadow 0.2s ease;">
 					<div class="tpd-ssc-thumb" style="height:130px; background-image: url('<?php echo esc_url( $sp_banner ); ?>'); background-size:cover; background-position:center; position:relative; display:flex; justify-content:space-between; align-items:flex-start; padding:12px;">
 						<div style="position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%);"></div>
 						<div style="position:relative; z-index:2;">

@@ -256,7 +256,7 @@ class TPD_Tool_Events {
 	 */
 	public static function render_events_grid( $args = array() ) {
 		$defaults = array(
-			'title'       => __( 'Upcoming Events', 'tpd-tool' ),
+			'title'       => __( 'Upcoming Events & Webinars', 'tpd-tool' ),
 			'show_title'  => true,
 			'limit'       => 4,
 			'columns'     => 4,
@@ -410,10 +410,10 @@ class TPD_Tool_Events {
 					</div>
 				</div>
 
-				<!-- SECTION: ALL UPCOMING EVENTS -->
+				<!-- SECTION: ALL UPCOMING EVENTS & WEBINARS -->
 				<div class="tpd-ev-hub-section" data-ev-section="all" style="margin-bottom:20px;">
 					<h4 style="margin:0 0 12px; font-size:15px; font-weight:800; color:#1e5d6f; display:flex; align-items:center; gap:8px;">
-						<i class="fa-regular fa-calendar-check" style="color:#236a7f;"></i> <?php esc_html_e( 'All Upcoming Events', 'tpd-tool' ); ?>
+						<i class="fa-regular fa-calendar-check" style="color:#236a7f;"></i> <?php esc_html_e( 'All Upcoming Events & Webinars', 'tpd-tool' ); ?>
 					</h4>
 					<div class="tpd-events-grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
 						<?php foreach ( $all_events as $ev ) : ?>

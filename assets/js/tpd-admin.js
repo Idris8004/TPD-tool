@@ -624,6 +624,37 @@
 			});
 		});
 
+		$(document).on('click', '.tpd-edit-event-url-btn', function(e) {
+			e.preventDefault();
+			var $btn = $(this);
+			var postId = $btn.data('post-id');
+			var $row = $('#sa-post-row-' + postId);
+			var eventUrl = $row.find('.tpd-sa-event-url-input').val().trim();
+			$btn.prop('disabled', true);
+			$.ajax({
+				url: ajaxUrl,
+				type: 'POST',
+				data: {
+					action: 'tpd_admin_update_event_url',
+					post_id: postId,
+					event_url: eventUrl,
+					nonce: adminNonce
+				},
+				success: function(res) {
+					$btn.prop('disabled', false);
+					if (res && res.success) {
+						showAdminToast(res.data.message || 'Event URL updated.');
+					} else {
+						showAdminError((res && res.data && res.data.message) ? res.data.message : 'Could not update URL.');
+					}
+				},
+				error: function() {
+					$btn.prop('disabled', false);
+					showAdminError('Connection error while saving event URL.');
+				}
+			});
+		});
+
 		$(document).on('click', '.tpd-delete-post-btn', function(e) {
 			e.preventDefault();
 			var postId = $(this).data('post-id') || $(this).data('id');

@@ -46,6 +46,7 @@ class TPD_Tool_Settings {
 		add_action( 'wp_ajax_tpd_admin_save_ad_banners', array( __CLASS__, 'ajax_admin_save_ad_banners' ) );
 		add_action( 'wp_ajax_tpd_admin_toggle_featured_listing', array( __CLASS__, 'ajax_admin_toggle_featured_listing' ) );
 		add_action( 'wp_ajax_tpd_admin_quick_create_content', array( __CLASS__, 'ajax_admin_quick_create_content' ) );
+		add_action( 'wp_ajax_tpd_admin_update_event_url', array( __CLASS__, 'ajax_admin_update_event_url' ) );
 		add_action( 'wp_ajax_tpd_admin_delete_post', array( __CLASS__, 'ajax_admin_delete_post' ) );
 
 		// User Self-Service Actions (Upgrade Plan, Change Password, Delete Own Account / Profile)
@@ -1646,7 +1647,8 @@ class TPD_Tool_Settings {
 			$ev_end     = isset( $_POST['event_end_date'] ) ? sanitize_text_field( wp_unslash( $_POST['event_end_date'] ) ) : $ev_start;
 			$ev_loc     = isset( $_POST['event_location'] ) ? sanitize_text_field( wp_unslash( $_POST['event_location'] ) ) : 'Virtual';
 			$ev_img     = isset( $_POST['event_image'] ) ? esc_url_raw( wp_unslash( $_POST['event_image'] ) ) : '';
-			$ev_url     = isset( $_POST['event_url'] ) ? esc_url_raw( wp_unslash( $_POST['event_url'] ) ) : '#';
+			$ev_url_raw = isset( $_POST['event_url'] ) ? trim( wp_unslash( $_POST['event_url'] ) ) : '';
+			$ev_url     = ( '' !== $ev_url_raw && '#' !== $ev_url_raw ) ? esc_url_raw( $ev_url_raw ) : '';
 			$ev_desc    = isset( $_POST['event_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['event_desc'] ) ) : $body;
 			$ev_time    = isset( $_POST['event_time'] ) ? sanitize_text_field( wp_unslash( $_POST['event_time'] ) ) : 'All Day';
 			$ev_series  = isset( $_POST['event_series'] ) ? sanitize_text_field( wp_unslash( $_POST['event_series'] ) ) : 'Trade Event';
@@ -1670,6 +1672,31 @@ class TPD_Tool_Settings {
 		wp_send_json_success( array(
 			'message' => 'Content published and live on dashboards!',
 			'post_id' => $pid,
+		) );
+	}
+
+	/**
+	 * AJAX: Update External Registration URL for an Event / Webinar
+	 */
+	public static function ajax_admin_update_event_url() {
+		check_ajax_referer( 'tpd_admin_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
+
+		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+		$post    = $post_id ? get_post( $post_id ) : null;
+		if ( ! $post || 'tpd_event' !== $post->post_type ) {
+			wp_send_json_error( array( 'message' => 'Event not found.' ) );
+		}
+
+		$raw_url = isset( $_POST['event_url'] ) ? trim( wp_unslash( $_POST['event_url'] ) ) : '';
+		$clean   = ( '' !== $raw_url && '#' !== $raw_url ) ? esc_url_raw( $raw_url ) : '';
+		update_post_meta( $post_id, '_tpd_event_url', $clean );
+
+		wp_send_json_success( array(
+			'message'   => __( 'Event registration URL updated.', 'tpd-tool' ),
+			'event_url' => $clean,
 		) );
 	}
 

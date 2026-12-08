@@ -1406,8 +1406,8 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 
 						<div class="tpd-form-grid-2">
 							<div class="tpd-form-group">
-								<label><?php esc_html_e( 'Registration / Event URL', 'tpd-tool' ); ?></label>
-								<input type="url" name="event_url" placeholder="https://" value="#" class="tpd-input">
+								<label><?php esc_html_e( 'Registration / Event URL (External Link)', 'tpd-tool' ); ?></label>
+								<input type="url" name="event_url" placeholder="https://example.com/register" value="" class="tpd-input">
 							</div>
 							<div class="tpd-form-group">
 								<label><?php esc_html_e( 'Brief Description / Excerpt', 'tpd-tool' ); ?></label>
@@ -1431,6 +1431,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 								<th>Event Title</th>
 								<th>Dates (Start - End)</th>
 								<th>Location</th>
+								<th>Registration URL</th>
 								<th>Action</th>
 							</tr>
 						</thead>
@@ -1438,10 +1439,14 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<?php
 							$ev_i = 1;
 							foreach ( $events as $ev ) :
-								$ev_img = get_post_meta( $ev->ID, '_tpd_event_image', true ) ?: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=120&auto=format&fit=crop&q=80';
+								$ev_img   = get_post_meta( $ev->ID, '_tpd_event_image', true ) ?: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=120&auto=format&fit=crop&q=80';
 								$ev_start = get_post_meta( $ev->ID, '_tpd_event_start_date', true ) ?: get_post_meta( $ev->ID, '_tpd_event_date', true );
-								$ev_end = get_post_meta( $ev->ID, '_tpd_event_end_date', true ) ?: $ev_start;
-								$ev_loc = get_post_meta( $ev->ID, '_tpd_event_location', true ) ?: 'Virtual';
+								$ev_end   = get_post_meta( $ev->ID, '_tpd_event_end_date', true ) ?: $ev_start;
+								$ev_loc   = get_post_meta( $ev->ID, '_tpd_event_location', true ) ?: 'Virtual';
+								$ev_reg   = get_post_meta( $ev->ID, '_tpd_event_url', true );
+								if ( '#' === $ev_reg ) {
+									$ev_reg = '';
+								}
 							?>
 								<tr id="sa-post-row-<?php echo esc_attr( $ev->ID ); ?>">
 									<td><?php echo esc_html( $ev_i++ ); ?></td>
@@ -1451,6 +1456,14 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 									<td><strong><?php echo esc_html( $ev->post_title ); ?></strong></td>
 									<td><?php echo esc_html( $ev_start . ( $ev_end !== $ev_start ? ' to ' . $ev_end : '' ) ); ?></td>
 									<td><i class="fa-solid fa-location-dot text-blue"></i> <?php echo esc_html( $ev_loc ); ?></td>
+									<td>
+										<div style="display:flex; align-items:center; gap:6px;">
+											<input type="url" class="tpd-input tpd-input-sm tpd-sa-event-url-input" data-post-id="<?php echo esc_attr( $ev->ID ); ?>" value="<?php echo esc_attr( $ev_reg ); ?>" placeholder="https://..." style="min-width:190px; font-size:12px;">
+											<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-edit-event-url-btn" data-post-id="<?php echo esc_attr( $ev->ID ); ?>" title="<?php esc_attr_e( 'Save Registration URL', 'tpd-tool' ); ?>">
+												<i class="fa-solid fa-floppy-disk"></i>
+											</button>
+										</div>
+									</td>
 									<td>
 										<button type="button" class="tpd-act-btn tpd-act-del tpd-delete-post-btn" data-post-id="<?php echo esc_attr( $ev->ID ); ?>" title="Delete event"><i class="fa-regular fa-trash-can"></i></button>
 									</td>
@@ -1527,10 +1540,10 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<div>
 								<h4 style="margin:0; font-size:16px; color:#1e5d6f; display:flex; align-items:center; gap:8px;">
 									<span style="background:#1e5d6f; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;"><i class="fa-solid fa-table-columns"></i></span>
-									<?php esc_html_e( 'Left Sidebar Square Ads (Under Help & Support)', 'tpd-tool' ); ?>
+									<?php esc_html_e( 'Left Sidebar Tall Ad (Under Help & Support)', 'tpd-tool' ); ?>
 								</h4>
 								<p style="font-size:12px; color:#6b7280; margin:4px 0 0;">
-									<?php esc_html_e( 'Pure clickable square banner images (recommended 400x400px or 1:1 ratio) displayed on Advisor & Supplier navigation sidebars.', 'tpd-tool' ); ?>
+									<?php esc_html_e( 'Advisor Dashboard renders 1 tall ad space (about 2–3x square height; recommended 300x600px vertical) from the first active item below.', 'tpd-tool' ); ?>
 								</p>
 							</div>
 							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-primary" id="tpd-add-left-ad-btn" style="background:#1e5d6f;">
@@ -1598,10 +1611,10 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 							<div>
 								<h4 style="margin:0; font-size:16px; color:#1e5d6f; display:flex; align-items:center; gap:8px;">
 									<span style="background:#1e5d6f; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;"><i class="fa-solid fa-panorama"></i></span>
-									<?php esc_html_e( 'Bottom Strip Panoramic Banner Ads (Overview Footer)', 'tpd-tool' ); ?>
+									<?php esc_html_e( 'Square Ad Spaces (Directly Beneath Analytics)', 'tpd-tool' ); ?>
 								</h4>
 								<p style="font-size:12px; color:#6b7280; margin:4px 0 0;">
-									<?php esc_html_e( 'Pure clickable horizontal banners (recommended 600x300px or 2:1 ratio) displayed in a 4-column responsive grid at the bottom of the overview workspace.', 'tpd-tool' ); ?>
+									<?php esc_html_e( 'Pure clickable square banners (recommended 400x400px or 1:1 ratio) displayed in a responsive grid directly below Analytics on the Dashboard tab.', 'tpd-tool' ); ?>
 								</p>
 							</div>
 							<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-primary" id="tpd-add-bottom-ad-btn" style="background:#1e5d6f;">

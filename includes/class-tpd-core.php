@@ -227,6 +227,32 @@ class TPD_Tool_Core {
 			}
 		}
 
+		// Single Travel Advisor Public Pro Listing
+		if ( is_singular( 'travel_advisor' ) ) {
+			$theme_file = locate_template( array( 'single-travel_advisor.php', 'single-advisor.php' ) );
+			if ( $theme_file ) {
+				return $theme_file;
+			}
+			$file = TPD_TOOL_DIR . 'templates/advisor/single-advisor.php';
+			if ( file_exists( $file ) ) {
+				status_header( 200 );
+				return $file;
+			}
+		}
+
+		// Travel Advisor Directory Archive (/advisors/)
+		if ( is_post_type_archive( 'travel_advisor' ) ) {
+			$theme_file = locate_template( array( 'archive-travel_advisor.php', 'archive-advisor.php' ) );
+			if ( $theme_file ) {
+				return $theme_file;
+			}
+			$file = TPD_TOOL_DIR . 'templates/advisor/advisor-directory.php';
+			if ( file_exists( $file ) ) {
+				status_header( 200 );
+				return $file;
+			}
+		}
+
 		return $template;
 	}
 

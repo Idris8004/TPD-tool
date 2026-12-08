@@ -27,6 +27,7 @@ class TPD_Tool_Profile_Editor {
 		add_action( 'wp_ajax_tpd_advisor_review_action', array( __CLASS__, 'ajax_advisor_review_action' ) );
 		add_action( 'wp_ajax_tpd_send_social_pack', array( __CLASS__, 'ajax_send_social_pack' ) );
 		add_action( 'wp_ajax_tpd_supplier_review_action', array( __CLASS__, 'ajax_supplier_review_action' ) );
+		add_action( 'wp_ajax_tpd_submit_support_message', array( __CLASS__, 'ajax_submit_support_message' ) );
 	}
 
 	/**
@@ -713,11 +714,14 @@ class TPD_Tool_Profile_Editor {
 			}
 		}
 
+		$listing_status = self::get_advisor_listing_status( $user_id, isset( $post_id ) ? (int) $post_id : 0 );
+
 		wp_send_json_success( array(
-			'message'      => __( 'Account Info & Directory Profile updated and synced!', 'tpd-tool' ),
-			'display_name' => $display_name,
-			'headshot_url' => $headshot_url,
-			'logo_url'     => $logo_url,
+			'message'        => __( 'Account Info & Directory Profile updated and synced!', 'tpd-tool' ),
+			'display_name'   => $display_name,
+			'headshot_url'   => $headshot_url,
+			'logo_url'       => $logo_url,
+			'listing_status' => $listing_status,
 		) );
 	}
 
@@ -1792,6 +1796,181 @@ class TPD_Tool_Profile_Editor {
 	public static function get_claims() {
 		$claims = get_option( 'tpd_pending_listing_claims', array() );
 		return is_array( $claims ) ? $claims : array();
+	}
+
+	/**
+	 * Compute Travel Advisor Listing Completion Status from both user_meta and travel_advisor post_meta.
+	 */
+	public static function get_advisor_listing_status( $user_id, $advisor_post_id = 0 ) {
+		$user_id         = absint( $user_id );
+		$advisor_post_id = absint( $advisor_post_id );
+
+		if ( $user_id && ! $advisor_post_id ) {
+			$found = get_posts( array(
+				'post_type'      => 'travel_advisor',
+				'posts_per_page' => 1,
+				'post_status'    => array( 'publish', 'draft' ),
+				'meta_key'       => 'tpd_assigned_user',
+				'meta_value'     => $user_id,
+				'fields'         => 'ids',
+			) );
+			if ( empty( $found ) ) {
+				$found = get_posts( array(
+					'post_type'      => 'travel_advisor',
+					'posts_per_page' => 1,
+					'post_status'    => array( 'publish', 'draft' ),
+					'author'         => $user_id,
+					'fields'         => 'ids',
+				) );
+			}
+			if ( ! empty( $found ) ) {
+				$advisor_post_id = (int) $found[0];
+			}
+		}
+
+		$adv_u = $user_id ? get_userdata( $user_id ) : null;
+		$has_val = function( $user_keys, $post_keys = array() ) use ( $user_id, $advisor_post_id ) {
+			foreach ( (array) $user_keys as $uk ) {
+				if ( $user_id && '' !== (string) get_user_meta( $user_id, $uk, true ) ) {
+					return true;
+				}
+			}
+			foreach ( (array) $post_keys as $pk ) {
+				if ( $advisor_post_id && '' !== (string) get_post_meta( $advisor_post_id, $pk, true ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+
+		$bio_content = $advisor_post_id ? trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $advisor_post_id ) ) ) : '';
+		$has_dest    = $advisor_post_id && ! is_wp_error( $dt = wp_get_object_terms( $advisor_post_id, 'travel_destination', array( 'fields' => 'ids' ) ) ) && ! empty( $dt );
+		$has_style   = $advisor_post_id && ! is_wp_error( $st = wp_get_object_terms( $advisor_post_id, 'travel_style', array( 'fields' => 'ids' ) ) ) && ! empty( $st );
+
+		$items = array(
+			array(
+				'label' => __( 'First & Last Name', 'tpd-tool' ),
+				'done'  => ( $adv_u && ! empty( $adv_u->first_name ) && ! empty( $adv_u->last_name ) ),
+				'link'  => '#tpd-acct-sec-personal',
+			),
+			array(
+				'label' => __( 'Direct Phone Number', 'tpd-tool' ),
+				'done'  => $has_val( array( 'tpd_phone' ), array( 'tpd_phone' ) ),
+				'link'  => '#tpd-acct-sec-personal',
+			),
+			array(
+				'label' => __( 'Profile Handle & URL', 'tpd-tool' ),
+				'done'  => $has_val( array( 'tpd_profile_handle' ), array( 'tpd_profile_handle' ) ),
+				'link'  => '#tpd-acct-sec-personal',
+			),
+			array(
+				'label' => __( 'Advisor Location / Address', 'tpd-tool' ),
+				'done'  => $has_val( array( 'tpd_location', 'tpd_advisor_location', 'tpd_advisor_city' ), array( 'tpd_location', 'tpd_advisor_city' ) ),
+				'link'  => '#tpd-acct-sec-account-info',
+			),
+			array(
+				'label' => __( 'Agency Name & Structure', 'tpd-tool' ),
+				'done'  => $has_val( array( 'tpd_agency_name' ), array( 'tpd_agency_name' ) ),
+				'link'  => '#tpd-acct-sec-account-info',
+			),
+			array(
+				'label' => __( 'Industry Accreditation (CLIA/IATA/ARC/TRUE)', 'tpd-tool' ),
+				'done'  => $has_val(
+					array( 'tpd_accreditation_num', 'tpd_clia_num', 'tpd_iata_num', 'tpd_arc_num', 'tpd_true_num' ),
+					array( 'tpd_clia_number', 'tpd_iata_number', 'tpd_arc_number', 'tpd_true_number' )
+				),
+				'link'  => '#tpd-acct-sec-account-info',
+			),
+			array(
+				'label' => __( 'About Me / Biography', 'tpd-tool' ),
+				'done'  => ( '' !== $bio_content ) || $has_val( array( 'tpd_bio', 'description', 'tpd_about_me_title' ), array( 'tpd_about_me_title' ) ),
+				'link'  => '#tpd-acct-sec-my-listing',
+			),
+			array(
+				'label' => __( 'Travel Specialties (Destinations/Styles)', 'tpd-tool' ),
+				'done'  => $has_dest || $has_style || $has_val( array( 'tpd_travel_types', 'tpd_preferred_suppliers' ), array( 'tpd_travel_types', 'tpd_preferred_suppliers' ) ),
+				'link'  => '#tpd-acct-sec-my-listing',
+			),
+			array(
+				'label' => __( 'Profile Photo / Headshot', 'tpd-tool' ),
+				'done'  => $has_val( array( 'tpd_avatar_url', 'tpd_headshot_url' ), array( 'tpd_headshot_url' ) ),
+				'link'  => '#tpd-acct-sec-my-listing',
+			),
+			array(
+				'label' => __( 'Custom Banner Image', 'tpd-tool' ),
+				'done'  => $has_val( array( 'tpd_banner_url' ), array( 'tpd_banner_url' ) ),
+				'link'  => '#tpd-acct-sec-my-listing',
+			),
+		);
+
+		$total = count( $items );
+		$done  = count( array_filter( $items, function( $i ) { return ! empty( $i['done'] ); } ) );
+		$pct   = $total > 0 ? (int) round( ( $done / $total ) * 100 ) : 0;
+
+		return array(
+			'items'       => $items,
+			'done_count'  => $done,
+			'total_count' => $total,
+			'percent'     => $pct,
+		);
+	}
+
+	/**
+	 * AJAX: Submit Help & Support Contact Us Message
+	 */
+	public static function ajax_submit_support_message() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$user_id = get_current_user_id();
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please log in to send a support message.', 'tpd-tool' ) ) );
+		}
+
+		$first_name = isset( $_POST['first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) : '';
+		$last_name  = isset( $_POST['last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['last_name'] ) ) : '';
+		$email      = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$phone      = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+		$subject    = isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( $_POST['subject'] ) ) : '';
+		$message    = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
+		$newsletter = ! empty( $_POST['subscribe_newsletter'] ) ? 'Yes' : 'No';
+
+		if ( '' === $first_name || '' === $last_name || '' === $subject || '' === $message ) {
+			wp_send_json_error( array( 'message' => __( 'Please complete all required fields (First Name, Last Name, Subject, Message).', 'tpd-tool' ) ) );
+		}
+		if ( ! is_email( $email ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address.', 'tpd-tool' ) ) );
+		}
+
+		$to      = apply_filters( 'tpd_support_email_recipient', get_option( 'admin_email' ) );
+		$headers = array(
+			'Content-Type: text/plain; charset=UTF-8',
+			'Reply-To: ' . $first_name . ' ' . $last_name . ' <' . $email . '>',
+		);
+
+		$mail_body = sprintf(
+			"New Support Message from Travel Advisor Portal\n\n" .
+			"Name: %s %s\n" .
+			"Email: %s\n" .
+			"Phone: %s\n" .
+			"Newsletter Opt-In: %s\n" .
+			"User ID: %d\n\n" .
+			"Subject: %s\n\n" .
+			"Message:\n%s\n",
+			$first_name,
+			$last_name,
+			$email,
+			$phone ?: 'N/A',
+			$newsletter,
+			$user_id,
+			$subject,
+			$message
+		);
+
+		wp_mail( $to, '[TARC Support] ' . $subject, $mail_body, $headers );
+
+		wp_send_json_success( array(
+			'message' => __( 'Thank you! Your message has been sent to our support team. We respond within 24 hours on business days.', 'tpd-tool' ),
+		) );
 	}
 }
 

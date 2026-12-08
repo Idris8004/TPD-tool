@@ -489,6 +489,10 @@ class TPD_Tool_Shortcodes {
 			'cover_bg'            => $atts['cover_bg'],
 		);
 
+		if ( ! defined( 'TPD_EMBEDDED_PROFILE' ) ) {
+			define( 'TPD_EMBEDDED_PROFILE', true );
+		}
+
 		ob_start();
 		$template = TPD_TOOL_DIR . 'templates/advisor/single-advisor.php';
 		if ( file_exists( $template ) ) {
@@ -580,6 +584,10 @@ class TPD_Tool_Shortcodes {
 			'show_socials'     => $atts['show_socials'],
 			'accent_color'     => $atts['accent_color'],
 		);
+
+		if ( ! defined( 'TPD_EMBEDDED_PROFILE' ) ) {
+			define( 'TPD_EMBEDDED_PROFILE', true );
+		}
 
 		ob_start();
 		$template = TPD_TOOL_DIR . 'templates/advisor/advisor-directory.php';

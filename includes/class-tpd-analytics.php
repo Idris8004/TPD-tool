@@ -10,6 +10,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class TPD_Tool_Analytics {
 
+	/**
+	 * Tracked post IDs already counted during this PHP request so shortcode/template embeds don't double-count.
+	 *
+	 * @var array<int, bool>
+	 */
+	private static $counted_posts = array();
+
 	public static function init() {
 		add_action( 'wp', array( __CLASS__, 'track_profile_view' ) );
 	}
@@ -20,50 +27,235 @@ class TPD_Tool_Analytics {
 	public static function track_profile_view() {
 		if ( is_singular( 'travel_advisor' ) || is_singular( 'supplier_listing' ) ) {
 			$post_id = get_the_ID();
-			$views = (int) get_post_meta( $post_id, 'tpd_profile_views', true );
-			update_post_meta( $post_id, 'tpd_profile_views', $views + 1 );
+			if ( $post_id ) {
+				self::record_profile_view( $post_id );
+			}
 		}
 	}
 
 	/**
-	 * Get Advisor Analytics Data
+	 * Record a single profile view (total + 90-day daily bucket history) once per request.
 	 */
-	public static function get_advisor_metrics( $post_id, $user_id ) {
-		$views     = (int) get_post_meta( $post_id, 'tpd_profile_views', true );
-		$inquiries = (int) get_post_meta( $post_id, 'tpd_inquiries_count', true );
-		$messages  = TPD_Tool_Chat::get_unread_count_for_user( $user_id ) + 9;
-
-		if ( $views <= 0 ) {
-			$views = 1248;
+	public static function record_profile_view( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id || isset( self::$counted_posts[ $post_id ] ) ) {
+			return;
 		}
-		if ( $inquiries <= 0 ) {
-			$inquiries = 6;
+		if ( is_admin() || wp_doing_ajax() ) {
+			return;
+		}
+
+		// Do not inflate counts when the profile owner or an admin previews their own listing.
+		if ( is_user_logged_in() ) {
+			$uid = get_current_user_id();
+			if ( current_user_can( 'manage_options' ) ) {
+				return;
+			}
+			$assigned = (int) get_post_meta( $post_id, 'tpd_assigned_user', true );
+			$post_obj = get_post( $post_id );
+			if ( $uid === $assigned || ( $post_obj && (int) $post_obj->post_author === $uid ) ) {
+				return;
+			}
+		}
+
+		self::$counted_posts[ $post_id ] = true;
+
+		$views = (int) get_post_meta( $post_id, 'tpd_profile_views', true );
+		update_post_meta( $post_id, 'tpd_profile_views', $views + 1 );
+
+		$today = gmdate( 'Y-m-d', current_time( 'timestamp' ) );
+		$daily = get_post_meta( $post_id, '_tpd_profile_views_daily', true );
+		if ( ! is_array( $daily ) ) {
+			$daily = array();
+		}
+		$daily[ $today ] = isset( $daily[ $today ] ) ? ( (int) $daily[ $today ] + 1 ) : 1;
+
+		// Retain only the last 90 days of daily buckets.
+		$cutoff = gmdate( 'Y-m-d', current_time( 'timestamp' ) - ( 90 * DAY_IN_SECONDS ) );
+		foreach ( array_keys( $daily ) as $d_key ) {
+			if ( $d_key < $cutoff ) {
+				unset( $daily[ $d_key ] );
+			}
+		}
+		update_post_meta( $post_id, '_tpd_profile_views_daily', $daily );
+	}
+
+	/**
+	 * Compute growth percentage and direction comparing current 30 days vs previous 30 days.
+	 */
+	private static function compute_growth( $current, $previous ) {
+		$current  = (int) $current;
+		$previous = (int) $previous;
+
+		if ( $previous > 0 ) {
+			$pct = (int) round( ( ( $current - $previous ) / $previous ) * 100 );
+			if ( $pct > 0 ) {
+				return array(
+					'trend'     => '+' . $pct . '%',
+					'direction' => 'up',
+					'sub'       => __( 'vs last month', 'tpd-tool' ),
+				);
+			}
+			if ( $pct < 0 ) {
+				return array(
+					'trend'     => $pct . '%',
+					'direction' => 'down',
+					'sub'       => __( 'vs last month', 'tpd-tool' ),
+				);
+			}
+			return array(
+				'trend'     => '0%',
+				'direction' => 'flat',
+				'sub'       => __( 'vs last month', 'tpd-tool' ),
+			);
+		}
+
+		if ( $current > 0 ) {
+			return array(
+				'trend'     => '+100%',
+				'direction' => 'up',
+				'sub'       => __( 'vs last month', 'tpd-tool' ),
+			);
 		}
 
 		return array(
+			'trend'     => '0%',
+			'direction' => 'flat',
+			'sub'       => __( 'vs last month', 'tpd-tool' ),
+		);
+	}
+
+	/**
+	 * Get real Advisor Analytics Data for the last 30 days vs the previous 30 days.
+	 */
+	public static function get_advisor_metrics( $post_id, $user_id ) {
+		$post_id = absint( $post_id );
+		$user_id = absint( $user_id );
+		$now_ts  = current_time( 'timestamp' );
+
+		$cur_start_ymd  = gmdate( 'Y-m-d', $now_ts - ( 29 * DAY_IN_SECONDS ) );
+		$prev_start_ymd = gmdate( 'Y-m-d', $now_ts - ( 59 * DAY_IN_SECONDS ) );
+		$prev_end_ymd   = gmdate( 'Y-m-d', $now_ts - ( 30 * DAY_IN_SECONDS ) );
+
+		// 1. Profile Views (last 30 days vs previous 30 days)
+		$views_cur  = 0;
+		$views_prev = 0;
+		$daily      = $post_id ? get_post_meta( $post_id, '_tpd_profile_views_daily', true ) : '';
+		if ( is_array( $daily ) ) {
+			foreach ( $daily as $d_key => $cnt ) {
+				if ( $d_key >= $cur_start_ymd ) {
+					$views_cur += (int) $cnt;
+				} elseif ( $d_key >= $prev_start_ymd && $d_key <= $prev_end_ymd ) {
+					$views_prev += (int) $cnt;
+				}
+			}
+		} elseif ( $post_id ) {
+			$views_cur = max( 0, (int) get_post_meta( $post_id, 'tpd_profile_views', true ) );
+		}
+		$views_growth = self::compute_growth( $views_cur, $views_prev );
+
+		// 2. Client Inquiries (last 30 days vs previous 30 days)
+		$inq_cur        = 0;
+		$inq_prev       = 0;
+		$inq_target_ids = array_values( array_unique( array_filter( array( $user_id, $post_id ) ) ) );
+		if ( ! empty( $inq_target_ids ) ) {
+			$inq_posts = get_posts( array(
+				'post_type'      => 'tpd_inquiry',
+				'post_status'    => array( 'publish', 'pending', 'private' ),
+				'posts_per_page' => -1,
+				'date_query'     => array(
+					array(
+						'after'     => gmdate( 'Y-m-d 00:00:00', $now_ts - ( 60 * DAY_IN_SECONDS ) ),
+						'inclusive' => true,
+					),
+				),
+				'meta_query'     => array(
+					array(
+						'key'     => '_tpd_advisor_id',
+						'value'   => $inq_target_ids,
+						'compare' => 'IN',
+					),
+				),
+			) );
+			$cutoff_30_ts = $now_ts - ( 30 * DAY_IN_SECONDS );
+			foreach ( $inq_posts as $inq ) {
+				$p_ts = strtotime( $inq->post_date_gmt ?: $inq->post_date );
+				if ( $p_ts >= $cutoff_30_ts ) {
+					++$inq_cur;
+				} else {
+					++$inq_prev;
+				}
+			}
+		}
+		$inq_growth = self::compute_growth( $inq_cur, $inq_prev );
+
+		// 3. Supplier Messages (distinct incoming conversations received in last 30 days vs previous 30 days)
+		$msg_cur_convos  = array();
+		$msg_prev_convos = array();
+		if ( $user_id ) {
+			$msg_posts = get_posts( array(
+				'post_type'      => 'tpd_message',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'date_query'     => array(
+					array(
+						'after'     => gmdate( 'Y-m-d 00:00:00', $now_ts - ( 60 * DAY_IN_SECONDS ) ),
+						'inclusive' => true,
+					),
+				),
+				'meta_query'     => array(
+					array(
+						'key'     => '_tpd_recipient_id',
+						'value'   => $user_id,
+						'compare' => '=',
+					),
+				),
+			) );
+			$cutoff_30_ts = $now_ts - ( 30 * DAY_IN_SECONDS );
+			foreach ( $msg_posts as $mp ) {
+				$m_ts  = (int) get_post_meta( $mp->ID, '_tpd_timestamp', true );
+				if ( ! $m_ts ) {
+					$m_ts = (int) strtotime( $mp->post_date_gmt ?: $mp->post_date );
+				}
+				$conv_id = get_post_meta( $mp->ID, '_tpd_conversation_id', true ) ?: ( 'msg_' . $mp->ID );
+				if ( $m_ts >= $cutoff_30_ts ) {
+					$msg_cur_convos[ $conv_id ] = true;
+				} else {
+					$msg_prev_convos[ $conv_id ] = true;
+				}
+			}
+		}
+		$msg_cur    = count( $msg_cur_convos );
+		$msg_prev   = count( $msg_prev_convos );
+		$msg_growth = self::compute_growth( $msg_cur, $msg_prev );
+
+		return array(
 			'profile_views' => array(
-				'label'  => __( 'Profile Views', 'tpd-tool' ),
-				'value'  => number_format( $views ),
-				'trend'  => '+18%',
-				'sub'    => __( 'vs. last 30 days', 'tpd-tool' ),
-				'icon'   => 'fa-eye',
-				'type'   => 'views',
+				'label'     => __( 'Profile Views (Last 30 Days)', 'tpd-tool' ),
+				'value'     => number_format( $views_cur ),
+				'trend'     => $views_growth['trend'],
+				'direction' => $views_growth['direction'],
+				'sub'       => $views_growth['sub'],
+				'icon'      => 'fa-eye',
+				'type'      => 'views',
 			),
 			'messages' => array(
-				'label'  => __( 'New Supplier Messages', 'tpd-tool' ),
-				'value'  => (string) $messages,
-				'trend'  => '+33%',
-				'sub'    => __( 'vs. last 30 days', 'tpd-tool' ),
-				'icon'   => 'fa-comment-dots',
-				'type'   => 'messages',
+				'label'     => __( 'Supplier Messages', 'tpd-tool' ),
+				'value'     => number_format( $msg_cur ),
+				'trend'     => $msg_growth['trend'],
+				'direction' => $msg_growth['direction'],
+				'sub'       => $msg_growth['sub'],
+				'icon'      => 'fa-comment-dots',
+				'type'      => 'messages',
 			),
 			'client_inquiries' => array(
-				'label'  => __( 'Client Inquiries', 'tpd-tool' ),
-				'value'  => (string) $inquiries,
-				'trend'  => '+50%',
-				'sub'    => __( 'vs. last 30 days', 'tpd-tool' ),
-				'icon'   => 'fa-users',
-				'type'   => 'inquiries',
+				'label'     => __( 'Client Inquiries', 'tpd-tool' ),
+				'value'     => number_format( $inq_cur ),
+				'trend'     => $inq_growth['trend'],
+				'direction' => $inq_growth['direction'],
+				'sub'       => $inq_growth['sub'],
+				'icon'      => 'fa-users',
+				'type'      => 'inquiries',
 			),
 		);
 	}

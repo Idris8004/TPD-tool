@@ -11,6 +11,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+$tpd_is_standalone_dir = ! did_action( 'get_header' ) && ! defined( 'TPD_EMBEDDED_PROFILE' );
+if ( $tpd_is_standalone_dir ) :
+	?><!DOCTYPE html>
+	<html <?php language_attributes(); ?>>
+	<head>
+		<meta charset="<?php bloginfo( 'charset' ); ?>">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title><?php esc_html_e( 'Travel Pro Directory', 'tpd-tool' ); ?> | <?php bloginfo( 'name' ); ?></title>
+		<?php wp_head(); ?>
+	</head>
+	<body <?php body_class( 'tpd-standalone-advisor-directory' ); ?> style="margin:0; padding:0; background:#ffffff;">
+	<?php wp_body_open(); ?>
+<?php endif; ?>
+
 $dargs           = isset( $tpd_adv_dir_args ) && is_array( $tpd_adv_dir_args ) ? $tpd_adv_dir_args : array();
 $per_page        = ! empty( $dargs['per_page'] ) ? max( 1, absint( $dargs['per_page'] ) ) : 10;
 $show_breadcrumb = ! isset( $dargs['show_breadcrumb'] ) || 'no' !== $dargs['show_breadcrumb'];
@@ -471,3 +485,8 @@ $dir_id = wp_unique_id( 'tpd-dir-' );
 	})();
 	</script>
 </div>
+<?php
+if ( ! empty( $tpd_is_standalone_dir ) ) {
+	wp_footer();
+	echo '</body></html>';
+}
