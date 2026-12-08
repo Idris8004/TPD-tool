@@ -897,11 +897,11 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 								</div>
 							</div>
 
-							<!-- Industry Accreditation Rows (ARC#, CLIA#, IATA, TRUE) -->
+							<!-- Industry Accreditation Rows (ARC#, CLIA#, IATA, TRUE — Optional) -->
 							<div id="tpd-accreditation-group">
 								<p class="tpd-f-label" style="margin:6px 0 8px;">
-									<?php esc_html_e( 'Industry Accreditation Type *', 'tpd-tool' ); ?>
-									<small style="color:#6b7280; font-weight:500;">(<?php esc_html_e( 'Check all that apply & add number', 'tpd-tool' ); ?>)</small>
+									<?php esc_html_e( 'Industry Accreditation Type', 'tpd-tool' ); ?>
+									<small style="color:#6b7280; font-weight:500;">(<?php esc_html_e( 'Optional — check any that apply & add number, or add later in your dashboard', 'tpd-tool' ); ?>)</small>
 								</p>
 								<?php
 								$accr_items = array(
@@ -1458,26 +1458,6 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 				}
 			}
 
-			if (nextStep === 3) {
-				var anyAccr = false;
-				document.querySelectorAll('.tpd-accr-chk').forEach(function(chk) {
-					if (chk.checked) {
-						var inpId = chk.getAttribute('data-target');
-						var inp = document.getElementById(inpId);
-						if (inp && inp.value.trim()) {
-							anyAccr = true;
-						}
-					}
-				});
-				if (!anyAccr) {
-					var accrMsg = '<?php echo esc_js( __( 'Please check at least one Industry Accreditation Type (ARC#, CLIA#, IATA, or TRUE) and add your number.', 'tpd-tool' ) ); ?>';
-					showStepError(currentPane, accrMsg);
-					var ag = document.getElementById('tpd-accreditation-group');
-					if (ag) ag.scrollIntoView({ behavior: 'smooth', block: 'center' });
-					return;
-				}
-			}
-
 			switchAdvisorStep(nextStep);
 			return;
 		}
@@ -1623,13 +1603,13 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 		});
 	});
 
-	// Accreditation checkboxes -> Add Number text input
+	// Accreditation checkboxes -> Add Number text input (optional)
 	document.querySelectorAll('.tpd-accr-chk').forEach(function(chk) {
 		function syncAccr() {
 			var inp = document.getElementById(chk.getAttribute('data-target'));
 			if (!inp) return;
 			inp.style.display = chk.checked ? 'block' : 'none';
-			inp.required = chk.checked;
+			inp.required = false;
 			if (!chk.checked) inp.value = '';
 		}
 		chk.addEventListener('change', function() {

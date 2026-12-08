@@ -174,7 +174,7 @@ class TPD_Tool_Settings {
 					'advisor_subtitle'      => 'Get discovered by high-intent travelers, connect directly with supplier BDMs, and grow your high-yield bookings.',
 					'supplier_title'        => 'Create Your Supplier Partner Account',
 					'supplier_subtitle'     => 'Register as a supplier representative to manage company listings, connect with advisors in the Virtual Office, and share trade resources.',
-					'require_accreditation' => 1,
+					'require_accreditation' => 0,
 					'terms_url'             => home_url( '/terms-and-conditions/' ),
 					'privacy_url'           => home_url( '/privacy-policy/' ),
 					'how_to_guide_pdf_url'  => '',

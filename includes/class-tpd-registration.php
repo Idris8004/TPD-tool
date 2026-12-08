@@ -734,9 +734,6 @@ class TPD_Tool_Registration {
 			if ( empty( $raw_phone ) || empty( $profile_handle ) || empty( $location ) || empty( $agency_name ) || empty( $agency_address ) || empty( $business_structure ) || empty( $agency_structure ) || empty( $agency_advisors_cnt ) || empty( $sales_volume ) || empty( $agency_sales_volume ) ) {
 				wp_send_json_error( array( 'message' => __( 'Please fill out all required (*) Personal, Location, and Agency fields.', 'tpd-tool' ) ) );
 			}
-			if ( empty( $clia_num ) && empty( $iata_num ) && empty( $arc_num ) && empty( $true_num ) ) {
-				wp_send_json_error( array( 'message' => __( 'Please select at least one Industry Accreditation Type (CLIA, IATA, ARC, or TRUE) and enter its number.', 'tpd-tool' ) ) );
-			}
 		}
 
 		// Save User Meta (100% synced for CSV export, Admin Hub, and Dashboard)
