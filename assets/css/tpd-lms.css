@@ -161,8 +161,18 @@
 
 /* The curriculum path: the signature element of the player. */
 .tpd-lms-path { padding: 14px !important; position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow: auto; }
-.tpd-lms-path-chapter + .tpd-lms-path-chapter { margin-top: 14px; }
-.tpd-lms-path h3 { font-size: 12px; font-weight: 800; text-transform: none; color: var(--lms-muted); margin: 0 0 6px; padding: 0 6px; letter-spacing: .02em; }
+.tpd-lms-path-chapter + .tpd-lms-path-chapter { margin-top: 4px; border-top: 1px solid var(--lms-line); padding-top: 4px; }
+/* Chapters collapse; the student opens them. */
+.tpd-lms-path h3 .tpd-lms-path-toggle { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 9px 6px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; color: var(--lms-navy); text-align: left; text-transform: none; letter-spacing: normal; box-shadow: none; }
+.tpd-lms-path h3 .tpd-lms-path-toggle:hover { background: var(--lms-soft); }
+.tpd-lms-path-toggle > i { flex: 0 0 14px; font-size: 11px; color: var(--lms-teal); transition: transform .15s ease; }
+.tpd-lms-path-chapter.is-open .tpd-lms-path-toggle > i { transform: rotate(90deg); }
+.tpd-lms-path-ch-title { flex: 1; min-width: 0; }
+.tpd-lms-path-toggle small { flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--lms-muted); }
+.tpd-lms-path-here { color: var(--lms-teal); font-weight: 700; }
+.tpd-lms-path-chapter ol { margin-top: 2px !important; }
+@media (prefers-reduced-motion: reduce) { .tpd-lms-path-toggle > i { transition: none; } }
+.tpd-lms-path h3 { font-size: 12px; font-weight: 800; text-transform: none; color: var(--lms-muted); margin: 0; padding: 0; letter-spacing: .02em; }
 .tpd-lms-path ol { list-style: none; margin: 0; padding: 0; position: relative; }
 .tpd-lms-path ol::before { content: ""; position: absolute; left: 18px; top: 10px; bottom: 10px; width: 2px; background: var(--lms-line); }
 .tpd-lms-path-item button { position: relative; display: flex; gap: 10px; align-items: flex-start; width: 100%; background: none; border: 0; padding: 8px 6px; border-radius: 8px; text-align: left; cursor: pointer; font: inherit; font-size: 13.5px; color: var(--lms-navy); line-height: 1.35; box-shadow: none; text-transform: none; letter-spacing: normal; }
@@ -307,6 +317,7 @@
 .tpd-lms-deck-spacer { flex: 1; }
 .tpd-lms-deck-audio { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--lms-line); }
 .tpd-lms-deck-audio audio { flex: 1; height: 36px; min-width: 0; }
+.tpd-lms-deck-listen { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 4px 10px; }
 .tpd-lms-deck-text:not(:empty) { padding: 12px 16px; border-top: 1px solid var(--lms-line); }
 .tpd-lms-deck:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
 .tpd-lms-deck:fullscreen .tpd-lms-deck-stage { flex: 1; align-items: center; }

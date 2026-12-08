@@ -54,6 +54,8 @@
 		window.scrollTo({ top: $hub.offset().top - 90, behavior: 'smooth' });
 		api('outline', { course: slug }).then(function (outline) {
 			st.outline = outline;
+			st.openChapters = {}; // Chapters start collapsed; the student opens them.
+			st.pathTouched = false;
 			renderShell();
 			var target = lessonId || outline.resume || firstOpenLesson();
 			if (target) openLesson(target);
@@ -126,6 +128,7 @@
 
 	function renderPath() {
 		var current = st.lesson ? st.lesson.id : null;
+		st.openChapters = st.openChapters || {};
 		return st.outline.chapters.map(function (ch) {
 			var items = ch.lessons.map(function (l) {
 				var state = l.done ? 'is-done' : (l.locked ? 'is-locked' : '');
@@ -137,7 +140,16 @@
 					'<small>' + (l.done ? 'Completed' : l.locked ? esc(l.lock) : (l.is_preview && !st.outline.enrolled ? 'Free preview' : (l.minutes ? l.minutes + ' min' : esc(typeLabel(l.type))))) + '</small></span>' +
 					'</button></li>';
 			}).join('');
-			return '<div class="tpd-lms-path-chapter"><h3>' + esc(ch.title) + '</h3><ol>' + items + '</ol></div>';
+			var open = !!st.openChapters[ch.id];
+			var done = ch.lessons.filter(function (l) { return l.done; }).length;
+			var here = ch.lessons.some(function (l) { return l.id === current; });
+			return '<div class="tpd-lms-path-chapter' + (open ? ' is-open' : '') + (here ? ' is-here' : '') + '">' +
+				'<h3><button type="button" class="tpd-lms-path-toggle" data-lms-chapter="' + ch.id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="tpd-lms-ch-' + ch.id + '">' +
+				'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>' +
+				'<span class="tpd-lms-path-ch-title">' + esc(ch.title) + '</span>' +
+				'<small>' + (here ? '<span class="tpd-lms-path-here">You are here</span> · ' : '') + done + '/' + ch.lessons.length + '</small>' +
+				'</button></h3>' +
+				'<ol id="tpd-lms-ch-' + ch.id + '"' + (open ? '' : ' hidden') + '>' + items + '</ol></div>';
 		}).join('');
 	}
 
@@ -165,6 +177,12 @@
 
 	function openLesson(id) {
 		stopTimer();
+		if (st.pathTouched) {
+			st.outline.chapters.forEach(function (ch) {
+				if (ch.lessons.some(function (l) { return l.id === id; })) st.openChapters[ch.id] = true;
+			});
+		}
+		st.pathTouched = true;
 		deck = null; // Stops slide narration from the previous lesson.
 		$player.find('audio, video').each(function () { try { this.pause(); } catch (e) {} });
 		var $main = $player.find('.tpd-lms-p-main');
@@ -214,11 +232,14 @@
 		if (l.quiz) {
 			body += renderQuizIntro(l.quiz);
 		} else if (l.can_mark) {
-			var gated = l.type === 'presentation' && l.presentation && l.presentation.require_all_slides && !l.done;
+			// Presentations: the button waits for the deck (every slide viewed when required, and the
+			// current slide's narration heard for LISTEN_SECONDS).
+			var gated = l.type === 'presentation' && l.presentation && !l.done;
+			var gateMsg = gated && l.presentation.require_all_slides ? 'View every slide to continue.' : '';
 			footer = l.done ?
 				'<span class="tpd-lms-done"><i class="fa-solid fa-circle-check"></i> Completed</span>' + nextButton() :
 				'<button type="button" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" data-lms-complete style="background:#236a7f;border-color:#236a7f;"' + (gated ? ' disabled' : '') + '><i class="fa-solid fa-check"></i> Mark complete and continue</button>' +
-				(gated ? '<span class="tpd-lms-muted" data-slides-left>View every slide to continue.</span>' : '');
+				(gated ? '<span class="tpd-lms-muted" data-slides-left>' + gateMsg + '</span>' : '');
 		} else if (l.type !== 'assignment' || l.done) {
 			footer = (l.done ? '<span class="tpd-lms-done"><i class="fa-solid fa-circle-check"></i> Completed</span>' : '') + nextButton();
 		}
@@ -254,13 +275,22 @@
 	}
 
 	function drawPage(pdf, n, canvas, width) {
+		// Quick slide changes: cancel the page still drawing on this canvas, and skip stale ones.
+		var token = (canvas._tpdDraw || 0) + 1;
+		canvas._tpdDraw = token;
 		return pdf.getPage(n).then(function (page) {
+			if (canvas._tpdDraw !== token) return;
+			if (canvas._tpdTask) { try { canvas._tpdTask.cancel(); } catch (e) {} }
 			var base = page.getViewport({ scale: 1 });
 			var ratio = window.devicePixelRatio || 1;
 			var view = page.getViewport({ scale: (width / base.width) * ratio });
 			canvas.width = view.width; canvas.height = view.height;
 			canvas.style.width = '100%';
-			return page.render({ canvasContext: canvas.getContext('2d'), viewport: view }).promise;
+			var task = page.render({ canvasContext: canvas.getContext('2d'), viewport: view });
+			canvas._tpdTask = task;
+			return task.promise.then(null, function (err) {
+				if (!err || err.name !== 'RenderingCancelledException') throw err;
+			});
 		});
 	}
 
@@ -305,33 +335,59 @@
 	}
 
 	var deck = null;
+	var LISTEN_SECONDS = 8; // A slide with narration counts once its first 8 seconds are heard.
+
+	function needsListen(n) {
+		var slide = deck.p.slides[n - 1] || {};
+		return !!slide.audio && !(st.lesson && st.lesson.done);
+	}
+
+	function slideReady(n) {
+		return !needsListen(n) || !!deck.heard[n];
+	}
+
+	function updateDeckGate() {
+		if (!deck || !deck.pdf) return;
+		var n = deck.n, ready = slideReady(n);
+		var $d = $player.find('[data-deck]');
+		$d.find('[data-deck-next]').prop('disabled', n === deck.total || !ready);
+		var left = deck.total - Object.keys(deck.seen).length;
+		var requireAll = deck.p.require_all_slides && !(st.lesson && st.lesson.done);
+		$player.find('[data-lms-complete]').prop('disabled', !ready || (requireAll && left > 0));
+		var msg = !ready ? 'Listen to this slide to continue.' : (requireAll && left > 0 ? left + (left === 1 ? ' slide' : ' slides') + ' left to view.' : '');
+		$player.find('[data-slides-left]').text(msg);
+	}
+
 	function startPresentation(p) {
-		deck = { p: p, pdf: null, n: 1, seen: {}, total: 0 };
+		deck = { p: p, pdf: null, n: 1, seen: {}, heard: {}, total: 0 };
 		openPdf(p.pdf).then(function (pdf) {
 			deck.pdf = pdf;
 			deck.total = pdf.numPages;
 			showSlide(1);
 		}, function () {
 			$player.find('[data-deck]').html('<p class="tpd-lms-muted">The slides couldn’t be shown here. Check your connection and reload.</p>');
+			if (!p.require_all_slides) $player.find('[data-lms-complete]').prop('disabled', false);
 		});
 	}
 
 	function showSlide(n) {
 		if (!deck || !deck.pdf) return;
 		n = Math.max(1, Math.min(deck.total, n));
+		if (n > deck.n && !slideReady(deck.n)) { updateDeckGate(); return; } // Still listening.
 		deck.n = n;
-		deck.seen[n] = true;
+		if (!needsListen(n) || deck.heard[n]) deck.seen[n] = true;
 		var $d = $player.find('[data-deck]');
 		var canvas = $d.find('[data-deck-canvas]')[0];
 		$d.find('.tpd-lms-deck-loading').show();
 		drawPage(deck.pdf, n, canvas, $d.find('.tpd-lms-deck-stage').width() || 800).then(function () { $d.find('.tpd-lms-deck-loading').hide(); });
 		$d.find('[data-deck-count]').text('Slide ' + n + ' of ' + deck.total);
 		$d.find('[data-deck-prev]').prop('disabled', n === 1);
-		$d.find('[data-deck-next]').prop('disabled', n === deck.total);
 		var slide = deck.p.slides[n - 1] || {};
 		var $audio = $d.find('[data-deck-audio]');
 		if (slide.audio) {
-			$audio.prop('hidden', false).html('<i class="fa-solid fa-volume-high" aria-hidden="true"></i><audio controls autoplay preload="auto" src="' + esc(slide.audio) + '"></audio>');
+			$audio.prop('hidden', false).html('<i class="fa-solid fa-volume-high" aria-hidden="true"></i><audio controls autoplay preload="auto" src="' + esc(slide.audio) + '"></audio>' +
+				(slideReady(n) ? '' : '<span class="tpd-lms-deck-listen" data-deck-listen>Listen for ' + LISTEN_SECONDS + 's to continue</span>'));
+			if (!slideReady(n)) trackListening($audio.find('audio')[0], n);
 			if (deck.p.auto_advance) {
 				$audio.find('audio').on('ended', function () { if (deck && deck.n === n && n < deck.total) showSlide(n + 1); });
 			}
@@ -339,13 +395,34 @@
 			$audio.prop('hidden', true).empty();
 		}
 		$d.find('[data-deck-text]').html(slide.text || '');
-		var left = deck.total - Object.keys(deck.seen).length;
-		if (left <= 0) {
-			$player.find('[data-lms-complete]').prop('disabled', false);
-			$player.find('[data-slides-left]').remove();
-		} else {
-			$player.find('[data-slides-left]').text(left + (left === 1 ? ' slide' : ' slides') + ' left to view.');
+		updateDeckGate();
+	}
+
+	// Counts time actually played (seeking ahead doesn't count). A clip shorter than
+	// LISTEN_SECONDS counts once it has played to the end.
+	function trackListening(audio, n) {
+		var heard = 0, last = null, d = deck;
+		function done() {
+			if (deck !== d || d.heard[n]) return;
+			d.heard[n] = true;
+			d.seen[n] = true;
+			$player.find('[data-deck-listen]').remove();
+			if (d.n === n) updateDeckGate();
 		}
+		audio.addEventListener('timeupdate', function () {
+			var t = audio.currentTime;
+			if (last !== null && t > last && t - last < 1.5 && !audio.seeking) heard += t - last;
+			last = t;
+			var need = Math.min(LISTEN_SECONDS, isFinite(audio.duration) && audio.duration > 0 ? audio.duration - 0.25 : LISTEN_SECONDS);
+			if (heard >= need) return done();
+			if (deck === d && d.n === n) $player.find('[data-deck-listen]').text('Keep listening: ' + Math.ceil(need - heard) + 's');
+		});
+		audio.addEventListener('seeking', function () { last = audio.currentTime; });
+		// Reaching the end only counts when it was actually played (not skipped to).
+		audio.addEventListener('ended', function () {
+			var need = Math.min(LISTEN_SECONDS, isFinite(audio.duration) ? audio.duration : LISTEN_SECONDS);
+			if (heard >= need - 1) done();
+		});
 	}
 
 	/* Live session --------------------------------------------------------- */
@@ -721,6 +798,12 @@
 			})
 			.on('click', '[data-lms-close]', closePlayer)
 			.on('click', '#tpd-lms-player [data-lms-lesson]', function () { openLesson(Number($(this).data('lms-lesson'))); })
+			.on('click', '#tpd-lms-player [data-lms-chapter]', function () {
+				var id = Number($(this).data('lms-chapter'));
+				var open = !st.openChapters[id];
+				st.openChapters[id] = open;
+				$(this).attr('aria-expanded', open ? 'true' : 'false').closest('.tpd-lms-path-chapter').toggleClass('is-open', open).children('ol').prop('hidden', !open);
+			})
 			.on('click', '[data-lms-complete]', function () {
 				var $b = $(this).prop('disabled', true);
 				api('complete', { lesson_id: st.lesson.id }).then(function (outline) {
