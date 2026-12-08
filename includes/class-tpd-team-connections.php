@@ -133,6 +133,54 @@ class TPD_Tool_Team_Connections {
 		return $out;
 	}
 
+	/**
+	 * Listings a user works on without owning them: as a Listing Admin, or as a connected /
+	 * linked Team Member. Pending requests and invites don't count.
+	 *
+	 * @return array of [ 'id', 'title', 'role' => 'admin'|'member', 'tier' ]
+	 */
+	public static function team_listings( $user_id ) {
+		$user_id = (int) $user_id;
+		if ( ! $user_id ) {
+			return array();
+		}
+		$ids = get_posts( array(
+			'post_type'      => 'supplier_listing',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_query'     => array(
+				'relation' => 'OR',
+				array( 'key' => '_tpd_listing_admins', 'value' => 'i:' . $user_id . ';', 'compare' => 'LIKE' ),
+				array( 'key' => self::META, 'value' => '"user_id";i:' . $user_id . ';', 'compare' => 'LIKE' ),
+				array( 'key' => '_tpd_team_members', 'value' => '"user_id";i:' . $user_id . ';', 'compare' => 'LIKE' ),
+			),
+		) );
+		$out = array();
+		foreach ( $ids as $lid ) {
+			if ( TPD_Tool_Listing_Plans::owner_id( $lid ) === $user_id ) {
+				continue; // Owned listings are listed separately.
+			}
+			$admins = get_post_meta( $lid, '_tpd_listing_admins', true );
+			$admins = is_array( $admins ) ? array_map( 'intval', $admins ) : array();
+			if ( in_array( $user_id, $admins, true ) ) {
+				$role = 'admin';
+			} elseif ( TPD_Tool_Profile_Editor::can_user_access_listing( $lid, $user_id ) ) {
+				$role = 'member';
+			} else {
+				continue; // LIKE false positive, or only a pending request / invite.
+			}
+			$out[] = array(
+				'id'    => (int) $lid,
+				'title' => html_entity_decode( get_the_title( $lid ), ENT_QUOTES, 'UTF-8' ),
+				'role'  => $role,
+				'tier'  => TPD_Tool_Tiers::get_listing_tier( $lid ),
+			);
+		}
+		return $out;
+	}
+
 	/** Remove a user's connection (and any request/invite) from a listing. */
 	public static function disconnect( $listing_id, $user_id ) {
 		$list = self::all( $listing_id );

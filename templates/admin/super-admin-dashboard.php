@@ -633,6 +633,9 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 									$sp_p = get_posts( array( 'post_type' => 'supplier_listing', 'posts_per_page' => 1, 'meta_key' => 'tpd_assigned_user', 'meta_value' => $uid, 'fields' => 'ids' ) );
 									if ( ! empty( $sp_p ) ) {
 										$comp = get_the_title( $sp_p[0] );
+									} elseif ( class_exists( 'TPD_Tool_Team_Connections' ) ) {
+										$sp_team = TPD_Tool_Team_Connections::team_listings( $uid );
+										$comp    = $sp_team ? $sp_team[0]['title'] : '';
 									}
 								}
 							?>
@@ -650,10 +653,20 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 												$lp_parts[] = $lp_n . ' ' . ucfirst( $lp_t );
 											}
 										}
+										$lp_team = class_exists( 'TPD_Tool_Team_Connections' ) ? TPD_Tool_Team_Connections::team_listings( $uid ) : array();
 										?>
 										<a href="#sa-suppliers-cpt" class="tpd-sa-jump-pane" data-pane="sa-suppliers-cpt" style="font-size:12.5px; font-weight:600; color:#236a7f; text-decoration:none;" title="<?php esc_attr_e( 'Plans are set per listing in Supplier Listings', 'tpd-tool' ); ?>">
-											<?php echo esc_html( $lp_parts ? implode( ' · ', $lp_parts ) : __( 'No listings', 'tpd-tool' ) ); ?>
+											<?php echo esc_html( $lp_parts ? implode( ' · ', $lp_parts ) : ( $lp_team ? __( 'No own listings', 'tpd-tool' ) : __( 'No listings', 'tpd-tool' ) ) ); ?>
 										</a>
+										<?php foreach ( $lp_team as $lp_tl ) : ?>
+											<div style="font-size:12px; color:#4b5563; margin-top:3px;" title="<?php esc_attr_e( 'Team listing: works on this listing without owning it', 'tpd-tool' ); ?>">
+												<i class="fa-solid fa-user-group" style="color:#236a7f; font-size:10.5px;" aria-hidden="true"></i>
+												<?php
+												/* translators: 1: listing title, 2: Team admin / Team member, 3: plan */
+												echo esc_html( sprintf( __( '%1$s (%2$s, %3$s)', 'tpd-tool' ), $lp_tl['title'], 'admin' === $lp_tl['role'] ? __( 'team admin', 'tpd-tool' ) : __( 'team member', 'tpd-tool' ), ucfirst( $lp_tl['tier'] ) ) );
+												?>
+											</div>
+										<?php endforeach; ?>
 									</td>
 									<td><?php echo esc_html( $sup->user_email ); ?></td>
 									<td><?php echo esc_html( $sup->user_login ); ?></td>

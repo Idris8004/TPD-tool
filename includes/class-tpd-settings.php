@@ -1063,6 +1063,26 @@ class TPD_Tool_Settings {
 			'country'             => get_user_meta( $user_id, 'tpd_country_of_residence', true ) ?: ( $post_id ? get_post_meta( $post_id, 'tpd_country_of_residence', true ) : '' ),
 		);
 
+		if ( 'supplier' === $role && class_exists( 'TPD_Tool_Listing_Plans' ) ) {
+			$listings = array();
+			foreach ( TPD_Tool_Listing_Plans::owned_listing_ids( $user_id ) as $lid ) {
+				$listings[] = array(
+					'id'      => (int) $lid,
+					'title'   => html_entity_decode( get_the_title( $lid ), ENT_QUOTES, 'UTF-8' ),
+					'role'    => 'owner',
+					'tier'    => TPD_Tool_Tiers::get_listing_tier( $lid ),
+					'expires' => TPD_Tool_Listing_Plans::expires( $lid ),
+				);
+			}
+			if ( class_exists( 'TPD_Tool_Team_Connections' ) ) {
+				foreach ( TPD_Tool_Team_Connections::team_listings( $user_id ) as $tl ) {
+					$tl['expires'] = TPD_Tool_Listing_Plans::expires( $tl['id'] );
+					$listings[]    = $tl;
+				}
+			}
+			$data['listings'] = $listings;
+		}
+
 		wp_send_json_success( $data );
 	}
 
