@@ -1889,6 +1889,86 @@
 			});
 		});
 
+		// 11b. Supplier Listing Plans: each listing has its own plan (Supplier Portal > Plans & Settings)
+		var lpRank = { basic: 0, standard: 1, premium: 2 };
+		function refreshListingPlanForm() {
+			var $form = $('#tpd-listing-plan-form');
+			if (!$form.length) return;
+			var $opt = $form.find('select[name="listing_id"] option:selected');
+			var curTier = ($opt.data('tier') || 'basic').toString().toLowerCase();
+			var curExp = $opt.data('expires') || '';
+			var isYearly = ($form.find('select[name="billing_type"]').val() || '').toLowerCase().indexOf('year') !== -1;
+			var $radio = $form.find('input[name="plan_slug"]:checked');
+			var selTier = ($radio.val() || '').toLowerCase();
+			var $btn = $form.find('#tpd-btn-listing-plan');
+
+			$form.find('.tpd-lp-current').html('Current plan: <strong>' + curTier.charAt(0).toUpperCase() + curTier.slice(1) + '</strong>' + (curTier !== 'basic' && curExp ? ' · until ' + $('<span>').text(curExp).html() : ''));
+
+			$form.find('.tpd-tier-option').each(function() {
+				var $o = $(this);
+				var t = ($o.data('tier') || '').toString().toLowerCase();
+				var $b = $o.find('.tpd-lp-badge');
+				var sel = (t === selTier);
+				$o.css({ 'border-color': sel ? '#236a7f' : '#e7e3db', 'background': sel ? '#f7f9fa' : '#fff' });
+				if (t === curTier) {
+					$b.text('Current Plan').css({ background: '#ecfdf5', color: '#059669' });
+				} else if (lpRank[t] < lpRank[curTier]) {
+					$b.text('Lower than current').css({ background: '#eeece4', color: '#6b7280' });
+				} else {
+					$b.text('Upgrade').css({ background: '#e8f0f3', color: '#236a7f' });
+				}
+			});
+
+			var off = { 'opacity': '0.75', 'cursor': 'not-allowed' };
+			var on = { 'opacity': '1', 'cursor': 'pointer' };
+			if (!selTier) {
+				$btn.prop('disabled', true).css(off).html('<i class="fa-solid fa-crown"></i> Choose a plan');
+				return;
+			}
+			if (lpRank[selTier] < lpRank[curTier]) {
+				$btn.prop('disabled', true).css(off).html('<i class="fa-solid fa-circle-info"></i> Contact TARC to lower this listing\'s plan');
+				return;
+			}
+			var $sel = $radio.closest('.tpd-tier-option');
+			var price = isYearly ? parseFloat($sel.data('yearly') || 0) : parseFloat($sel.data('monthly') || 0);
+			var priceTxt = '$' + price.toFixed(2) + (isYearly ? '/yr' : '/mo');
+			var name = $sel.data('name') || selTier;
+			var verb = (selTier === curTier) ? 'Renew ' : 'Upgrade to ';
+			$btn.prop('disabled', false).css(on).html('<i class="fa-solid fa-lock"></i> ' + verb + $('<span>').text(name).html() + ' (' + priceTxt + ') — Checkout');
+		}
+		$(document).on('change', '#tpd-listing-plan-form select, #tpd-listing-plan-form input[name="plan_slug"]', refreshListingPlanForm);
+		refreshListingPlanForm();
+
+		$(document).on('submit', '#tpd-listing-plan-form', function(e) {
+			e.preventDefault();
+			var $form = $(this);
+			var listingId = $form.find('select[name="listing_id"]').val();
+			var planSlug = ($form.find('input[name="plan_slug"]:checked').val() || '').toLowerCase();
+			if (!listingId || !planSlug) {
+				showToast('Choose a listing and a plan first.');
+				return;
+			}
+			if (typeof window.tpdOpenCheckoutModal !== 'function') {
+				showError('Checkout is not available right now. Please reload the page.');
+				return;
+			}
+			window.tpdOpenCheckoutModal('listing_plan', planSlug + ':' + listingId, $form.find('select[name="billing_type"]').val() || 'Month', ($form.find('select[name="gateway"]').val() || '').toLowerCase());
+		});
+
+		// "Upgrade" / "Renew plan" link in My Partner Listings opens the plan form for that listing
+		$(document).on('click', '.tpd-btn-listing-plan', function(e) {
+			e.preventDefault();
+			var id = String($(this).data('id'));
+			$('.tpd-tab-link[data-view="supp-settings"]').first().trigger('click');
+			var $form = $('#tpd-listing-plan-form');
+			$form.find('select[name="listing_id"]').val(id);
+			refreshListingPlanForm();
+			setTimeout(function() {
+				var card = document.getElementById('tpd-listing-plans-card');
+				if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}, 250);
+		});
+
 		// 12. User Password Update Form
 		$('#tpd-user-password-form').on('submit', function(e) {
 			e.preventDefault();

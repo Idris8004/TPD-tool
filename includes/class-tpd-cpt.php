@@ -654,7 +654,7 @@ class TPD_Tool_CPT {
 				echo ( 'yes' === $feat ) ? '<span style="color:#b8754c;font-weight:700;">★ Featured</span>' : 'Standard';
 				break;
 			case 'tpd_tier':
-				$tier = $uid ? TPD_Tool_Tiers::get_user_tier( $uid ) : ( get_post_meta( $post_id, 'tpd_user_tier', true ) ?: 'basic' );
+				$tier = TPD_Tool_Tiers::get_listing_tier( $post_id );
 				printf( '<span style="background:#ede9fe;color:#6d28d9;padding:3px 8px;border-radius:4px;font-weight:700;font-size:11px;text-transform:uppercase;">%s</span>', esc_html( $tier ) );
 				break;
 		}
@@ -760,7 +760,7 @@ class TPD_Tool_CPT {
 		$uid      = (int) get_post_meta( $pid, 'tpd_assigned_user', true );
 		$users    = get_users( array( 'role__in' => array( 'supplier', 'administrator' ) ) );
 		$plans    = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_plans( 'supplier' ) : array();
-		$cur_tier = $uid ? TPD_Tool_Tiers::get_user_tier( $uid ) : ( get_post_meta( $pid, 'tpd_user_tier', true ) ?: 'basic' );
+		$cur_tier = TPD_Tool_Tiers::get_listing_tier( $pid );
 		$featured = get_post_meta( $pid, 'tpd_featured_supplier', true ) ?: 'no';
 		$catalog  = self::get_master_field_catalog();
 		?>
@@ -777,7 +777,7 @@ class TPD_Tool_CPT {
 				</select>
 			</div>
 			<div>
-				<label style="font-weight:700; display:block; margin-bottom:5px;"><?php esc_html_e( 'Supplier Plan Tier', 'tpd-tool' ); ?></label>
+				<label style="font-weight:700; display:block; margin-bottom:5px;"><?php esc_html_e( 'Listing Plan', 'tpd-tool' ); ?></label>
 				<select name="tpd_user_tier" style="width:100%; padding:8px;">
 					<?php foreach ( $plans as $p_slug => $p_info ) : ?>
 						<option value="<?php echo esc_attr( $p_slug ); ?>" <?php selected( $cur_tier, $p_slug ); ?>>
@@ -897,7 +897,13 @@ class TPD_Tool_CPT {
 			update_post_meta( $post_id, 'tpd_assigned_user', $uid );
 		}
 
-		if ( isset( $_POST['tpd_user_tier'] ) ) {
+		if ( isset( $_POST['tpd_user_tier'] ) && 'supplier_listing' === get_post_type( $post_id ) ) {
+			// Supplier listings carry their own plan; the owner's account has none.
+			$new_tier = TPD_Tool_Listing_Plans::normalize_tier( wp_unslash( $_POST['tpd_user_tier'] ) );
+			if ( TPD_Tool_Listing_Plans::stored_tier( $post_id ) !== $new_tier ) {
+				TPD_Tool_Listing_Plans::set_plan( $post_id, $new_tier, null, 'admin', 'Admin' );
+			}
+		} elseif ( isset( $_POST['tpd_user_tier'] ) ) {
 			$tier = sanitize_text_field( wp_unslash( $_POST['tpd_user_tier'] ) );
 			update_post_meta( $post_id, 'tpd_user_tier', $tier );
 			if ( $uid ) {
