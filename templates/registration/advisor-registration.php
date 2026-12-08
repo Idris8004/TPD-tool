@@ -1652,6 +1652,7 @@ window.tpdInitAdvisorPlaces = function() {
 		if (!inp || !menu) return;
 		var timer = null;
 		var reqSeq = 0;
+		var activeCtrl = null;
 
 		function hideMenu() {
 			menu.style.display = 'none';
@@ -1695,6 +1696,10 @@ window.tpdInitAdvisorPlaces = function() {
 
 		inp.addEventListener('input', function() {
 			clearTimeout(timer);
+			if (activeCtrl && typeof activeCtrl.abort === 'function') {
+				activeCtrl.abort();
+				activeCtrl = null;
+			}
 			var q = inp.value.trim();
 			if (q.length < 3) {
 				hideMenu();
@@ -1709,7 +1714,11 @@ window.tpdInitAdvisorPlaces = function() {
 				fd.append('q', q);
 				fd.append('nonce', nonce);
 
-				fetch(ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+				activeCtrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+				var fetchOpts = { method: 'POST', body: fd, credentials: 'same-origin' };
+				if (activeCtrl) fetchOpts.signal = activeCtrl.signal;
+
+				fetch(ajaxUrl, fetchOpts)
 					.then(function(r) { return r.json(); })
 					.then(function(resp) {
 						if (mySeq !== reqSeq) return;
@@ -1757,8 +1766,11 @@ window.tpdInitAdvisorPlaces = function() {
 						});
 						menu.style.display = menu.children.length ? 'block' : 'none';
 					})
-					.catch(function() { hideMenu(); });
-			}, 240);
+					.catch(function(err) {
+						if (err && err.name === 'AbortError') return;
+						hideMenu();
+					});
+			}, 380);
 		});
 
 		document.addEventListener('click', function(ev) {
