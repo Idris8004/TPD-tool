@@ -204,6 +204,17 @@ class SecurityAuditTest extends LmsTestCase {
 		$this->assertTrue( isset( $dests['Western Africa'] ) );
 		$this->assertTrue( count( $cons ) >= 13 );
 		$this->assertTrue( count( $hosts ) >= 52 );
+
+		// Host agencies and franchises are separate lists (Dec 2026 update).
+		$fran = TPD_Tool_Settings::get_default_franchise_options();
+		$this->assertSame( 'Other', end( $hosts ) );
+		$this->assertSame( 'Other', end( $fran ) );
+		$this->assertContains( 'WorldVia Travel Network', $hosts );
+		$this->assertContains( 'Dream Vacations / CruiseOne', $fran );
+		$this->assertNotContains( 'Cruise Planners', $hosts );
+		$this->assertSame( array( 'Other' ), array_values( array_intersect( $hosts, $fran ) ) );
+		$cfg = TPD_Tool_Settings::get_form_config();
+		$this->assertSame( $fran, $cfg['franchise_options'] );
 	}
 
 	public function test_registration_password_strength_captcha_and_supplier_user_only() {

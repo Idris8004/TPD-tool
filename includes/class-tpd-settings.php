@@ -213,8 +213,21 @@ class TPD_Tool_Settings {
 			);
 			$form_cfg['consortia_options']   = self::get_default_consortia_options();
 			$form_cfg['host_agency_options'] = self::get_default_host_agency_options();
-			$form_cfg['franchise_options']   = self::get_default_host_agency_options();
+			$form_cfg['franchise_options']   = self::get_default_franchise_options();
 			$form_cfg['spec_v2_aligned']     = 1;
+			update_option( self::OPT_FORM_CONFIG, $form_cfg );
+		}
+
+		// 3b. One-time update of the Host Agency and Franchise lists (Dec 2026). A list still on the old
+		// shared default is replaced; a list an admin has already edited is left alone.
+		if ( is_array( $form_cfg ) && empty( $form_cfg['host_franchise_lists_2026_12'] ) ) {
+			$old_default = 'b4e13a66424c75c39562c5e7ba5ebad0';
+			foreach ( array( 'host_agency_options' => self::get_default_host_agency_options(), 'franchise_options' => self::get_default_franchise_options() ) as $key => $list ) {
+				if ( empty( $form_cfg[ $key ] ) || md5( serialize( array_values( (array) $form_cfg[ $key ] ) ) ) === $old_default ) {
+					$form_cfg[ $key ] = $list;
+				}
+			}
+			$form_cfg['host_franchise_lists_2026_12'] = 1;
 			update_option( self::OPT_FORM_CONFIG, $form_cfg );
 		}
 
@@ -458,11 +471,11 @@ class TPD_Tool_Settings {
 	}
 
 	/**
-	 * Official Host Agency / Franchise Dropdown Options (52 hosts + Other)
+	 * Official Host Agency Dropdown Options (57 hosts + Other)
 	 */
 	public static function get_default_host_agency_options() {
 		return array(
-			'1000 Mile Travel Group (Formerly MTravel)',
+			'1000 Mile Travel Group',
 			'AAA Host Agency',
 			'Altour',
 			'Andavo Travel',
@@ -474,46 +487,67 @@ class TPD_Tool_Settings {
 			'CCRA Travel',
 			'Coastline Travel Advisors',
 			'Connoisseur Travel',
+			'Cornerstone Travel',
+			'Cruise & Travel Experts',
 			'Cruise Brothers',
-			'Cruise One',
-			'Cruise Planners',
 			'Cruise.com',
 			'Departure Lounge',
 			'Direct Travel',
-			'Dream Vacations',
 			"Dugan's Travels LLC",
+			'Embark Beyond',
 			'Envoyage',
-			'Expedia Cruises',
 			'Fora Travel',
 			'Frosch International Travel',
 			'Gifted Travel Network',
 			'Global Travel Collection',
 			'Incentive Connection Travel, Inc.',
 			'Independent by Liberty Travel',
-			'Inteletravel',
+			'InteleTravel',
 			'KHM Travel Group',
 			'Largay Travel',
 			'Leisure Travel Alliance Central',
 			'Levarte Travel',
+			'LuxRally Travel',
 			'Montecito Village Travel',
 			'NEST Plus',
 			'Nexion Travel Group',
 			'OASIS Travel Network',
-			'OutsideAgents.com',
+			'Outside Agents',
 			'OvationNetwork',
 			'Pickles Travel Network',
 			'Plaza Travel',
+			'Sava Travel',
+			'The Travel Agent Next Door',
 			'The Travel Society',
+			'Travel Agent Pro',
 			'Travel Edge',
 			'Travel Experts',
 			'Travel Planners International',
 			'Travel Quest Network',
+			'Trevello Travel Group',
+			'Travelmation',
 			'TravelStore',
 			'Travology',
 			'Uniglobe Travel Center',
-			'Vacation Planners',
-			'Valerie Wilson Travel, Inc.',
+			'Valerie Wilson Travel',
 			'WorldTravelService',
+			'WorldVia Travel Network',
+			'Other',
+		);
+	}
+
+	/**
+	 * Official Franchise Dropdown Options (7 franchises + Other)
+	 */
+	public static function get_default_franchise_options() {
+		return array(
+			'Cruise Planners',
+			'Dream Vacations / CruiseOne',
+			'Expedia Cruises',
+			'Sheenco Travel',
+			'Travel Leaders Network',
+			'UNIGLOBE Travel',
+			'Vacation Planners',
 			'Other',
 		);
 	}
