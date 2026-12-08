@@ -251,7 +251,14 @@
 			(footer ? '<div class="tpd-lms-p-actions">' + footer + '</div>' : '')
 		);
 		if (l.type === 'pdf' && l.pdf) renderPdfPages(l.pdf.url);
-		if (l.type === 'presentation' && l.presentation) startPresentation(l.presentation);
+		if (l.type === 'presentation' && l.presentation) {
+			startPresentation(l.presentation);
+			// Bring the lesson title, slide and controls into view when the deck starts low on the screen.
+			var deckEl = $player.find('[data-deck]')[0], mainEl = $player.find('.tpd-lms-p-main')[0];
+			if (deckEl && mainEl && deckEl.getBoundingClientRect().top > window.innerHeight * 0.3) {
+				window.scrollTo({ top: window.pageYOffset + mainEl.getBoundingClientRect().top - 80, behavior: 'smooth' });
+			}
+		}
 	}
 
 	/* PDF and presentation (PDF.js, loaded on demand) ---------------------- */
@@ -350,10 +357,17 @@
 		if (!deck || !deck.pdf) return;
 		var n = deck.n, ready = slideReady(n);
 		var $d = $player.find('[data-deck]');
-		$d.find('[data-deck-next]').prop('disabled', n === deck.total || !ready);
 		var left = deck.total - Object.keys(deck.seen).length;
 		var requireAll = deck.p.require_all_slides && !(st.lesson && st.lesson.done);
-		$player.find('[data-lms-complete]').prop('disabled', !ready || (requireAll && left > 0));
+		var $complete = $player.find('[data-lms-complete]');
+		$complete.prop('disabled', !ready || (requireAll && left > 0));
+		// On the last slide the Next button becomes "Complete", so finishing never needs scrolling.
+		var $next = $d.find('[data-deck-next]');
+		var finish = n === deck.total && $complete.length > 0;
+		$next.toggleClass('is-finish', finish)
+			.attr('aria-label', finish ? 'Mark complete and continue' : 'Next slide')
+			.html(finish ? '<i class="fa-solid fa-check"></i> Complete' : '<i class="fa-solid fa-chevron-right"></i>')
+			.prop('disabled', finish ? $complete.prop('disabled') : (n === deck.total || !ready));
 		var msg = !ready ? 'Listen to this slide to continue.' : (requireAll && left > 0 ? left + (left === 1 ? ' slide' : ' slides') + ' left to view.' : '');
 		$player.find('[data-slides-left]').text(msg);
 	}
@@ -817,7 +831,11 @@
 				}, function (msg) { $b.prop('disabled', false); flash(msg, 'error'); });
 			})
 			.on('click', '[data-deck-prev]', function () { if (deck) showSlide(deck.n - 1); })
-			.on('click', '[data-deck-next]', function () { if (deck) showSlide(deck.n + 1); })
+			.on('click', '[data-deck-next]', function () {
+				if (!deck) return;
+				if ($(this).hasClass('is-finish')) $player.find('[data-lms-complete]').trigger('click');
+				else showSlide(deck.n + 1);
+			})
 			.on('keydown', '[data-deck]', function (e) {
 				if (!deck) return;
 				if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); showSlide(deck.n + 1); }
