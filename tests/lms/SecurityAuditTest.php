@@ -324,6 +324,19 @@ class SecurityAuditTest extends LmsTestCase {
 		update_post_meta( $lid, '_tpd_listing_tier', 'standard' );
 		update_post_meta( $lid, 'tpd_user_tier', 'standard' );
 
+		// Linking a member needs a connection first (approved join request / accepted invite).
+		$refused = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_manage_team_member' ), array(
+			'listing_id'       => $lid,
+			'assigned_user_id' => $supp_rep,
+			'member_name'      => 'Rep Member',
+			'title'            => 'Regional BDM',
+		) );
+		$this->assertTrue( empty( $refused['success'] ), wp_json_encode( $refused ) );
+		update_post_meta( $lid, TPD_Tool_Team_Connections::META, array( array(
+			'key' => 'k1', 'user_id' => $supp_rep, 'email' => strtolower( get_userdata( $supp_rep )->user_email ),
+			'status' => 'connected', 'via' => 'request', 'by' => $supp_admin, 'created' => current_time( 'mysql', true ),
+		) ) );
+
 		$add_team = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_manage_team_member' ), array(
 			'listing_id'       => $lid,
 			'assigned_user_id' => $supp_rep,
