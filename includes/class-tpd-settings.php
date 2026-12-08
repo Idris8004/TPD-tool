@@ -1072,8 +1072,10 @@ class TPD_Tool_Settings {
 			}
 		}
 
-		// Save User Meta
-		TPD_Tool_Tiers::set_user_tier( $user_id, $tier );
+		// Save User Meta. Supplier accounts have no plan (plans live on each listing).
+		if ( 'supplier' !== $role ) {
+			TPD_Tool_Tiers::set_user_tier( $user_id, $tier );
+		}
 		update_user_meta( $user_id, 'tpd_account_status', $status );
 		update_user_meta( $user_id, 'tpd_phone', $phone );
 		update_user_meta( $user_id, 'tpd_location', $location );
@@ -1116,7 +1118,11 @@ class TPD_Tool_Settings {
 
 		if ( $post_id && ! is_wp_error( $post_id ) ) {
 			update_post_meta( $post_id, 'tpd_assigned_user', $user_id );
-			update_post_meta( $post_id, 'tpd_user_tier', $tier );
+			if ( 'supplier' !== $role ) {
+				update_post_meta( $post_id, 'tpd_user_tier', $tier );
+			} elseif ( '' === (string) get_post_meta( $post_id, '_tpd_listing_tier', true ) ) {
+				TPD_Tool_Listing_Plans::set_plan( $post_id, 'basic' );
+			}
 			update_post_meta( $post_id, 'tpd_phone', $phone );
 			update_post_meta( $post_id, 'tpd_location', $location );
 			update_post_meta( $post_id, 'tpd_agency_name', $agency_name );

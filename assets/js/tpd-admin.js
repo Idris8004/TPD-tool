@@ -90,6 +90,53 @@
 			});
 		});
 
+		// 3b. Supplier Listing plans (plan + expiry per listing; admin-set plans are free)
+		function saveListingPlan($row, listingId) {
+			var $sel = $row.find('.tpd-listing-plan-select');
+			var $exp = $row.find('.tpd-listing-plan-expires');
+			var prevTier = $sel.data('current');
+			var prevExp = $exp.data('saved') !== undefined ? $exp.data('saved') : $exp.attr('value');
+			var tier = $sel.val();
+			$sel.prop('disabled', true);
+			$exp.prop('disabled', true);
+			$.ajax({
+				url: ajaxUrl,
+				type: 'POST',
+				data: {
+					action: 'tpd_admin_set_listing_plan',
+					listing_id: listingId,
+					tier: tier,
+					// Moving from Basic to a paid plan uses the default (1 year); otherwise keep the date shown.
+					expires: (prevTier === 'basic' && tier !== 'basic') ? '' : ($exp.val() || ''),
+					nonce: adminNonce
+				},
+				success: function(res) {
+					$sel.prop('disabled', false);
+					$exp.prop('disabled', false);
+					if (res && res.success) {
+						var d = res.data;
+						$sel.data('current', d.tier).val(d.tier);
+						$exp.val(d.expires || '').data('saved', d.expires || '');
+						$exp.toggle(d.tier !== 'basic');
+						$row.find('.tpd-listing-plan-noexp').toggle(d.tier === 'basic');
+						showAdminToast(d.tier === 'basic' ? 'Listing moved to Basic' : ('Listing plan: ' + d.label + ' until ' + d.expires));
+					} else {
+						$sel.val(prevTier);
+						$exp.val(prevExp || '');
+						showAdminError((res && res.data && res.data.message) ? res.data.message : 'Failed to update listing plan.');
+					}
+				},
+				error: function() {
+					$sel.prop('disabled', false).val(prevTier);
+					$exp.prop('disabled', false).val(prevExp || '');
+					showAdminError('Connection error. Please try again.');
+				}
+			});
+		}
+		$(document).on('change', '.tpd-listing-plan-select, .tpd-listing-plan-expires', function() {
+			saveListingPlan($(this).closest('tr'), $(this).data('listing-id'));
+		});
+
 		// 4. Toggle User Active / Inactive Status
 		$(document).on('click', '.tpd-toggle-user-status', function(e) {
 			e.preventDefault();
@@ -233,9 +280,12 @@
 						if (d.role === 'supplier') {
 							$('#eu-advisor-fields').hide();
 							$('#eu-supplier-fields').show();
+							// Supplier accounts have no plan; plans are set per listing in Supplier Listings.
+							$('#eu-tier-group').hide();
 						} else {
 							$('#eu-advisor-fields').show();
 							$('#eu-supplier-fields').hide();
+							$('#eu-tier-group').show();
 						}
 					}
 				}
