@@ -12,6 +12,14 @@
 	var state = { view: 'list', courses: [], tree: null, lesson: null };
 	var editors = [];
 
+	// Curriculum modules start collapsed; which ones are open is kept for the browser session.
+	var openModules = {};
+	try { openModules = JSON.parse(window.sessionStorage.getItem('tpdLmsStudioOpen') || '{}') || {}; } catch (e) { openModules = {}; }
+	function setModuleOpen(id, open) {
+		if (open) openModules[id] = 1; else delete openModules[id];
+		try { window.sessionStorage.setItem('tpdLmsStudioOpen', JSON.stringify(openModules)); } catch (e) {}
+	}
+
 	// The lesson types, in the order of the "Add lesson" picker.
 	var LESSON_TYPES = {
 		video: { label: 'Video', icon: 'fa-video', desc: 'YouTube, Vimeo or an uploaded video' },
@@ -480,7 +488,8 @@
 		if (!chapters.length) {
 			return '<div class="tpd-lms-empty"><i class="fa-solid fa-layer-group"></i><p>Start with a module, then add lessons to it.</p></div>';
 		}
-		return chapters.map(function (ch, ci) {
+		return '<div class="tpd-lms-expand-all"><button type="button" class="tpd-lms-link" data-expand-all="1">Expand all</button> · <button type="button" class="tpd-lms-link" data-expand-all="0">Collapse all</button></div>' +
+			chapters.map(function (ch, ci) {
 			var lessons = ch.lessons.map(function (l, li) {
 				var t = LESSON_TYPES[l.type] || LESSON_TYPES.text;
 				var meta = [];
@@ -504,15 +513,21 @@
 					'<i class="fa-solid ' + t.icon + '" aria-hidden="true"></i><span>' + esc(t.label) + '</span></button>';
 			}).join('');
 
-			return '<section class="tpd-lms-chapter" data-chapter="' + ch.id + '">' +
+			var open = !!openModules[ch.id];
+			return '<section class="tpd-lms-chapter' + (open ? ' is-open' : '') + '" data-chapter="' + ch.id + '">' +
 				'<header class="tpd-lms-chapter-head">' +
+				'<button type="button" class="tpd-lms-chapter-toggle" data-toggle-chapter="' + ch.id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="tpd-lms-chbody-' + ch.id + '">' +
+				'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>' +
 				'<strong class="tpd-lms-chapter-title">' + esc(ch.title) + '</strong>' +
+				'<span class="tpd-lms-muted tpd-lms-chapter-count">' + ch.lessons.length + (ch.lessons.length === 1 ? ' lesson' : ' lessons') + '</span>' +
+				'</button>' +
 				'<span class="tpd-lms-move">' +
 				'<button type="button" class="tpd-lms-icon-btn" data-move-chapter="' + ch.id + '" data-dir="-1" title="Move module up" aria-label="Move module ' + esc(ch.title) + ' up"' + (ci === 0 ? ' disabled' : '') + '><i class="fa-solid fa-arrow-up"></i></button>' +
 				'<button type="button" class="tpd-lms-icon-btn" data-move-chapter="' + ch.id + '" data-dir="1" title="Move module down" aria-label="Move module ' + esc(ch.title) + ' down"' + (ci === chapters.length - 1 ? ' disabled' : '') + '><i class="fa-solid fa-arrow-down"></i></button>' +
 				'<button type="button" class="tpd-lms-icon-btn" data-rename-chapter="' + ch.id + '" data-title="' + esc(ch.title) + '" title="Rename module" aria-label="Rename module ' + esc(ch.title) + '"><i class="fa-solid fa-pen"></i></button>' +
 				'<button type="button" class="tpd-lms-icon-btn tpd-lms-danger" data-delete-chapter="' + ch.id + '" data-title="' + esc(ch.title) + '" data-count="' + ch.lessons.length + '" title="Delete module" aria-label="Delete module ' + esc(ch.title) + '"><i class="fa-solid fa-trash"></i></button>' +
 				'</span></header>' +
+				'<div class="tpd-lms-chapter-body" id="tpd-lms-chbody-' + ch.id + '"' + (open ? '' : ' hidden') + '>' +
 				(lessons ? '<ol class="tpd-lms-lessons">' + lessons + '</ol>' : '<p class="tpd-lms-muted tpd-lms-pad">No lessons in this module yet.</p>') +
 				'<div class="tpd-lms-add-lesson">' +
 				'<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-open-picker><i class="fa-solid fa-plus"></i> Add lesson</button>' +
@@ -523,7 +538,7 @@
 				'<input type="hidden" name="type" value="">' +
 				'<input type="text" name="title" class="tpd-input" required maxlength="255" placeholder="Lesson title" aria-label="New lesson title">' +
 				'<button type="submit" class="tpd-btn tpd-btn-xs tpd-btn-darkblue"><i class="fa-solid fa-plus"></i> Create lesson</button>' +
-				'</form></div></div></section>';
+				'</form></div></div></div></section>';
 		}).join('');
 	}
 
@@ -581,6 +596,8 @@
 			if (s.chapter) structure.push({ chapter_id: s.chapter, lesson_ids: [] });
 			else structure[structure.length - 1].lesson_ids.push(s.lesson);
 		});
+		// A lesson moved into the next/previous module: keep it in sight.
+		structure.forEach(function (s) { if (s.lesson_ids.indexOf(lessonId) !== -1) setModuleOpen(s.chapter_id, true); });
 		saveOrder(structure);
 	}
 
@@ -1634,7 +1651,9 @@
 			.on('submit', '[data-form=new-chapter]', function (e) {
 				e.preventDefault();
 				var $f = $(this);
+				var before = state.tree.chapters.map(function (ch) { return ch.id; });
 				api('chapter_save', { course_id: state.tree.course.id, title: $f.find('[name=title]').val() }).then(function (tree) {
+					tree.chapters.forEach(function (ch) { if (before.indexOf(ch.id) === -1) setModuleOpen(ch.id, true); }); // New module opens.
 					state.tree = tree;
 					renderCourse();
 				}, function (msg) { notify(msg, 'error'); });
@@ -1656,6 +1675,18 @@
 					state.tree = tree;
 					renderCourse();
 				}, function (m) { notify(m, 'error'); });
+			})
+			.on('click', '[data-toggle-chapter]', function () {
+				var id = Number($(this).data('toggle-chapter')), open = !openModules[id];
+				setModuleOpen(id, open);
+				$(this).attr('aria-expanded', open ? 'true' : 'false').closest('.tpd-lms-chapter').toggleClass('is-open', open).children('.tpd-lms-chapter-body').prop('hidden', !open);
+			})
+			.on('click', '[data-expand-all]', function () {
+				var open = $(this).data('expand-all') === 1;
+				$root.find('[data-toggle-chapter]').each(function () {
+					setModuleOpen(Number($(this).data('toggle-chapter')), open);
+					$(this).attr('aria-expanded', open ? 'true' : 'false').closest('.tpd-lms-chapter').toggleClass('is-open', open).children('.tpd-lms-chapter-body').prop('hidden', !open);
+				});
 			})
 			.on('click', '[data-move-lesson]', function () { moveLesson(Number($(this).data('move-lesson')), Number($(this).data('dir'))); })
 			.on('click', '[data-move-chapter]', function () { moveChapter(Number($(this).data('move-chapter')), Number($(this).data('dir'))); })

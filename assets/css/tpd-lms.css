@@ -55,6 +55,14 @@
 .tpd-lms-chapter { border: 1px solid var(--lms-line); border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
 .tpd-lms-chapter-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--lms-soft); padding: 10px 12px; border-bottom: 1px solid var(--lms-line); }
 .tpd-lms-chapter-title { color: var(--lms-navy); font-size: 14.5px; }
+/* Studio: modules collapse. */
+.tpd-lms-chapter:not(.is-open) .tpd-lms-chapter-head { border-bottom: 0; }
+.tpd-lms-chapter-toggle { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; background: none; border: 0; padding: 4px 0; cursor: pointer; font: inherit; text-align: left; box-shadow: none; text-transform: none; letter-spacing: normal; color: inherit; }
+.tpd-lms-chapter-toggle > i { flex: 0 0 12px; font-size: 12px; color: var(--lms-teal, #236a7f); transition: transform .15s ease; }
+.tpd-lms-chapter.is-open .tpd-lms-chapter-toggle > i { transform: rotate(90deg); }
+.tpd-lms-chapter-count { font-size: 12.5px; font-weight: 400; white-space: nowrap; }
+.tpd-lms-expand-all { text-align: right; font-size: 13px; color: var(--lms-muted); margin: -4px 0 8px; }
+@media (prefers-reduced-motion: reduce) { .tpd-lms-chapter-toggle > i { transition: none; } }
 .tpd-lms-lessons { list-style: none; margin: 0; padding: 0; }
 .tpd-lms-lesson { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-areas: "icon title move" "icon meta move"; column-gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--lms-line); align-items: center; }
 .tpd-lms-lesson:last-child { border-bottom: 0; }
