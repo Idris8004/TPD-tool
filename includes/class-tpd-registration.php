@@ -32,6 +32,12 @@ class TPD_Tool_Registration {
 		add_action( 'wp_ajax_tpd_check_profile_handle', array( __CLASS__, 'ajax_check_profile_handle' ) );
 		add_action( 'wp_ajax_nopriv_tpd_check_profile_handle', array( __CLASS__, 'ajax_check_profile_handle' ) );
 
+		add_action( 'wp_ajax_tpd_address_autocomplete', array( __CLASS__, 'ajax_address_autocomplete' ) );
+		add_action( 'wp_ajax_nopriv_tpd_address_autocomplete', array( __CLASS__, 'ajax_address_autocomplete' ) );
+
+		add_action( 'wp_ajax_tpd_address_resolve', array( __CLASS__, 'ajax_address_resolve' ) );
+		add_action( 'wp_ajax_nopriv_tpd_address_resolve', array( __CLASS__, 'ajax_address_resolve' ) );
+
 		add_action( 'wp_ajax_tpd_user_login', array( __CLASS__, 'ajax_user_login' ) );
 		add_action( 'wp_ajax_nopriv_tpd_user_login', array( __CLASS__, 'ajax_user_login' ) );
 
@@ -256,6 +262,165 @@ class TPD_Tool_Registration {
 			'message'   => $taken
 				? __( 'This Profile Handle is already taken. Please choose another.', 'tpd-tool' )
 				: __( 'Profile Handle is available.', 'tpd-tool' ),
+		) );
+	}
+
+	/**
+	 * AJAX Handler: Free Zero-Key Address Autocomplete Proxy (ArcGIS World Geocoder + OpenStreetMap Nominatim Fallback)
+	 */
+	public static function ajax_address_autocomplete() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$query = isset( $_POST['q'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['q'] ) ) ) : '';
+		if ( strlen( $query ) < 3 || strlen( $query ) > 160 ) {
+			wp_send_json_success( array( 'suggestions' => array() ) );
+		}
+
+		$cache_key = 'tpd_addr_ac_' . md5( strtolower( $query ) );
+		$cached    = get_transient( $cache_key );
+		if ( is_array( $cached ) ) {
+			wp_send_json_success( array( 'suggestions' => $cached ) );
+		}
+
+		$suggestions = array();
+
+		// 1. Primary: ArcGIS World Geocoder suggest endpoint (fast, no API key required for suggestions)
+		$arcgis_url = add_query_arg( array(
+			'f'              => 'json',
+			'maxSuggestions' => 6,
+			'text'           => $query,
+		), 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/suggest' );
+
+		$res = wp_remote_get( $arcgis_url, array(
+			'timeout' => 6,
+			'headers' => array(
+				'Accept'     => 'application/json',
+				'User-Agent' => 'TravelPartnerDirectory/' . ( defined( 'TPD_TOOL_VERSION' ) ? TPD_TOOL_VERSION : '2.20' ),
+			),
+		) );
+
+		if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
+			$data = json_decode( wp_remote_retrieve_body( $res ), true );
+			if ( ! empty( $data['suggestions'] ) && is_array( $data['suggestions'] ) ) {
+				foreach ( $data['suggestions'] as $sg ) {
+					if ( ! empty( $sg['text'] ) && ! empty( $sg['magicKey'] ) ) {
+						$suggestions[] = array(
+							'source'    => 'arcgis',
+							'label'     => sanitize_text_field( $sg['text'] ),
+							'magic_key' => sanitize_text_field( $sg['magicKey'] ),
+						);
+					}
+				}
+			}
+		}
+
+		// 2. Fallback: OpenStreetMap Nominatim (when ArcGIS returns none or errors)
+		if ( empty( $suggestions ) ) {
+			$nom_url = add_query_arg( array(
+				'format'         => 'jsonv2',
+				'addressdetails' => 1,
+				'limit'          => 6,
+				'q'              => $query,
+			), 'https://nominatim.openstreetmap.org/search' );
+
+			$nom_res = wp_remote_get( $nom_url, array(
+				'timeout' => 6,
+				'headers' => array(
+					'Accept'          => 'application/json',
+					'Accept-Language' => 'en',
+					'User-Agent'      => 'TravelPartnerDirectory/' . ( defined( 'TPD_TOOL_VERSION' ) ? TPD_TOOL_VERSION : '2.20' ) . ' (' . home_url() . ')',
+				),
+			) );
+
+			if ( ! is_wp_error( $nom_res ) && 200 === (int) wp_remote_retrieve_response_code( $nom_res ) ) {
+				$nom_data = json_decode( wp_remote_retrieve_body( $nom_res ), true );
+				if ( is_array( $nom_data ) ) {
+					foreach ( $nom_data as $item ) {
+						$addr   = isset( $item['address'] ) && is_array( $item['address'] ) ? $item['address'] : array();
+						$hnum   = isset( $addr['house_number'] ) ? trim( (string) $addr['house_number'] ) : '';
+						$road   = isset( $addr['road'] ) ? trim( (string) $addr['road'] ) : '';
+						$street = trim( ( $hnum ? $hnum . ' ' : '' ) . $road );
+						if ( '' === $street && ! empty( $item['name'] ) ) {
+							$street = sanitize_text_field( $item['name'] );
+						}
+						$city    = $addr['city'] ?? ( $addr['town'] ?? ( $addr['village'] ?? ( $addr['county'] ?? '' ) ) );
+						$state   = $addr['state'] ?? '';
+						$country = $addr['country'] ?? '';
+						$label   = isset( $item['display_name'] ) ? sanitize_text_field( $item['display_name'] ) : trim( implode( ', ', array_filter( array( $street, $city, $state, $country ) ) ) );
+
+						if ( '' !== $label ) {
+							$suggestions[] = array(
+								'source'  => 'nominatim',
+								'label'   => $label,
+								'street'  => sanitize_text_field( $street ),
+								'city'    => sanitize_text_field( $city ),
+								'state'   => sanitize_text_field( $state ),
+								'country' => sanitize_text_field( $country ),
+							);
+						}
+					}
+				}
+			}
+		}
+
+		if ( ! empty( $suggestions ) ) {
+			set_transient( $cache_key, $suggestions, 10 * MINUTE_IN_SECONDS );
+		}
+
+		wp_send_json_success( array( 'suggestions' => $suggestions ) );
+	}
+
+	/**
+	 * AJAX Handler: Resolve selected ArcGIS autocomplete magicKey into structured Street, City, State, Country
+	 */
+	public static function ajax_address_resolve() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$magic_key = isset( $_POST['magic_key'] ) ? sanitize_text_field( wp_unslash( $_POST['magic_key'] ) ) : '';
+		$text      = isset( $_POST['text'] ) ? sanitize_text_field( wp_unslash( $_POST['text'] ) ) : '';
+
+		if ( '' === $magic_key && '' === $text ) {
+			wp_send_json_error( array( 'message' => __( 'Missing address selection.', 'tpd-tool' ) ) );
+		}
+
+		$query_args = array(
+			'f'            => 'json',
+			'outFields'    => 'StAddr,City,Region,Country,CntryName',
+			'maxLocations' => 1,
+		);
+		if ( '' !== $magic_key ) {
+			$query_args['magicKey'] = $magic_key;
+		} else {
+			$query_args['SingleLine'] = $text;
+		}
+
+		$url = add_query_arg( $query_args, 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates' );
+		$res = wp_remote_get( $url, array(
+			'timeout' => 6,
+			'headers' => array(
+				'Accept'     => 'application/json',
+				'User-Agent' => 'TravelPartnerDirectory/' . ( defined( 'TPD_TOOL_VERSION' ) ? TPD_TOOL_VERSION : '2.20' ),
+			),
+		) );
+
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			wp_send_json_error( array( 'message' => __( 'Could not resolve address details.', 'tpd-tool' ) ) );
+		}
+
+		$data = json_decode( wp_remote_retrieve_body( $res ), true );
+		$cand = ! empty( $data['candidates'][0] ) ? $data['candidates'][0] : array();
+		$attr = isset( $cand['attributes'] ) && is_array( $cand['attributes'] ) ? $cand['attributes'] : array();
+
+		$street  = ! empty( $attr['StAddr'] ) ? sanitize_text_field( $attr['StAddr'] ) : ( ! empty( $cand['address'] ) ? sanitize_text_field( $cand['address'] ) : $text );
+		$city    = ! empty( $attr['City'] ) ? sanitize_text_field( $attr['City'] ) : '';
+		$state   = ! empty( $attr['Region'] ) ? sanitize_text_field( $attr['Region'] ) : '';
+		$country = ! empty( $attr['CntryName'] ) ? sanitize_text_field( $attr['CntryName'] ) : ( ! empty( $attr['Country'] ) ? sanitize_text_field( $attr['Country'] ) : '' );
+
+		wp_send_json_success( array(
+			'street'  => $street,
+			'city'    => $city,
+			'state'   => $state,
+			'country' => $country,
 		) );
 	}
 
