@@ -11,9 +11,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 class TPD_Tool_CPT {
 
 	/**
-	 * Built-in ACF group keys so we don't duplicate core fields when rendering user-created ACF groups
+	 * Built-in & legacy TPD ACF group keys so core fields are not duplicated when rendering user-created ACF groups
 	 */
-	const BUILTIN_ACF_GROUPS = array( 'group_tpd_tool_advisor', 'group_tpd_tool_supplier', 'group_tpd_tool_event' );
+	const BUILTIN_ACF_GROUPS = array(
+		'group_tpd_tool_advisor',
+		'group_tpd_tool_supplier',
+		'group_tpd_tool_event',
+		'group_tpd_advisor_profile',
+		'group_tpd_supplier_profile',
+	);
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_all' ), 0 );
