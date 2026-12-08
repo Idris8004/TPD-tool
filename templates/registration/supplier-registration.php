@@ -14,8 +14,10 @@ $form_cfg      = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_fo
 $plans         = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_plans( 'supplier' ) : array();
 $countries     = ! empty( $form_cfg['countries'] ) ? $form_cfg['countries'] : array( 'United States', 'Canada', 'United Kingdom', 'Australia', 'Germany', 'France', 'Italy', 'Spain', 'Switzerland', 'Other' );
 $phone_codes   = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_phone_country_codes() : array( '+1' => 'US / Canada (+1)' );
-$terms_url     = ! empty( $form_cfg['terms_url'] ) ? $form_cfg['terms_url'] : home_url( '/terms-and-conditions/' );
-$privacy_url   = ! empty( $form_cfg['privacy_url'] ) ? $form_cfg['privacy_url'] : home_url( '/privacy-policy/' );
+$terms_url        = ! empty( $form_cfg['terms_url'] ) ? $form_cfg['terms_url'] : home_url( '/terms-and-conditions/' );
+$privacy_url      = ! empty( $form_cfg['privacy_url'] ) ? $form_cfg['privacy_url'] : home_url( '/privacy-policy/' );
+$how_to_guide_url = ! empty( $form_cfg['how_to_guide_pdf_url'] ) ? $form_cfg['how_to_guide_pdf_url'] : home_url( '/supplier-dashboard/#supp-help' );
+$how_to_is_pdf    = ! empty( $form_cfg['how_to_guide_pdf_url'] );
 $turnstile_key = ! empty( $form_cfg['turnstile_site_key'] ) && ! empty( $form_cfg['turnstile_secret_key'] ) ? $form_cfg['turnstile_site_key'] : '';
 $captcha_ch    = TPD_Tool_Registration::generate_captcha_challenge();
 
@@ -519,12 +521,14 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 											<option value="<?php echo esc_attr( $dial ); ?>" <?php selected( $dial, '+1' ); ?>><?php echo esc_html( $dial . ' ' . preg_replace( '/\s*\([^)]*\)/', '', $dial_lbl ) ); ?></option>
 										<?php endforeach; ?>
 									</select>
-									<input type="tel" name="phone" id="tpd_supp_phone" required value="<?php echo esc_attr( $prefill_phone ); ?>" placeholder="<?php esc_attr_e( 'Enter Phone Number', 'tpd-tool' ); ?>" class="tpd-line-input" style="flex:1;">
+									<input type="tel" name="phone" id="tpd_supp_phone" required inputmode="numeric" pattern="[0-9]*" value="<?php echo esc_attr( preg_replace( '/\D+/', '', (string) $prefill_phone ) ); ?>" placeholder="<?php esc_attr_e( 'Numbers only (e.g. 5551234567)', 'tpd-tool' ); ?>" class="tpd-line-input" style="flex:1;">
 								</div>
+								<small id="tpd-supp-phone-status" style="display:none; font-size:11.5px; margin-top:4px; font-weight:600; color:#dc2626;"></small>
 							</div>
 							<div class="tpd-f-group">
 								<label><?php esc_html_e( 'Primary Email Address *', 'tpd-tool' ); ?></label>
-								<input type="email" name="email" id="tpd_supp_email" required value="<?php echo esc_attr( $prefill_email ); ?>" placeholder="<?php esc_attr_e( 'Enter Email Address', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<input type="email" name="email" id="tpd_supp_email" required value="<?php echo esc_attr( $prefill_email ); ?>" placeholder="<?php esc_attr_e( 'name@domain.com', 'tpd-tool' ); ?>" class="tpd-line-input">
+								<small id="tpd-supp-email-status" style="display:none; font-size:11.5px; margin-top:4px; font-weight:600; color:#dc2626;"></small>
 							</div>
 						</div>
 
@@ -584,21 +588,20 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 							<div class="tpd-f-group">
 								<label id="tpd-supp-pwd-label"><?php esc_html_e( 'Password *', 'tpd-tool' ); ?></label>
 								<div style="position:relative;">
-									<input type="password" name="password" id="tpd_supplier_password" <?php echo $is_logged_in_advisor ? '' : 'required'; ?> placeholder="<?php esc_attr_e( '8+ chars, 1 uppercase, 1 lowercase, 1 number', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
-									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#6b7280;" title="<?php esc_attr_e( 'Show / Hide Password', 'tpd-tool' ); ?>">
+									<input type="password" name="password" id="tpd_supplier_password" <?php echo $is_logged_in_advisor ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Enter Password', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
+									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#6b7280;" title="<?php esc_attr_e( 'Show / Hide Password', 'tpd-tool' ); ?>" aria-label="<?php esc_attr_e( 'Show or hide password', 'tpd-tool' ); ?>">
 										<i class="fa-solid fa-eye"></i>
 									</button>
 								</div>
-								<small style="color:#6b7280; font-size:11px; margin-top:4px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-									<span><?php esc_html_e( 'Min 8 chars, 1 uppercase, 1 lowercase, 1 number.', 'tpd-tool' ); ?></span>
-									<a href="<?php echo esc_url( home_url( '/supplier-login/?forgot=1' ) ); ?>" style="color:#236a7f; font-weight:700; text-decoration:none;"><?php esc_html_e( 'Forgot Password?', 'tpd-tool' ); ?></a>
+								<small style="color:#6b7280; font-size:11px; margin-top:4px; display:block;">
+									<?php esc_html_e( 'Minimum 8 characters, 1 uppercase, 1 lowercase, 1 number.', 'tpd-tool' ); ?>
 								</small>
 							</div>
 							<div class="tpd-f-group">
 								<label><?php esc_html_e( 'Confirm Password *', 'tpd-tool' ); ?></label>
 								<div style="position:relative;">
 									<input type="password" name="confirm_password" id="tpd_supplier_confirm_password" <?php echo $is_logged_in_advisor ? '' : 'required'; ?> placeholder="<?php esc_attr_e( 'Confirm Password', 'tpd-tool' ); ?>" class="tpd-line-input" style="padding-right:34px;">
-									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#6b7280;" title="<?php esc_attr_e( 'Show / Hide Password', 'tpd-tool' ); ?>">
+									<button type="button" class="tpd-pwd-toggle-btn" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#6b7280;" title="<?php esc_attr_e( 'Show / Hide Password', 'tpd-tool' ); ?>" aria-label="<?php esc_attr_e( 'Show or hide password', 'tpd-tool' ); ?>">
 										<i class="fa-solid fa-eye"></i>
 									</button>
 								</div>
@@ -656,7 +659,7 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 				<div class="tpd-card-Support-links">
 					<span><?php esc_html_e( 'Already Registered ?', 'tpd-tool' ); ?> <a href="<?php echo esc_url( home_url( '/supplier-login/' ) ); ?>"><?php esc_html_e( 'Login', 'tpd-tool' ); ?></a></span>
 					<a href="mailto:support@travelpartnerdirectory.com"><?php esc_html_e( 'Contact Support', 'tpd-tool' ); ?></a>
-					<a href="<?php echo esc_url( home_url( '/supplier-dashboard/#supp-help' ) ); ?>"><?php esc_html_e( 'How to Guide', 'tpd-tool' ); ?></a>
+					<a href="<?php echo esc_url( $how_to_guide_url ); ?>"<?php echo $how_to_is_pdf ? ' target="_blank" rel="noopener"' : ''; ?>><?php esc_html_e( 'How to Guide', 'tpd-tool' ); ?></a>
 				</div>
 			</div>
 
@@ -779,12 +782,44 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 			});
 	}
 
+	var suppPhoneInp = document.getElementById('tpd_supp_phone');
+	var suppPhoneStat = document.getElementById('tpd-supp-phone-status');
+	if (suppPhoneInp) {
+		suppPhoneInp.addEventListener('input', function() {
+			var cleaned = suppPhoneInp.value.replace(/\D+/g, '');
+			if (suppPhoneInp.value !== cleaned) {
+				suppPhoneInp.value = cleaned;
+				if (suppPhoneStat) {
+					suppPhoneStat.textContent = '<?php echo esc_js( __( 'Numbers only (no letters or symbols).', 'tpd-tool' ) ); ?>';
+					suppPhoneStat.style.display = 'block';
+				}
+			} else if (suppPhoneStat && cleaned.length > 0) {
+				suppPhoneStat.style.display = 'none';
+			}
+		});
+	}
+
+	function isStrictSuppEmail(val) {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val || '').trim());
+	}
+
+	var suppEmailStat = document.getElementById('tpd-supp-email-status');
 	var emailInp = document.getElementById('tpd_supp_email');
 	if (emailInp) {
 		emailInp.addEventListener('blur', function() {
-			checkSupplierEmail(emailInp.value.trim());
+			var em = emailInp.value.trim();
+			if (em && !isStrictSuppEmail(em)) {
+				if (suppEmailStat) {
+					suppEmailStat.textContent = '<?php echo esc_js( __( 'Please enter a valid email address (name@domain.com).', 'tpd-tool' ) ); ?>';
+					suppEmailStat.style.display = 'block';
+				}
+				emailInp.style.borderBottomColor = '#dc2626';
+				return;
+			}
+			if (suppEmailStat) suppEmailStat.style.display = 'none';
+			checkSupplierEmail(em);
 		});
-		if (emailInp.value.trim()) {
+		if (emailInp.value.trim() && isStrictSuppEmail(emailInp.value.trim())) {
 			checkSupplierEmail(emailInp.value.trim());
 		}
 	}
@@ -814,23 +849,6 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 		}
 	}
 
-	// Password show/hide toggle
-	document.addEventListener('click', function(e) {
-		var toggleBtn = e.target.closest('.tpd-pwd-toggle-btn');
-		if (!toggleBtn) return;
-		e.preventDefault();
-		var wrap = toggleBtn.parentElement;
-		var inp = wrap ? wrap.querySelector('input') : null;
-		var icon = toggleBtn.querySelector('i');
-		if (!inp) return;
-		var isPwd = inp.type === 'password';
-		inp.type = isPwd ? 'text' : 'password';
-		if (icon) {
-			icon.classList.toggle('fa-eye', !isPwd);
-			icon.classList.toggle('fa-eye-slash', isPwd);
-		}
-	});
-
 	document.addEventListener('click', function(e) {
 		var nextBtn = e.target.closest('#tpd-supplier-registration-form .tpd-wizard-next-btn');
 		if (nextBtn) {
@@ -855,18 +873,40 @@ $prefill_username     = $prefill_user ? $prefill_user->user_login : '';
 				return;
 			}
 
-			if (nextStep === 2 && emailInp) {
+			if (nextStep === 2) {
+				if (suppPhoneInp && !/^[0-9]+$/.test(suppPhoneInp.value.trim())) {
+					suppPhoneInp.value = suppPhoneInp.value.replace(/\D+/g, '');
+					if (!suppPhoneInp.value.trim()) {
+						if (suppPhoneStat) {
+							suppPhoneStat.textContent = '<?php echo esc_js( __( 'Please enter a valid numeric phone number.', 'tpd-tool' ) ); ?>';
+							suppPhoneStat.style.display = 'block';
+						}
+						suppPhoneInp.focus();
+						return;
+					}
+				}
+				if (emailInp && !isStrictSuppEmail(emailInp.value.trim())) {
+					if (suppEmailStat) {
+						suppEmailStat.textContent = '<?php echo esc_js( __( 'Please enter a valid email address (name@domain.com).', 'tpd-tool' ) ); ?>';
+						suppEmailStat.style.display = 'block';
+					}
+					emailInp.style.borderBottomColor = '#dc2626';
+					emailInp.focus();
+					return;
+				}
 				if (window.tpdSuppUsernameTaken) {
 					var unEl = document.getElementById('tpd_supp_username');
 					if (unEl) unEl.focus();
 					return;
 				}
-				checkSupplierEmail(emailInp.value.trim(), function(status) {
-					if (status !== 'same_role_exists') {
-						switchSupplierStep(nextStep);
-					}
-				});
-				return;
+				if (emailInp) {
+					checkSupplierEmail(emailInp.value.trim(), function(status) {
+						if (status !== 'same_role_exists') {
+							switchSupplierStep(nextStep);
+						}
+					});
+					return;
+				}
 			}
 
 			switchSupplierStep(nextStep);

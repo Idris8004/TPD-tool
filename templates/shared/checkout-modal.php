@@ -57,7 +57,7 @@ $paypal_ready = ! empty( $pay_settings['paypal_enabled'] ) && ! empty( $pay_sett
 					<label style="display:block; font-size:12.5px; font-weight:700; color:#2d3748; margin-bottom:10px;"><?php esc_html_e( 'Select Payment Method:', 'tpd-tool' ); ?></label>
 					<div style="display:flex; flex-direction:column; gap:10px;">
 						<?php if ( $stripe_ready ) : ?>
-							<label style="display:flex; align-items:center; gap:10px; padding:12px 14px; border:1.5px solid #e7e3db; background:#ffffff; border-radius:10px; cursor:pointer;">
+							<label data-tpd-gateway-row="stripe" style="display:flex; align-items:center; gap:10px; padding:12px 14px; border:1.5px solid #e7e3db; background:#ffffff; border-radius:10px; cursor:pointer;">
 								<input type="radio" name="tpd_co_gateway" value="stripe" checked>
 								<i class="fa-brands fa-stripe" style="color:#635bff; font-size:22px;"></i>
 								<div style="flex:1;">
@@ -68,7 +68,7 @@ $paypal_ready = ! empty( $pay_settings['paypal_enabled'] ) && ! empty( $pay_sett
 						<?php endif; ?>
 
 						<?php if ( $paypal_ready ) : ?>
-							<label style="display:flex; align-items:center; gap:10px; padding:12px 14px; border:1.5px solid #e7e3db; background:#ffffff; border-radius:10px; cursor:pointer;">
+							<label data-tpd-gateway-row="paypal" style="display:flex; align-items:center; gap:10px; padding:12px 14px; border:1.5px solid #e7e3db; background:#ffffff; border-radius:10px; cursor:pointer;">
 								<input type="radio" name="tpd_co_gateway" value="paypal" <?php checked( ! $stripe_ready ); ?>>
 								<i class="fa-brands fa-paypal" style="color:#003087; font-size:20px;"></i>
 								<div style="flex:1;">
@@ -110,6 +110,21 @@ $paypal_ready = ! empty( $pay_settings['paypal_enabled'] ) && ! empty( $pay_sett
 				<p id="tpd-co-success-text" style="margin:0 0 18px; font-size:13.5px; color:#4b5563; line-height:1.5;"></p>
 				<div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
 					<button type="button" id="tpd-co-done-btn" class="tpd-btn tpd-btn-sm tpd-btn-outline"><?php esc_html_e( 'Done', 'tpd-tool' ); ?></button>
+				</div>
+			</div>
+
+			<!-- Cancelled Registration Payment Notice -->
+			<div id="tpd-checkout-reg-cancel-notice" style="display:none; text-align:center; padding:8px 0;">
+				<div style="width:56px; height:56px; border-radius:50%; background:#fbf3ed; color:#d97706; border:1px solid #f0d1bd; display:inline-flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:12px;">
+					<i class="fa-solid fa-circle-info"></i>
+				</div>
+				<h4 style="margin:0 0 8px; font-size:18px; font-weight:800; color:#1e5d6f;"><?php esc_html_e( 'Downgraded to Basic Plan', 'tpd-tool' ); ?></h4>
+				<p style="margin:0 0 18px; font-size:13.5px; color:#4b5563; line-height:1.55;">
+					<?php esc_html_e( 'Because payment details were cancelled before completing checkout, your account has been downgraded to our free Basic Plan until payment details are provided. You can upgrade anytime from Plans & Settings in your dashboard.', 'tpd-tool' ); ?>
+				</p>
+				<div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+					<button type="button" id="tpd-co-cancel-retry-btn" class="tpd-btn tpd-btn-sm tpd-btn-outline"><?php esc_html_e( 'Complete Payment', 'tpd-tool' ); ?></button>
+					<button type="button" id="tpd-co-cancel-continue-btn" class="tpd-btn tpd-btn-sm tpd-btn-darkblue" style="background:#236a7f; border-color:#236a7f;"><?php esc_html_e( 'Continue on Basic Plan', 'tpd-tool' ); ?></button>
 				</div>
 			</div>
 		</div>

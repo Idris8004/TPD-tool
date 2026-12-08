@@ -1191,6 +1191,21 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 
 						<div class="tpd-form-grid-2">
 							<div class="tpd-form-group">
+								<label><?php esc_html_e( 'Franchise Dropdown Options (One per line)', 'tpd-tool' ); ?></label>
+								<textarea name="franchise_options" rows="4" class="tpd-textarea"><?php echo esc_textarea( implode( "\n", (array) ( $form_cfg['franchise_options'] ?? array() ) ) ); ?></textarea>
+							</div>
+							<div class="tpd-form-group">
+								<label><?php esc_html_e( 'Registration How to Guide PDF URL', 'tpd-tool' ); ?></label>
+								<input type="url" name="how_to_guide_pdf_url" value="<?php echo esc_attr( $form_cfg['how_to_guide_pdf_url'] ?? '' ); ?>" placeholder="https://.../how-to-guide.pdf" class="tpd-input" style="margin-bottom:10px;">
+								<label><?php esc_html_e( 'Terms & Conditions URL', 'tpd-tool' ); ?></label>
+								<input type="url" name="terms_url" value="<?php echo esc_attr( $form_cfg['terms_url'] ?? '' ); ?>" class="tpd-input" style="margin-bottom:10px;">
+								<label><?php esc_html_e( 'Privacy Policy URL', 'tpd-tool' ); ?></label>
+								<input type="url" name="privacy_url" value="<?php echo esc_attr( $form_cfg['privacy_url'] ?? '' ); ?>" class="tpd-input">
+							</div>
+						</div>
+
+						<div class="tpd-form-grid-2">
+							<div class="tpd-form-group">
 								<label><?php esc_html_e( 'Advisor Role Options (One per line)', 'tpd-tool' ); ?></label>
 								<textarea name="advisor_roles" rows="4" class="tpd-textarea"><?php echo esc_textarea( implode( "\n", (array) $form_cfg['advisor_roles'] ) ); ?></textarea>
 							</div>

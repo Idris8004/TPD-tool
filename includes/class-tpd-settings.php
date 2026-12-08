@@ -63,60 +63,84 @@ class TPD_Tool_Settings {
 	public static function ensure_defaults() {
 		// 1. Default Membership Plans
 		$plans = get_option( self::OPT_PLANS );
+		$default_plans = array(
+			'basic' => array(
+				'slug'                  => 'basic',
+				'name'                  => 'Basic Plan',
+				'badge'                 => 'Free Access',
+				'monthly_price'         => 0,
+				'yearly_price'          => 0,
+				'role'                  => 'all',
+				'max_specialties'       => 5,
+				'max_pdfs'              => 1,
+				'featured'              => false,
+				'spec_v2_pricing_25pct' => 1,
+				'features_list'         => array(
+					'Public Directory Profile (Up to 5 Travel Specialties)',
+					'Verified Industry Accreditation Badges (CLIA, IATA, ARC, TRUE)',
+					'TARC Interactive Advisor Dashboard & Resource Library',
+					'Search Suppliers Directory & Saved Favorites',
+					'Direct Chat & Messaging with Supplier Partners',
+				),
+			),
+			'standard' => array(
+				'slug'            => 'standard',
+				'name'            => 'Standard Plan',
+				'badge'           => 'Enhanced',
+				'monthly_price'   => 9.99,
+				'yearly_price'    => 89.88,
+				'role'            => 'all',
+				'max_specialties' => 5,
+				'max_pdfs'        => 5,
+				'featured'        => false,
+				'features_list'   => array(
+					'Everything in Basic Plan',
+					'Client Reviews & Verified Star Rating Showcase',
+					'Direct Client Trip Inquiries & Lead Management',
+					'30-Day Comparative Profile & Inquiry Analytics',
+					'Custom Profile Banner, Biography & Travel Highlights',
+					'Up to 5 Active Current Promotions & Social Media Links',
+					'Industry Conferences, Memberships & Up to 5 Resource PDFs',
+				),
+			),
+			'premium' => array(
+				'slug'            => 'premium',
+				'name'            => 'Premium Plan',
+				'badge'           => 'Recommended',
+				'monthly_price'   => 19.99,
+				'yearly_price'    => 179.88,
+				'role'            => 'all',
+				'max_specialties' => 10,
+				'max_pdfs'        => 20,
+				'featured'        => true,
+				'features_list'   => array(
+					'Everything in Standard Plan',
+					'Up to 10 Travel Specialties & Multi-Photo Showcase Albums',
+					'Priority Top-Tier Placement in Advisor Directory',
+					'Up to 10 Active Current Promotions & 10 Group Trip Pages',
+					'Unlimited Travel Journals & Portfolio Showcases',
+					'Up to 20 Resource PDFs & Shareable Social Media Packs',
+					'Featured Partner & Travel Adjectives Highlighting',
+				),
+			),
+		);
 		if ( empty( $plans ) || ! is_array( $plans ) ) {
-			$plans = array(
-				'basic' => array(
-					'slug'            => 'basic',
-					'name'            => 'Basic Plan',
-					'badge'           => 'Free Access',
-					'monthly_price'   => 0,
-					'yearly_price'    => 0,
-					'role'            => 'all',
-					'max_specialties' => 5,
-					'max_pdfs'        => 1,
-					'featured'        => false,
-					'features_list'   => array(
-						'TARC Interactive Dashboard',
-						'Supplier Directory & Saved Favorites',
-						'Direct Chat & Messaging with Partners',
-						'Public Directory Profile (Up to 5 Specialties)',
-					),
-				),
-				'standard' => array(
-					'slug'            => 'standard',
-					'name'            => 'Standard Plan',
-					'badge'           => 'Enhanced',
-					'monthly_price'   => 9.99,
-					'yearly_price'    => 99.00,
-					'role'            => 'all',
-					'max_specialties' => 5,
-					'max_pdfs'        => 5,
-					'featured'        => false,
-					'features_list'   => array(
-						'Everything in Basic Plan',
-						'30-Day Comparative Analytics & Insights',
-						'Direct Client Lead & Inquiry Management',
-						'Custom Banner, Travel Blog & Up to 5 PDFs',
-					),
-				),
-				'premium' => array(
-					'slug'            => 'premium',
-					'name'            => 'Premium Plan',
-					'badge'           => 'Recommended',
-					'monthly_price'   => 19.99,
-					'yearly_price'    => 179.00,
-					'role'            => 'all',
-					'max_specialties' => 10,
-					'max_pdfs'        => 20,
-					'featured'        => true,
-					'features_list'   => array(
-						'Everything in Standard Plan',
-						'Up to 10 Travel Specialties & Photo Albums',
-						'Priority Featured Directory Placement',
-						'Up to 20 Resource PDFs & Social Media Packs',
-					),
-				),
-			);
+			$plans = $default_plans;
+			update_option( self::OPT_PLANS, $plans );
+		} elseif ( empty( $plans['basic']['spec_v2_pricing_25pct'] ) ) {
+			// Upgrade unmodified seeded defaults to 25% off annual pricing ($7.49/mo & $14.99/mo) and expanded inclusions.
+			if ( isset( $plans['standard'] ) && abs( (float) ( $plans['standard']['yearly_price'] ?? 0 ) - 99.00 ) < 0.01 ) {
+				$plans['standard']['yearly_price'] = 89.88;
+			}
+			if ( isset( $plans['premium'] ) && abs( (float) ( $plans['premium']['yearly_price'] ?? 0 ) - 179.00 ) < 0.01 ) {
+				$plans['premium']['yearly_price'] = 179.88;
+			}
+			foreach ( array( 'basic', 'standard', 'premium' ) as $pslug ) {
+				if ( isset( $plans[ $pslug ] ) && count( (array) ( $plans[ $pslug ]['features_list'] ?? array() ) ) <= 4 ) {
+					$plans[ $pslug ]['features_list'] = $default_plans[ $pslug ]['features_list'];
+				}
+			}
+			$plans['basic']['spec_v2_pricing_25pct'] = 1;
 			update_option( self::OPT_PLANS, $plans );
 		}
 
@@ -153,6 +177,7 @@ class TPD_Tool_Settings {
 					'require_accreditation' => 1,
 					'terms_url'             => home_url( '/terms-and-conditions/' ),
 					'privacy_url'           => home_url( '/privacy-policy/' ),
+					'how_to_guide_pdf_url'  => '',
 					'google_places_api_key' => '',
 					'turnstile_site_key'    => '',
 					'turnstile_secret_key'  => '',
@@ -166,7 +191,7 @@ class TPD_Tool_Settings {
 					'agency_structures'     => array(
 						'Independent Agency (no host)',
 						'Host Agency',
-						'Hosted Agency',
+						'Agency Under a Host',
 						'Franchise',
 						'Other',
 					),
@@ -213,7 +238,7 @@ class TPD_Tool_Settings {
 			);
 			$form_cfg['consortia_options']   = self::get_default_consortia_options();
 			$form_cfg['host_agency_options'] = self::get_default_host_agency_options();
-			$form_cfg['franchise_options']   = self::get_default_host_agency_options();
+			$form_cfg['franchise_options']   = self::get_default_franchise_options();
 			$form_cfg['spec_v2_aligned']     = 1;
 			update_option( self::OPT_FORM_CONFIG, $form_cfg );
 		}
@@ -432,7 +457,25 @@ class TPD_Tool_Settings {
 
 	public static function get_form_config() {
 		self::ensure_defaults();
-		return get_option( self::OPT_FORM_CONFIG, array() );
+		$cfg = get_option( self::OPT_FORM_CONFIG, array() );
+		if ( ! is_array( $cfg ) ) {
+			$cfg = array();
+		}
+		if ( ! empty( $cfg['agency_structures'] ) && is_array( $cfg['agency_structures'] ) ) {
+			$cfg['agency_structures'] = array_map(
+				function( $s ) {
+					return ( 'Hosted Agency' === trim( (string) $s ) ) ? 'Agency Under a Host' : $s;
+				},
+				$cfg['agency_structures']
+			);
+		}
+		if ( ! isset( $cfg['how_to_guide_pdf_url'] ) ) {
+			$cfg['how_to_guide_pdf_url'] = '';
+		}
+		if ( empty( $cfg['franchise_options'] ) || ! is_array( $cfg['franchise_options'] ) ) {
+			$cfg['franchise_options'] = self::get_default_franchise_options();
+		}
+		return $cfg;
 	}
 
 	/**
@@ -516,6 +559,13 @@ class TPD_Tool_Settings {
 			'WorldTravelService',
 			'Other',
 		);
+	}
+
+	/**
+	 * Dedicated Franchise Dropdown Options (manageable separately from Host Agencies in Form Configurator)
+	 */
+	public static function get_default_franchise_options() {
+		return self::get_default_host_agency_options();
 	}
 
 	/**
@@ -1328,6 +1378,9 @@ class TPD_Tool_Settings {
 		}
 		if ( isset( $_POST['privacy_url'] ) ) {
 			$cfg['privacy_url'] = esc_url_raw( wp_unslash( $_POST['privacy_url'] ) );
+		}
+		if ( isset( $_POST['how_to_guide_pdf_url'] ) ) {
+			$cfg['how_to_guide_pdf_url'] = esc_url_raw( wp_unslash( $_POST['how_to_guide_pdf_url'] ) );
 		}
 		if ( isset( $_POST['google_places_api_key'] ) ) {
 			$cfg['google_places_api_key'] = sanitize_text_field( wp_unslash( $_POST['google_places_api_key'] ) );

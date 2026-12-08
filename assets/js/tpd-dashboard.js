@@ -541,6 +541,24 @@
 			var $status = $form.find('.tpd-reg-status');
 			var originalBtnHtml = $btn.html();
 
+			var phoneVal = $.trim($form.find('input[name="phone"]').val() || '');
+			if (!/^[0-9]+$/.test(phoneVal)) {
+				$status.removeClass('success').addClass('error')
+					.html('<i class="fa-solid fa-circle-exclamation"></i> Phone number must contain numbers only (no letters or symbols).')
+					.fadeIn();
+				$form.find('input[name="phone"]').focus();
+				return;
+			}
+
+			var emailVal = $.trim($form.find('input[name="email"]').val() || '');
+			if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal)) {
+				$status.removeClass('success').addClass('error')
+					.html('<i class="fa-solid fa-circle-exclamation"></i> Please enter a valid email address (example@domain.com).')
+					.fadeIn();
+				$form.find('input[name="email"]').focus();
+				return;
+			}
+
 			// Verify password match before submitting (when new password fields are visible)
 			var isCrossRole = $form.find('input[name="confirm_cross_role"]').val() === '1';
 			var credMode = $form.find('input[name="credential_mode"]:checked').val() || 'same';
@@ -602,17 +620,30 @@
 
 							if (typeof window.tpdOpenCheckoutModal === 'function' && $('#tpd-checkout-modal').length) {
 								$btn.prop('disabled', false).html(originalBtnHtml);
+								window.tpdCheckoutFromRegistration = true;
 								window.tpdCheckoutSuccessRedirect = res.data.redirect_url || '/advisor-dashboard/';
 								window.tpdOpenCheckoutModal(
 									res.data.payment_item.item_type || 'plan',
 									res.data.payment_item.item_id,
 									res.data.payment_item.billing_cycle || 'month',
-									res.data.payment_item.gateway || '',
+									'stripe',
 									res.data.redirect_url || ''
 								);
 
-								// If user closes or cancels the modal, proceed to their free dashboard
-								$('#tpd-close-checkout-modal, #tpd-co-cancel-btn').off('click.tpdRegClose').on('click.tpdRegClose', function() {
+								// If user closes or cancels checkout before submitting card details, show Basic Plan fallback popup.
+								$('#tpd-close-checkout-modal, #tpd-co-cancel-btn').off('click.tpdRegClose').on('click.tpdRegClose', function(ev) {
+									ev.preventDefault();
+									ev.stopImmediatePropagation();
+									$('#tpd-checkout-loading, #tpd-checkout-content, #tpd-checkout-success').hide();
+									$('#tpd-checkout-reg-cancel-notice').fadeIn(160);
+								});
+								$('#tpd-co-cancel-retry-btn').off('click.tpdRegRetry').on('click.tpdRegRetry', function(ev) {
+									ev.preventDefault();
+									$('#tpd-checkout-reg-cancel-notice').hide();
+									$('#tpd-checkout-content').fadeIn(160);
+								});
+								$('#tpd-co-cancel-continue-btn').off('click.tpdRegContinue').on('click.tpdRegContinue', function(ev) {
+									ev.preventDefault();
 									window.location.href = res.data.redirect_url || '/advisor-dashboard/';
 								});
 								return;
@@ -2607,7 +2638,7 @@
 
 			tpdCheckoutNeedsReload = false;
 			$('#tpd-co-status-msg').hide().text('');
-			$('#tpd-checkout-success').hide();
+			$('#tpd-checkout-success, #tpd-checkout-reg-cancel-notice').hide();
 			$('#tpd-checkout-content').hide();
 			$('#tpd-checkout-loading').show();
 			$modal.css('display', 'flex').hide().fadeIn(160);
@@ -2662,13 +2693,20 @@
 						$('#tpd-co-submit-btn').html('<i class="fa-solid fa-bolt"></i> Confirm Free Activation');
 					} else {
 						$('#tpd-co-gateways-wrap').show();
-						$('#tpd-co-submit-btn').html('<i class="fa-solid fa-lock"></i> Confirm & Pay');
-						if (preferredGateway) {
-							var $prefRadio = $('input[name="tpd_co_gateway"][value="' + preferredGateway + '"]');
-							if ($prefRadio.length) {
-								$prefRadio.prop('checked', true);
+						var $paypalRow = $('[data-tpd-gateway-row="paypal"]');
+						if (item.item_type === 'plan') {
+							$paypalRow.hide();
+							$('input[name="tpd_co_gateway"][value="stripe"]').prop('checked', true);
+						} else {
+							$paypalRow.show();
+							if (preferredGateway) {
+								var $prefRadio = $('input[name="tpd_co_gateway"][value="' + preferredGateway + '"]');
+								if ($prefRadio.length) {
+									$prefRadio.prop('checked', true);
+								}
 							}
 						}
+						$('#tpd-co-submit-btn').html('<i class="fa-solid fa-lock"></i> Confirm & Pay');
 					}
 
 					$('#tpd-checkout-content').fadeIn(140);
@@ -2796,7 +2834,18 @@
 				if (history.replaceState) {
 					history.replaceState(null, '', window.location.pathname + window.location.hash);
 				}
-				showToast('Checkout cancelled.');
+				if ($('#tpd-checkout-modal').length && $('#tpd-checkout-reg-cancel-notice').length && typeof tpd_data !== 'undefined' && tpd_data.user_tier === 'basic') {
+					$('#tpd-checkout-loading, #tpd-checkout-content, #tpd-checkout-success').hide();
+					$('#tpd-co-cancel-retry-btn').hide();
+					$('#tpd-checkout-reg-cancel-notice').show();
+					$('#tpd-checkout-modal').css('display', 'flex').show();
+					$('#tpd-co-cancel-continue-btn, #tpd-close-checkout-modal').off('click.tpdStripeCancel').on('click.tpdStripeCancel', function(ev) {
+						ev.preventDefault();
+						$('#tpd-checkout-modal').fadeOut(160);
+					});
+				} else {
+					showToast('Checkout cancelled.');
+				}
 			}
 		}
 

@@ -29,6 +29,9 @@ class TPD_Tool_Registration {
 		add_action( 'wp_ajax_tpd_check_username', array( __CLASS__, 'ajax_check_username' ) );
 		add_action( 'wp_ajax_nopriv_tpd_check_username', array( __CLASS__, 'ajax_check_username' ) );
 
+		add_action( 'wp_ajax_tpd_check_profile_handle', array( __CLASS__, 'ajax_check_profile_handle' ) );
+		add_action( 'wp_ajax_nopriv_tpd_check_profile_handle', array( __CLASS__, 'ajax_check_profile_handle' ) );
+
 		add_action( 'wp_ajax_tpd_user_login', array( __CLASS__, 'ajax_user_login' ) );
 		add_action( 'wp_ajax_nopriv_tpd_user_login', array( __CLASS__, 'ajax_user_login' ) );
 
@@ -180,6 +183,83 @@ class TPD_Tool_Registration {
 	}
 
 	/**
+	 * Helper: Validate strict email format (___@___.__)
+	 */
+	public static function is_strict_email( $email ) {
+		$email = trim( (string) $email );
+		if ( '' === $email || ! is_email( $email ) ) {
+			return false;
+		}
+		return (bool) preg_match( '/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', $email );
+	}
+
+	/**
+	 * Helper: Check if a Profile Handle is already claimed by another advisor
+	 */
+	public static function is_profile_handle_taken( $handle, $exclude_user_id = 0 ) {
+		$handle_clean = sanitize_text_field( trim( (string) $handle ) );
+		$slug         = sanitize_title( $handle_clean );
+		if ( '' === $handle_clean || '' === $slug ) {
+			return false;
+		}
+
+		$meta_users = get_users( array(
+			'meta_query' => array(
+				array(
+					'key'     => 'tpd_profile_handle',
+					'value'   => array( $handle_clean, $slug ),
+					'compare' => 'IN',
+				),
+			),
+			'fields' => 'ID',
+		) );
+		foreach ( $meta_users as $uid ) {
+			if ( (int) $uid !== (int) $exclude_user_id ) {
+				return true;
+			}
+		}
+
+		$posts = get_posts( array(
+			'post_type'      => 'travel_advisor',
+			'post_status'    => array( 'publish', 'pending', 'draft', 'private' ),
+			'name'           => $slug,
+			'posts_per_page' => 5,
+			'fields'         => 'ids',
+		) );
+		foreach ( $posts as $pid ) {
+			$assigned = (int) get_post_meta( $pid, 'tpd_assigned_user', true ) ?: (int) get_post_field( 'post_author', $pid );
+			if ( $assigned !== (int) $exclude_user_id ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * AJAX Handler: Instant Profile Handle Availability Check
+	 */
+	public static function ajax_check_profile_handle() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+		$raw_handle = isset( $_POST['profile_handle'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_handle'] ) ) : '';
+		$handle     = sanitize_user( $raw_handle );
+		if ( '' === $handle || strlen( $handle ) < 3 || ! preg_match( '/^[a-zA-Z0-9._-]+$/', $raw_handle ) ) {
+			wp_send_json_success( array(
+				'available' => false,
+				'message'   => __( 'Profile Handle must be at least 3 characters (letters, numbers, hyphens, underscores, or periods).', 'tpd-tool' ),
+			) );
+		}
+		$exclude_uid = is_user_logged_in() ? get_current_user_id() : 0;
+		$taken       = self::is_profile_handle_taken( $raw_handle, $exclude_uid );
+		wp_send_json_success( array(
+			'available' => ! $taken,
+			'message'   => $taken
+				? __( 'This Profile Handle is already taken. Please choose another.', 'tpd-tool' )
+				: __( 'Profile Handle is available.', 'tpd-tool' ),
+		) );
+	}
+
+	/**
 	 * AJAX Handler: Instant Username Availability Check
 	 */
 	public static function ajax_check_username() {
@@ -210,8 +290,8 @@ class TPD_Tool_Registration {
 		$email       = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		$target_role = isset( $_POST['target_role'] ) ? sanitize_key( wp_unslash( $_POST['target_role'] ) ) : 'travel_advisor';
 
-		if ( empty( $email ) || ! is_email( $email ) ) {
-			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address.', 'tpd-tool' ) ) );
+		if ( ! self::is_strict_email( $email ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address (example@domain.com).', 'tpd-tool' ) ) );
 		}
 
 		$user = get_user_by( 'email', $email );
@@ -289,8 +369,8 @@ class TPD_Tool_Registration {
 			wp_send_json_error( array( 'message' => __( 'First name, last name, and email address are required.', 'tpd-tool' ) ) );
 		}
 
-		if ( ! is_email( $email ) ) {
-			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address.', 'tpd-tool' ) ) );
+		if ( ! self::is_strict_email( $email ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address (example@domain.com).', 'tpd-tool' ) ) );
 		}
 
 		$existing_user = get_user_by( 'email', $email );
@@ -412,12 +492,17 @@ class TPD_Tool_Registration {
 		// 2. Sanitize Agency & Credential Details
 		$phone_code          = isset( $_POST['phone_country_code'] ) ? sanitize_text_field( wp_unslash( $_POST['phone_country_code'] ) ) : '';
 		$raw_phone           = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
-		$phone               = trim( ( $phone_code ? $phone_code . ' ' : '' ) . $raw_phone );
+		$phone_digits        = preg_replace( '/\D+/', '', $raw_phone );
+		$phone               = trim( ( $phone_code ? $phone_code . ' ' : '' ) . ( $phone_digits ?: $raw_phone ) );
 		$profile_handle      = isset( $_POST['profile_handle'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_handle'] ) ) : ( $username ?: $display_name );
 		$country             = isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : 'United States';
 		$location            = isset( $_POST['location'] ) ? sanitize_text_field( wp_unslash( $_POST['location'] ) ) : $country;
+		$advisor_city        = isset( $_POST['advisor_city'] ) ? sanitize_text_field( wp_unslash( $_POST['advisor_city'] ) ) : '';
+		$advisor_state       = isset( $_POST['advisor_state'] ) ? sanitize_text_field( wp_unslash( $_POST['advisor_state'] ) ) : '';
 		$agency_name         = isset( $_POST['agency_name'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_name'] ) ) : '';
 		$agency_address      = isset( $_POST['agency_address'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_address'] ) ) : '';
+		$agency_city         = isset( $_POST['agency_city'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_city'] ) ) : '';
+		$agency_state        = isset( $_POST['agency_state'] ) ? sanitize_text_field( wp_unslash( $_POST['agency_state'] ) ) : '';
 
 		$business_structure  = isset( $_POST['business_structure'] ) ? sanitize_text_field( wp_unslash( $_POST['business_structure'] ) ) : '';
 		$role_other          = isset( $_POST['role_other'] ) ? sanitize_text_field( wp_unslash( $_POST['role_other'] ) ) : '';
@@ -475,6 +560,12 @@ class TPD_Tool_Registration {
 
 		// Enforce client spec required accreditation & agency fields on web registration submissions
 		if ( ! empty( $_POST['tpd_form_submitted'] ) ) {
+			if ( empty( $raw_phone ) || preg_match( '/[^0-9]/', $raw_phone ) ) {
+				wp_send_json_error( array( 'message' => __( 'Phone number must contain numbers only (no letters or symbols).', 'tpd-tool' ) ) );
+			}
+			if ( self::is_profile_handle_taken( $profile_handle, $user_id ) ) {
+				wp_send_json_error( array( 'message' => __( 'This Profile Handle is already taken. Please choose another.', 'tpd-tool' ) ) );
+			}
 			if ( empty( $raw_phone ) || empty( $profile_handle ) || empty( $location ) || empty( $agency_name ) || empty( $agency_address ) || empty( $business_structure ) || empty( $agency_structure ) || empty( $agency_advisors_cnt ) || empty( $sales_volume ) || empty( $agency_sales_volume ) ) {
 				wp_send_json_error( array( 'message' => __( 'Please fill out all required (*) Personal, Location, and Agency fields.', 'tpd-tool' ) ) );
 			}
@@ -494,8 +585,20 @@ class TPD_Tool_Registration {
 			update_user_meta( $user_id, 'tpd_phone', $phone );
 		}
 		update_user_meta( $user_id, 'tpd_location', $location );
+		if ( '' !== $advisor_city ) {
+			update_user_meta( $user_id, 'tpd_advisor_city', $advisor_city );
+		}
+		if ( '' !== $advisor_state ) {
+			update_user_meta( $user_id, 'tpd_advisor_state', $advisor_state );
+		}
 		update_user_meta( $user_id, 'tpd_agency_name', $agency_name );
 		update_user_meta( $user_id, 'tpd_agency_address', $agency_address );
+		if ( '' !== $agency_city ) {
+			update_user_meta( $user_id, 'tpd_agency_city', $agency_city );
+		}
+		if ( '' !== $agency_state ) {
+			update_user_meta( $user_id, 'tpd_agency_state', $agency_state );
+		}
 		update_user_meta( $user_id, 'tpd_business_structure', $business_structure );
 		update_user_meta( $user_id, 'tpd_agency_structure', $agency_structure );
 		update_user_meta( $user_id, 'tpd_years_experience', $years_experience );
@@ -560,6 +663,18 @@ class TPD_Tool_Registration {
 			update_post_meta( $post_id, 'tpd_country', $country );
 			update_post_meta( $post_id, 'tpd_agency_name', $agency_name );
 			update_post_meta( $post_id, 'tpd_agency_address', $agency_address );
+			if ( '' !== $advisor_city ) {
+				update_post_meta( $post_id, 'tpd_advisor_city', $advisor_city );
+			}
+			if ( '' !== $advisor_state ) {
+				update_post_meta( $post_id, 'tpd_advisor_state', $advisor_state );
+			}
+			if ( '' !== $agency_city ) {
+				update_post_meta( $post_id, 'tpd_agency_city', $agency_city );
+			}
+			if ( '' !== $agency_state ) {
+				update_post_meta( $post_id, 'tpd_agency_state', $agency_state );
+			}
 			update_post_meta( $post_id, 'tpd_business_structure', $business_structure );
 			update_post_meta( $post_id, 'tpd_agency_structure', $agency_structure );
 			update_post_meta( $post_id, 'tpd_years_experience', $years_experience );
@@ -610,7 +725,7 @@ class TPD_Tool_Registration {
 					'item_type'     => 'plan',
 					'item_id'       => $tier,
 					'billing_cycle' => $cycle_normalized,
-					'gateway'       => strtolower( $payment_gateway ),
+					'gateway'       => 'stripe',
 				),
 			) );
 		} else {
@@ -652,8 +767,12 @@ class TPD_Tool_Registration {
 			wp_send_json_error( array( 'message' => __( 'Please fill in all required (*) fields: First Name, Last Name, Phone Number, Email Address, and Country of Residence.', 'tpd-tool' ) ) );
 		}
 
-		if ( ! is_email( $email ) ) {
-			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address.', 'tpd-tool' ) ) );
+		if ( ! self::is_strict_email( $email ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address (example@domain.com).', 'tpd-tool' ) ) );
+		}
+
+		if ( ! empty( $_POST['tpd_form_submitted'] ) && preg_match( '/[^0-9]/', $raw_phone ) ) {
+			wp_send_json_error( array( 'message' => __( 'Phone number must contain numbers only (no letters or symbols).', 'tpd-tool' ) ) );
 		}
 
 		$existing_user = get_user_by( 'email', $email );
