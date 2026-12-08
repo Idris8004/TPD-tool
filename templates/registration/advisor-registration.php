@@ -461,6 +461,37 @@ if ( $is_standalone ) {
 		color: #166534;
 		border: 1px solid #bbf7d0;
 	}
+	.tpd-addr-ac-wrap {
+		position: relative;
+	}
+	.tpd-addr-ac-menu {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 100%;
+		z-index: 9999;
+		background: #ffffff;
+		border: 1px solid #d6d1c7;
+		border-radius: 8px;
+		box-shadow: 0 10px 28px rgba(30, 93, 111, 0.14);
+		margin-top: 4px;
+		max-height: 240px;
+		overflow-y: auto;
+		display: none;
+	}
+	.tpd-addr-ac-item {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+		padding: 9px 12px;
+		font-size: 12.5px;
+		color: #1f2937;
+		cursor: pointer;
+		border-bottom: 1px solid #f1f5f9;
+		line-height: 1.35;
+	}
+	.tpd-addr-ac-item:last-child { border-bottom: none; }
+	.tpd-addr-ac-item:hover { background: #e8f0f3; color: #1e5d6f; }
 	@media (max-width: 900px) {
 		.tpd-split-auth-shell { flex-direction: column; }
 		.tpd-split-aside { width: 100%; padding: 32px 20px; }
@@ -650,7 +681,10 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 
 						<div class="tpd-f-group">
 							<label><?php esc_html_e( 'Advisor Location *', 'tpd-tool' ); ?></label>
-							<input type="text" name="location" id="tpd_advisor_location_input" required placeholder="<?php esc_attr_e( 'Search address via Google Maps (you can add Suite / Apt #)', 'tpd-tool' ); ?>" class="tpd-line-input" autocomplete="street-address">
+							<div class="tpd-addr-ac-wrap">
+								<input type="text" name="location" id="tpd_advisor_location_input" required placeholder="<?php esc_attr_e( 'Start typing address... (you can edit or add Suite / Apt #)', 'tpd-tool' ); ?>" class="tpd-line-input" autocomplete="off">
+								<div class="tpd-addr-ac-menu" id="tpd-adv-loc-menu" role="listbox"></div>
+							</div>
 							<div class="tpd-f-row-2" style="margin-top:12px; margin-bottom:0;">
 								<div class="tpd-f-group">
 									<label style="font-size:12px;"><?php esc_html_e( 'City *', 'tpd-tool' ); ?></label>
@@ -699,7 +733,10 @@ $prefill_username      = $prefill_user ? $prefill_user->user_login : '';
 									<i class="fa-solid fa-copy"></i> <?php esc_html_e( 'Same address as advisor', 'tpd-tool' ); ?>
 								</button>
 							</div>
-							<input type="text" name="agency_address" id="tpd_agency_address_input" required placeholder="<?php esc_attr_e( 'Search agency address via Google Maps (you can add Suite / Apt #)', 'tpd-tool' ); ?>" class="tpd-line-input" style="margin-top:4px;" autocomplete="street-address">
+							<div class="tpd-addr-ac-wrap" style="margin-top:4px;">
+								<input type="text" name="agency_address" id="tpd_agency_address_input" required placeholder="<?php esc_attr_e( 'Start typing agency address... (you can edit or add Suite / Apt #)', 'tpd-tool' ); ?>" class="tpd-line-input" autocomplete="off">
+								<div class="tpd-addr-ac-menu" id="tpd-agency-loc-menu" role="listbox"></div>
+							</div>
 							<div class="tpd-f-row-2" style="margin-top:12px; margin-bottom:0;">
 								<div class="tpd-f-group">
 									<label style="font-size:12px;"><?php esc_html_e( 'Agency City *', 'tpd-tool' ); ?></label>
@@ -1603,6 +1640,107 @@ window.tpdInitAdvisorPlaces = function() {
 };
 </script>
 <script src="https://maps.googleapis.com/maps/api/js?key=<?php echo esc_attr( $gplaces_key ); ?>&libraries=places&callback=tpdInitAdvisorPlaces" async defer></script>
+<?php else : ?>
+<script>
+(function() {
+	function bindFreeAddressSearch(inputId, menuId, cityId, stateId) {
+		var inp = document.getElementById(inputId);
+		var menu = document.getElementById(menuId);
+		if (!inp || !menu) return;
+		var timer = null;
+
+		function hideMenu() {
+			menu.style.display = 'none';
+			menu.innerHTML = '';
+		}
+
+		function applyCountry(country) {
+			if (!country || inputId !== 'tpd_advisor_location_input') return;
+			var cSel = document.querySelector('#tpd-advisor-registration-form select[name="country"]');
+			if (!cSel) return;
+			var target = country.toLowerCase();
+			if (target === 'united states of america') target = 'united states';
+			Array.prototype.some.call(cSel.options, function(opt) {
+				if (opt.value.toLowerCase() === target) {
+					cSel.value = opt.value;
+					return true;
+				}
+				return false;
+			});
+		}
+
+		inp.addEventListener('input', function() {
+			clearTimeout(timer);
+			var q = inp.value.trim();
+			if (q.length < 3) {
+				hideMenu();
+				return;
+			}
+			timer = setTimeout(function() {
+				fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=6&lang=en')
+					.then(function(r) { return r.json(); })
+					.then(function(data) {
+						var feats = (data && Array.isArray(data.features)) ? data.features : [];
+						if (!feats.length) {
+							hideMenu();
+							return;
+						}
+						menu.innerHTML = '';
+						feats.forEach(function(feat) {
+							var p = feat.properties || {};
+							var streetParts = [];
+							if (p.housenumber) streetParts.push(p.housenumber);
+							if (p.street) streetParts.push(p.street);
+							else if (p.name) streetParts.push(p.name);
+							var streetLine = streetParts.join(' ').trim() || (p.city || p.name || '');
+							var city = p.city || p.town || p.village || p.county || '';
+							var state = p.state || '';
+							var country = p.country || '';
+							var displayParts = [streetLine, city, state, country].filter(Boolean);
+							if (!displayParts.length) return;
+
+							var item = document.createElement('div');
+							item.className = 'tpd-addr-ac-item';
+							item.setAttribute('role', 'option');
+							var ic = document.createElement('i');
+							ic.className = 'fa-solid fa-location-dot';
+							ic.style.color = '#236a7f';
+							ic.style.marginTop = '2px';
+							var txt = document.createElement('span');
+							txt.textContent = displayParts.join(', ');
+							item.appendChild(ic);
+							item.appendChild(txt);
+
+							item.addEventListener('mousedown', function(ev) {
+								ev.preventDefault();
+								inp.value = streetLine;
+								inp.style.borderBottomColor = '#236a7f';
+								var cityEl = document.getElementById(cityId);
+								var stateEl = document.getElementById(stateId);
+								if (cityEl && city) cityEl.value = city;
+								if (stateEl && state) stateEl.value = state;
+								applyCountry(country);
+								hideMenu();
+							});
+							menu.appendChild(item);
+						});
+						menu.style.display = menu.children.length ? 'block' : 'none';
+					})
+					.catch(function() { hideMenu(); });
+			}, 260);
+		});
+
+		document.addEventListener('click', function(ev) {
+			if (ev.target !== inp && !menu.contains(ev.target)) {
+				hideMenu();
+			}
+		});
+	}
+
+	bindFreeAddressSearch('tpd_advisor_location_input', 'tpd-adv-loc-menu', 'tpd_adv_city', 'tpd_adv_state');
+	bindFreeAddressSearch('tpd_agency_address_input', 'tpd-agency-loc-menu', 'tpd_agency_city', 'tpd_agency_state');
+})();
+</script>
 <?php endif; ?>
 
 <?php include TPD_TOOL_DIR . 'templates/shared/checkout-modal.php'; ?>

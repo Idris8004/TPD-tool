@@ -188,11 +188,17 @@ $supplier_reviews      = is_array( $supplier_reviews ) ? $supplier_reviews : arr
 // Virtual Office Team Members + Registered Supplier Users for Team Assignment
 $team_members = $supplier_post_id ? get_post_meta( $supplier_post_id, '_tpd_team_members', true ) : array();
 $team_members = is_array( $team_members ) ? $team_members : array();
-$all_supplier_users = get_users( array(
-	'role__in' => array( 'supplier_partner', 'administrator' ),
-	'number'   => 100,
-	'orderby'  => 'display_name',
-) );
+// Only accounts connected to this listing (approved join request / accepted invite) can be picked.
+$supp_connected_users = $supplier_post_id ? TPD_Tool_Team_Connections::connected_users( $supplier_post_id ) : array();
+$all_supplier_users   = array();
+$tc_team_uids         = array_map( function ( $tm ) {
+	return is_array( $tm ) && ! empty( $tm['user_id'] ) ? (int) $tm['user_id'] : 0;
+}, $team_members );
+foreach ( $supp_connected_users as $su_c ) {
+	if ( ! in_array( (int) $su_c->ID, $tc_team_uids, true ) ) {
+		$all_supplier_users[] = $su_c;
+	}
+}
 
 $metrics       = TPD_Tool_Analytics::get_supplier_metrics( $supplier_post_id, $current_user_id );
 $recent_convos = TPD_Tool_Chat::get_recent_conversations( $current_user_id );
@@ -355,7 +361,7 @@ $all_directory_listings = get_posts( array(
 					<img src="<?php echo esc_url( $avatar_src ); ?>" alt="<?php echo esc_attr( $full_name ); ?>" class="tpd-user-avatar-sm">
 					<div class="tpd-user-pill-info">
 						<span class="tpd-user-name"><?php echo esc_html( $full_name ); ?></span>
-						<span class="tpd-user-role-label"><span class="tpd-user-pos-label"><?php echo esc_html( $position_title ); ?></span> · <strong class="tpd-tier-tag"><?php echo esc_html( strtoupper( $user_tier ) ); ?></strong></span>
+						<span class="tpd-user-role-label"><span class="tpd-user-pos-label"><?php echo esc_html( $position_title ); ?></span></span>
 					</div>
 				</div>
 
@@ -719,6 +725,15 @@ $all_directory_listings = get_posts( array(
 												<span class="tpd-badge <?php echo $ml_is_adm ? 'tpd-badge-green' : 'tpd-badge-amber'; ?>" style="font-size:10.5px; margin-left:4px;">
 													<?php echo $ml_is_adm ? esc_html__( 'Admin', 'tpd-tool' ) : esc_html__( 'Team Rep', 'tpd-tool' ); ?>
 												</span>
+												<?php $ml_exp = TPD_Tool_Listing_Plans::expires( $ml->ID ); ?>
+												<?php if ( 'basic' !== $ml_tier && $ml_exp ) : ?>
+													<div style="font-size:11px; color:#6b7280; margin-top:4px;"><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'Until %s', 'tpd-tool' ), date_i18n( 'M j, Y', strtotime( $ml_exp ) ) ) ); ?></div>
+												<?php endif; ?>
+												<?php if ( $ml_is_adm ) : ?>
+													<button type="button" class="tpd-btn-listing-plan" data-id="<?php echo esc_attr( $ml->ID ); ?>" style="display:block; margin-top:4px; background:none; border:none; padding:0; color:#236a7f; font-size:11.5px; font-weight:700; cursor:pointer;">
+														<i class="fa-solid fa-crown"></i> <?php echo 'premium' === $ml_tier ? esc_html__( 'Renew plan', 'tpd-tool' ) : esc_html__( 'Upgrade', 'tpd-tool' ); ?>
+													</button>
+												<?php endif; ?>
 											</td>
 											<td>
 												<?php if ( 'publish' === $ml_status ) : ?>
@@ -763,6 +778,38 @@ $all_directory_listings = get_posts( array(
 							</button>
 						</div>
 					<?php endif; ?>
+				</div>
+
+				<!-- Join a listing team: request to join, answer invites -->
+				<?php $tc_mine = TPD_Tool_Team_Connections::for_user( $current_user_id ); ?>
+				<div class="tpd-card-box mb-4" id="tpd-join-team-card">
+					<h4 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#111827;"><i class="fa-solid fa-people-arrows text-blue"></i> <?php esc_html_e( 'Join a Listing Team', 'tpd-tool' ); ?></h4>
+					<p style="margin:0 0 12px; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Work for a brand that already has a listing? Find it and ask to join its team. Its Listing Admin approves your request, then the listing appears above.', 'tpd-tool' ); ?></p>
+
+					<div id="tpd-tc-mine">
+						<?php foreach ( $tc_mine as $tc ) :
+							if ( 'connected' === $tc['status'] ) { continue; }
+						?>
+							<div class="tpd-tc-row" style="display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid <?php echo 'invited' === $tc['status'] ? '#97bcc7' : '#e7e3db'; ?>; border-radius:8px; padding:8px 12px; margin-bottom:8px; background:<?php echo 'invited' === $tc['status'] ? '#eef4f6' : '#fff'; ?>;">
+								<span style="font-size:13px;">
+									<strong><?php echo esc_html( $tc['title'] ); ?></strong> ·
+									<?php echo 'invited' === $tc['status'] ? esc_html__( 'You are invited to join this team', 'tpd-tool' ) : esc_html__( 'Request waiting for approval', 'tpd-tool' ); ?>
+								</span>
+								<span style="display:flex; gap:6px;">
+									<?php if ( 'invited' === $tc['status'] ) : ?>
+										<button type="button" class="tpd-btn tpd-btn-xs tpd-tc-respond-invite" data-listing-id="<?php echo esc_attr( $tc['listing_id'] ); ?>" data-accept="1" style="background:#236a7f; color:#fff;"><?php esc_html_e( 'Accept', 'tpd-tool' ); ?></button>
+										<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-tc-respond-invite" data-listing-id="<?php echo esc_attr( $tc['listing_id'] ); ?>" data-accept="0"><?php esc_html_e( 'Decline', 'tpd-tool' ); ?></button>
+									<?php else : ?>
+										<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-tc-cancel-request" data-listing-id="<?php echo esc_attr( $tc['listing_id'] ); ?>"><?php esc_html_e( 'Cancel request', 'tpd-tool' ); ?></button>
+									<?php endif; ?>
+								</span>
+							</div>
+						<?php endforeach; ?>
+					</div>
+
+					<input type="text" id="tpd-tc-search" class="tpd-input" style="max-width:420px;" placeholder="<?php esc_attr_e( 'Search listings by brand name...', 'tpd-tool' ); ?>" autocomplete="off">
+					<div id="tpd-tc-results" style="margin-top:8px;"></div>
+					<div id="tpd-tc-join-status" style="margin-top:6px; font-size:12.5px; font-weight:600;"></div>
 				</div>
 
 				<!-- Section A: CLAIM A LISTING -->
@@ -1208,6 +1255,72 @@ $all_directory_listings = get_posts( array(
 
 							<!-- SECTION 5: TEAM MEMBERS (Standard & Premium: Admin adds WP users, Title & <=30 char description) -->
 							<div id="set-team" class="tpd-editor-panel" style="display:none;">
+								<?php if ( $is_listing_admin && $supplier_post_id ) :
+									$tc_requests  = TPD_Tool_Team_Connections::entries_with_status( $supplier_post_id, 'requested' );
+									$tc_invites   = TPD_Tool_Team_Connections::entries_with_status( $supplier_post_id, 'invited' );
+								?>
+									<div class="tpd-card-box mb-4" id="tpd-team-connections" data-listing-id="<?php echo esc_attr( $supplier_post_id ); ?>" style="border:1px solid #e7e3db; border-radius:12px; padding:18px; background:#fff;">
+										<h4 style="margin:0 0 4px; font-size:15px; font-weight:800;"><i class="fa-solid fa-link text-blue"></i> <?php esc_html_e( 'Connect Supplier Accounts', 'tpd-tool' ); ?></h4>
+										<p style="margin:0 0 14px; font-size:12.5px; color:#6b7280;"><?php esc_html_e( 'People connect to this listing by asking to join (from their Supplier Portal) or by accepting your email invite. Only connected accounts can be added as linked Team Members and get access to this listing.', 'tpd-tool' ); ?></p>
+
+										<?php if ( $tc_requests ) : ?>
+											<div style="margin-bottom:14px;">
+												<strong style="font-size:13px;"><?php esc_html_e( 'Requests to join', 'tpd-tool' ); ?></strong>
+												<?php foreach ( $tc_requests as $tc ) :
+													$tc_u = get_userdata( (int) $tc['user_id'] );
+													if ( ! $tc_u ) { continue; }
+													$tc_co = (string) get_user_meta( $tc_u->ID, 'tpd_company_name', true );
+												?>
+													<div class="tpd-tc-row" style="display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid #e7e3db; border-radius:8px; padding:8px 12px; margin-top:6px; background:#fbf3ed;">
+														<span style="font-size:13px;"><strong><?php echo esc_html( $tc_u->display_name ); ?></strong> · <?php echo esc_html( $tc_u->user_email ); ?><?php echo $tc_co ? ' · ' . esc_html( $tc_co ) : ''; ?></span>
+														<span style="display:flex; gap:6px;">
+															<button type="button" class="tpd-btn tpd-btn-xs tpd-tc-respond-request" data-user-id="<?php echo esc_attr( $tc_u->ID ); ?>" data-approve="1" style="background:#236a7f; color:#fff;"><?php esc_html_e( 'Approve', 'tpd-tool' ); ?></button>
+															<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-tc-respond-request" data-user-id="<?php echo esc_attr( $tc_u->ID ); ?>" data-approve="0"><?php esc_html_e( 'Decline', 'tpd-tool' ); ?></button>
+														</span>
+													</div>
+												<?php endforeach; ?>
+											</div>
+										<?php endif; ?>
+
+										<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+											<input type="email" id="tpd-tc-invite-email" class="tpd-input" style="max-width:340px;" placeholder="<?php esc_attr_e( 'colleague@company.com', 'tpd-tool' ); ?>">
+											<button type="button" id="tpd-tc-invite-btn" class="tpd-btn tpd-btn-sm" style="background:#236a7f; color:#fff;"><i class="fa-solid fa-paper-plane"></i> <?php esc_html_e( 'Invite by Email', 'tpd-tool' ); ?></button>
+										</div>
+										<div id="tpd-tc-status" style="margin-top:8px; font-size:12.5px; font-weight:600;"></div>
+
+										<?php if ( $tc_invites ) : ?>
+											<div style="margin-top:12px;">
+												<strong style="font-size:13px;"><?php esc_html_e( 'Invites waiting', 'tpd-tool' ); ?></strong>
+												<?php foreach ( $tc_invites as $tc ) : ?>
+													<div class="tpd-tc-row" style="display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px dashed #d6d1c7; border-radius:8px; padding:6px 12px; margin-top:6px;">
+														<span style="font-size:13px;"><?php echo esc_html( $tc['email'] ); ?> <span style="color:#6b7280;">· <?php echo $tc['user_id'] ? esc_html__( 'has an account', 'tpd-tool' ) : esc_html__( 'needs to register', 'tpd-tool' ); ?></span></span>
+														<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-tc-cancel-invite" data-key="<?php echo esc_attr( $tc['key'] ); ?>"><?php esc_html_e( 'Cancel', 'tpd-tool' ); ?></button>
+													</div>
+												<?php endforeach; ?>
+											</div>
+										<?php endif; ?>
+
+										<?php
+										$tc_waiting = array();
+										foreach ( $supp_connected_users as $tc_u ) {
+											if ( ! in_array( (int) $tc_u->ID, $tc_team_uids, true ) ) {
+												$tc_waiting[] = $tc_u;
+											}
+										}
+										?>
+										<?php if ( $tc_waiting ) : ?>
+											<div style="margin-top:12px;">
+												<strong style="font-size:13px;"><?php esc_html_e( 'Connected, not on the team yet', 'tpd-tool' ); ?></strong>
+												<?php foreach ( $tc_waiting as $tc_u ) : ?>
+													<div class="tpd-tc-row" style="display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid #e7e3db; border-radius:8px; padding:6px 12px; margin-top:6px;">
+														<span style="font-size:13px;"><strong><?php echo esc_html( $tc_u->display_name ); ?></strong> · <?php echo esc_html( $tc_u->user_email ); ?></span>
+														<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-tc-disconnect" data-user-id="<?php echo esc_attr( $tc_u->ID ); ?>" style="color:#dc2626;"><?php esc_html_e( 'Disconnect', 'tpd-tool' ); ?></button>
+													</div>
+												<?php endforeach; ?>
+											</div>
+										<?php endif; ?>
+									</div>
+								<?php endif; ?>
 								<?php if ( empty( $listing_limits['team_members'] ) ) : ?>
 									<?php echo TPD_Tool_Tiers::render_enhanced_tab_locked( __( 'Team Members (Virtual Office)', 'tpd-tool' ), __( 'Assign additional Supplier representatives to your listing with per-listing Titles and 30-character role notes.', 'tpd-tool' ), 'fa-users' ); ?>
 								<?php else : ?>
@@ -1215,9 +1328,9 @@ $all_directory_listings = get_posts( array(
 										<h4 style="margin:0 0 10px; font-size:15px; font-weight:800;"><i class="fa-solid fa-user-plus text-blue"></i> <?php esc_html_e( 'Assign Supplier Team Member to This Listing', 'tpd-tool' ); ?></h4>
 										<div class="tpd-form-grid-2">
 											<div class="tpd-form-group">
-												<label><?php esc_html_e( 'Existing Supplier Account (Optional)', 'tpd-tool' ); ?></label>
+												<label><?php esc_html_e( 'Connected Supplier Account (Optional)', 'tpd-tool' ); ?></label>
 												<select id="tpd-tm-user-id" class="tpd-select">
-													<option value="0"><?php esc_html_e( '-- Custom / Unlinked Representative --', 'tpd-tool' ); ?></option>
+													<option value="0"><?php esc_html_e( '-- Custom / Unlinked Representative (display only) --', 'tpd-tool' ); ?></option>
 													<?php foreach ( $all_supplier_users as $su ) : ?>
 														<option value="<?php echo (int) $su->ID; ?>" data-name="<?php echo esc_attr( $su->display_name ); ?>" data-email="<?php echo esc_attr( $su->user_email ); ?>">
 															<?php echo esc_html( $su->display_name . ' (' . $su->user_email . ')' ); ?>
@@ -1682,58 +1795,79 @@ $all_directory_listings = get_posts( array(
 					</form>
 				</div>
 
-				<!-- Plan Upgrade Card -->
-				<div class="tpd-card-box mb-4">
-					<h3><i class="fa-solid fa-crown text-gold"></i> <?php esc_html_e( 'Supplier Listing Plans & Billing', 'tpd-tool' ); ?></h3>
+				<!-- Listing Plans Card: plans belong to each brand listing, not to the supplier account -->
+				<?php
+				$lp_listings = array();
+				foreach ( (array) $my_listings as $lp_l ) {
+					if ( class_exists( 'TPD_Tool_Profile_Editor' ) && TPD_Tool_Profile_Editor::is_user_listing_admin( $lp_l->ID, $current_user_id ) ) {
+						$lp_listings[] = $lp_l;
+					}
+				}
+				$lp_paid_plans = array();
+				foreach ( $all_plans as $p_slug => $p_info ) {
+					if ( 'basic' !== $p_slug && in_array( $p_slug, TPD_Tool_Listing_Plans::TIERS, true ) ) {
+						$lp_paid_plans[ $p_slug ] = $p_info;
+					}
+				}
+				?>
+				<div class="tpd-card-box mb-4" id="tpd-listing-plans-card">
+					<h3><i class="fa-solid fa-crown text-gold"></i> <?php esc_html_e( 'Listing Plans & Billing', 'tpd-tool' ); ?></h3>
 					<p class="text-muted" style="margin:4px 0 12px; font-size:13px;">
-						<?php esc_html_e( 'Supplier User accounts are always free. Standard & Premium features are unlocked per brand listing (contact TARC Partnership or upgrade via checkout below).', 'tpd-tool' ); ?>
+						<?php esc_html_e( 'Your supplier account is free. Each brand listing has its own plan, so you can upgrade one listing to Premium and keep the others on Basic. Plans renew manually: we email you 7 days before a plan ends.', 'tpd-tool' ); ?>
 					</p>
-					<form id="tpd-user-upgrade-plan-form" class="mt-3" data-current-tier="<?php echo esc_attr( $user_tier ); ?>">
-						<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:16px;">
-							<?php foreach ( $all_plans as $p_slug => $p_info ) :
-								$m_price = (float) $p_info['monthly_price'];
-								$y_price = (float) $p_info['yearly_price'];
-								$is_active = ( $user_tier === $p_slug );
-							?>
-								<label class="tpd-tier-option <?php echo $is_active ? 'tpd-tier-active' : ''; ?>" data-tier="<?php echo esc_attr( $p_slug ); ?>" data-monthly="<?php echo esc_attr( $m_price ); ?>" data-yearly="<?php echo esc_attr( $y_price ); ?>" data-name="<?php echo esc_attr( $p_info['name'] ); ?>" style="border:2px solid <?php echo $is_active ? '#236a7f' : '#e7e3db'; ?>; border-radius:12px; padding:16px; cursor:pointer; background:<?php echo $is_active ? '#f7f9fa' : '#fff'; ?>;">
-									<input type="radio" name="plan_slug" value="<?php echo esc_attr( $p_slug ); ?>" <?php checked( $is_active ); ?>>
-									<div>
-										<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-											<span class="tpd-to-tag"><?php echo esc_html( $p_info['badge'] ); ?></span>
-											<?php if ( $is_active ) : ?>
-												<span class="tpd-tier-badge" style="background:#ecfdf5; color:#059669; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px;">
-													<i class="fa-solid fa-circle-check"></i> <?php esc_html_e( 'Current Plan', 'tpd-tool' ); ?>
-												</span>
-											<?php elseif ( $m_price > 0 ) : ?>
-												<span class="tpd-tier-badge" style="background:#fef2f2; color:#b91c1c; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px;">
-													<i class="fa-solid fa-lock"></i> <?php esc_html_e( 'Locked / Paid', 'tpd-tool' ); ?>
-												</span>
-											<?php else : ?>
-												<span class="tpd-tier-badge" style="background:#eeece4; color:#4b5563; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px;">
-													<?php esc_html_e( 'Free Tier', 'tpd-tool' ); ?>
-												</span>
-											<?php endif; ?>
+					<?php if ( empty( $lp_listings ) ) : ?>
+						<div style="padding:14px 16px; background:#f3f4ee; border:1px dashed #d6d1c7; border-radius:10px; font-size:13px; color:#4b5563;">
+							<?php esc_html_e( 'Create or claim a listing first (My Partner Listings). Only Listing Admins can upgrade a listing.', 'tpd-tool' ); ?>
+						</div>
+					<?php else : ?>
+						<form id="tpd-listing-plan-form" class="mt-3">
+							<div class="tpd-form-group" style="max-width:420px;">
+								<label><?php esc_html_e( 'Listing', 'tpd-tool' ); ?></label>
+								<select name="listing_id" class="tpd-select">
+									<?php foreach ( $lp_listings as $lp_l ) :
+										$lp_tier = TPD_Tool_Tiers::get_listing_tier( $lp_l->ID );
+										$lp_exp  = TPD_Tool_Listing_Plans::expires( $lp_l->ID );
+									?>
+										<option value="<?php echo esc_attr( $lp_l->ID ); ?>" data-tier="<?php echo esc_attr( $lp_tier ); ?>" data-expires="<?php echo esc_attr( $lp_exp ? date_i18n( 'M j, Y', strtotime( $lp_exp ) ) : '' ); ?>" <?php selected( $lp_l->ID, $supplier_post_id ); ?>>
+											<?php echo esc_html( $lp_l->post_title . ' — ' . ucfirst( $lp_tier ) ); ?>
+										</option>
+									<?php endforeach; ?>
+								</select>
+								<div class="tpd-lp-current" style="font-size:12.5px; color:#4b5563; margin-top:6px;"></div>
+							</div>
+							<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin:14px 0 16px;">
+								<?php foreach ( $lp_paid_plans as $p_slug => $p_info ) :
+									$m_price = (float) $p_info['monthly_price'];
+									$y_price = (float) $p_info['yearly_price'];
+								?>
+									<label class="tpd-tier-option" data-tier="<?php echo esc_attr( $p_slug ); ?>" data-monthly="<?php echo esc_attr( $m_price ); ?>" data-yearly="<?php echo esc_attr( $y_price ); ?>" data-name="<?php echo esc_attr( $p_info['name'] ); ?>" style="border:2px solid #e7e3db; border-radius:12px; padding:16px; cursor:pointer; background:#fff;">
+										<input type="radio" name="plan_slug" value="<?php echo esc_attr( $p_slug ); ?>">
+										<div>
+											<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+												<span class="tpd-to-tag"><?php echo esc_html( $p_info['badge'] ); ?></span>
+												<span class="tpd-lp-badge" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px;"></span>
+											</div>
+											<h4 style="margin:4px 0;"><?php echo esc_html( $p_info['name'] ); ?></h4>
+											<strong><?php echo esc_html( '$' . number_format( $m_price, 2 ) . '/mo ($' . number_format( $y_price, 0 ) . '/yr)' ); ?></strong>
 										</div>
-										<h4 style="margin:4px 0;"><?php echo esc_html( $p_info['name'] ); ?></h4>
-										<strong><?php echo $m_price <= 0 ? 'Free' : '$' . number_format( $m_price, 2 ) . '/mo ($' . number_format( $y_price, 0 ) . '/yr)'; ?></strong>
-									</div>
-								</label>
-							<?php endforeach; ?>
-						</div>
-						<div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-							<select name="billing_type" class="tpd-select" style="max-width:200px;">
-								<option value="Month"><?php esc_html_e( 'Monthly Billing', 'tpd-tool' ); ?></option>
-								<option value="Year"><?php esc_html_e( 'Annual Billing', 'tpd-tool' ); ?></option>
-							</select>
-							<select name="gateway" class="tpd-select" style="max-width:220px;">
-								<option value="Stripe"><?php esc_html_e( 'Credit Card (Stripe)', 'tpd-tool' ); ?></option>
-								<option value="PayPal"><?php esc_html_e( 'PayPal Checkout', 'tpd-tool' ); ?></option>
-							</select>
-							<button type="submit" class="tpd-btn tpd-btn-darkblue" id="tpd-btn-upgrade-plan" disabled style="opacity:0.75; cursor:not-allowed;">
-								<i class="fa-solid fa-circle-check"></i> <?php esc_html_e( 'Current Active Plan', 'tpd-tool' ); ?>
-							</button>
-						</div>
-					</form>
+									</label>
+								<?php endforeach; ?>
+							</div>
+							<div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+								<select name="billing_type" class="tpd-select" style="max-width:200px;">
+									<option value="Month"><?php esc_html_e( 'Monthly (1 month)', 'tpd-tool' ); ?></option>
+									<option value="Year"><?php esc_html_e( 'Annual (1 year)', 'tpd-tool' ); ?></option>
+								</select>
+								<select name="gateway" class="tpd-select" style="max-width:220px;">
+									<option value="Stripe"><?php esc_html_e( 'Credit Card (Stripe)', 'tpd-tool' ); ?></option>
+									<option value="PayPal"><?php esc_html_e( 'PayPal Checkout', 'tpd-tool' ); ?></option>
+								</select>
+								<button type="submit" class="tpd-btn tpd-btn-darkblue" id="tpd-btn-listing-plan" disabled style="opacity:0.75; cursor:not-allowed;">
+									<i class="fa-solid fa-crown"></i> <?php esc_html_e( 'Choose a plan', 'tpd-tool' ); ?>
+								</button>
+							</div>
+						</form>
+					<?php endif; ?>
 				</div>
 
 				<!-- Password & Account Security -->

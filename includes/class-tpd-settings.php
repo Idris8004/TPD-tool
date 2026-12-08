@@ -243,6 +243,19 @@ class TPD_Tool_Settings {
 			update_option( self::OPT_FORM_CONFIG, $form_cfg );
 		}
 
+		// 3b. One-time update of the Host Agency and Franchise lists (Dec 2026). A list still on the old
+		// shared default is replaced; a list an admin has already edited is left alone.
+		if ( is_array( $form_cfg ) && empty( $form_cfg['host_franchise_lists_2026_12'] ) ) {
+			$old_default = 'b4e13a66424c75c39562c5e7ba5ebad0';
+			foreach ( array( 'host_agency_options' => self::get_default_host_agency_options(), 'franchise_options' => self::get_default_franchise_options() ) as $key => $list ) {
+				if ( empty( $form_cfg[ $key ] ) || md5( serialize( array_values( (array) $form_cfg[ $key ] ) ) ) === $old_default ) {
+					$form_cfg[ $key ] = $list;
+				}
+			}
+			$form_cfg['host_franchise_lists_2026_12'] = 1;
+			update_option( self::OPT_FORM_CONFIG, $form_cfg );
+		}
+
 		// 4. Default Ad Banners & Welcome Hero Config (4x Left Sidebar Ads + 4x Bottom Strip Ads)
 		$ads = get_option( self::OPT_AD_BANNERS );
 		if ( empty( $ads ) || ! is_array( $ads ) || ! isset( $ads['left_ad_1_title'] ) ) {
@@ -501,11 +514,11 @@ class TPD_Tool_Settings {
 	}
 
 	/**
-	 * Official Host Agency / Franchise Dropdown Options (52 hosts + Other)
+	 * Official Host Agency Dropdown Options (57 hosts + Other)
 	 */
 	public static function get_default_host_agency_options() {
 		return array(
-			'1000 Mile Travel Group (Formerly MTravel)',
+			'1000 Mile Travel Group',
 			'AAA Host Agency',
 			'Altour',
 			'Andavo Travel',
@@ -517,55 +530,69 @@ class TPD_Tool_Settings {
 			'CCRA Travel',
 			'Coastline Travel Advisors',
 			'Connoisseur Travel',
+			'Cornerstone Travel',
+			'Cruise & Travel Experts',
 			'Cruise Brothers',
-			'Cruise One',
-			'Cruise Planners',
 			'Cruise.com',
 			'Departure Lounge',
 			'Direct Travel',
-			'Dream Vacations',
 			"Dugan's Travels LLC",
+			'Embark Beyond',
 			'Envoyage',
-			'Expedia Cruises',
 			'Fora Travel',
 			'Frosch International Travel',
 			'Gifted Travel Network',
 			'Global Travel Collection',
 			'Incentive Connection Travel, Inc.',
 			'Independent by Liberty Travel',
-			'Inteletravel',
+			'InteleTravel',
 			'KHM Travel Group',
 			'Largay Travel',
 			'Leisure Travel Alliance Central',
 			'Levarte Travel',
+			'LuxRally Travel',
 			'Montecito Village Travel',
 			'NEST Plus',
 			'Nexion Travel Group',
 			'OASIS Travel Network',
-			'OutsideAgents.com',
+			'Outside Agents',
 			'OvationNetwork',
 			'Pickles Travel Network',
 			'Plaza Travel',
+			'Sava Travel',
+			'The Travel Agent Next Door',
 			'The Travel Society',
+			'Travel Agent Pro',
 			'Travel Edge',
 			'Travel Experts',
 			'Travel Planners International',
 			'Travel Quest Network',
+			'Trevello Travel Group',
+			'Travelmation',
 			'TravelStore',
 			'Travology',
 			'Uniglobe Travel Center',
-			'Vacation Planners',
-			'Valerie Wilson Travel, Inc.',
+			'Valerie Wilson Travel',
 			'WorldTravelService',
+			'WorldVia Travel Network',
 			'Other',
 		);
 	}
 
 	/**
-	 * Dedicated Franchise Dropdown Options (manageable separately from Host Agencies in Form Configurator)
+	 * Official Franchise Dropdown Options (7 franchises + Other)
 	 */
 	public static function get_default_franchise_options() {
-		return self::get_default_host_agency_options();
+		return array(
+			'Cruise Planners',
+			'Dream Vacations / CruiseOne',
+			'Expedia Cruises',
+			'Sheenco Travel',
+			'Travel Leaders Network',
+			'UNIGLOBE Travel',
+			'Vacation Planners',
+			'Other',
+		);
 	}
 
 	/**
@@ -1122,8 +1149,10 @@ class TPD_Tool_Settings {
 			}
 		}
 
-		// Save User Meta
-		TPD_Tool_Tiers::set_user_tier( $user_id, $tier );
+		// Save User Meta. Supplier accounts have no plan (plans live on each listing).
+		if ( 'supplier' !== $role ) {
+			TPD_Tool_Tiers::set_user_tier( $user_id, $tier );
+		}
 		update_user_meta( $user_id, 'tpd_account_status', $status );
 		update_user_meta( $user_id, 'tpd_phone', $phone );
 		update_user_meta( $user_id, 'tpd_location', $location );
@@ -1166,7 +1195,11 @@ class TPD_Tool_Settings {
 
 		if ( $post_id && ! is_wp_error( $post_id ) ) {
 			update_post_meta( $post_id, 'tpd_assigned_user', $user_id );
-			update_post_meta( $post_id, 'tpd_user_tier', $tier );
+			if ( 'supplier' !== $role ) {
+				update_post_meta( $post_id, 'tpd_user_tier', $tier );
+			} elseif ( '' === (string) get_post_meta( $post_id, '_tpd_listing_tier', true ) ) {
+				TPD_Tool_Listing_Plans::set_plan( $post_id, 'basic' );
+			}
 			update_post_meta( $post_id, 'tpd_phone', $phone );
 			update_post_meta( $post_id, 'tpd_location', $location );
 			update_post_meta( $post_id, 'tpd_agency_name', $agency_name );

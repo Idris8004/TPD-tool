@@ -238,7 +238,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 			</li>
 			<li>
 				<a href="#sa-suppliers-cpt" class="tpd-sa-nav-link" data-pane="sa-suppliers-cpt">
-					<i class="fa-solid fa-building-flag"></i> <span><?php esc_html_e( 'Suppliers & Claims', 'tpd-tool' ); ?></span>
+					<i class="fa-solid fa-building-flag"></i> <span><?php esc_html_e( 'Supplier Listings', 'tpd-tool' ); ?></span>
 				</a>
 			</li>
 			<li>
@@ -611,7 +611,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 								<th>Name</th>
 								<th>Supplier / Company Name</th>
 								<th>Position/Title</th>
-								<th>Plan Name</th>
+								<th>Listings &amp; Plans</th>
 								<th>Email Id</th>
 								<th>Username</th>
 								<th>Country</th>
@@ -642,13 +642,18 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 									<td><strong><?php echo esc_html( $comp ?: '—' ); ?></strong></td>
 									<td><?php echo esc_html( $pos ?: '—' ); ?></td>
 									<td>
-										<select class="tpd-select tpd-select-sm tpd-tier-select" data-user-id="<?php echo esc_attr( $uid ); ?>" style="max-width:160px; font-weight:600; padding:5px 8px;">
-											<?php foreach ( $all_plans as $p_slug => $p_info ) : ?>
-												<option value="<?php echo esc_attr( $p_slug ); ?>" <?php selected( $tier, $p_slug ); ?>>
-													<?php echo esc_html( $p_info['name'] ); ?>
-												</option>
-											<?php endforeach; ?>
-										</select>
+										<?php
+										$lp_sum   = TPD_Tool_Listing_Plans::owned_summary( $uid );
+										$lp_parts = array();
+										foreach ( array_reverse( $lp_sum, true ) as $lp_t => $lp_n ) {
+											if ( $lp_n ) {
+												$lp_parts[] = $lp_n . ' ' . ucfirst( $lp_t );
+											}
+										}
+										?>
+										<a href="#sa-suppliers-cpt" class="tpd-sa-jump-pane" data-pane="sa-suppliers-cpt" style="font-size:12.5px; font-weight:600; color:#236a7f; text-decoration:none;" title="<?php esc_attr_e( 'Plans are set per listing in Supplier Listings', 'tpd-tool' ); ?>">
+											<?php echo esc_html( $lp_parts ? implode( ' · ', $lp_parts ) : __( 'No listings', 'tpd-tool' ) ); ?>
+										</a>
 									</td>
 									<td><?php echo esc_html( $sup->user_email ); ?></td>
 									<td><?php echo esc_html( $sup->user_login ); ?></td>
@@ -717,7 +722,8 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 				<!-- All Supplier Directory Listings -->
 				<div class="tpd-sa-card">
 					<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-						<h3 class="tpd-sa-card-title" style="margin:0;"><?php esc_html_e( 'All Supplier Directory Listings (CPT)', 'tpd-tool' ); ?></h3>
+						<h3 class="tpd-sa-card-title" style="margin:0;"><?php esc_html_e( 'Supplier Listings & Plans', 'tpd-tool' ); ?></h3>
+						<p style="margin:4px 0 0; font-size:13px; color:#6b7280;"><?php esc_html_e( 'Each listing has its own plan. Plans set here are free of charge and end on the expiry date (default 1 year), when the listing moves back to Basic. Listing owners can also buy or renew a plan from their Supplier Portal.', 'tpd-tool' ); ?></p>
 						<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=supplier_listing' ) ); ?>" class="tpd-btn tpd-btn-xs tpd-btn-outline" style="text-decoration:none;">
 							<i class="fa-brands fa-wordpress"></i> <?php esc_html_e( 'Open in WP Admin CPT Editor', 'tpd-tool' ); ?>
 						</a>
@@ -728,6 +734,8 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 								<th>ID</th>
 								<th>Company / Brand</th>
 								<th>Linked User</th>
+								<th>Plan</th>
+								<th>Expires</th>
 								<th>Spotlight / Featured</th>
 								<th>Actions</th>
 							</tr>
@@ -742,6 +750,25 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 									<td>#<?php echo esc_html( $sl->ID ); ?></td>
 									<td><strong><?php echo esc_html( $sl->post_title ); ?></strong></td>
 									<td><?php echo $sl_user ? esc_html( $sl_user->display_name ) : 'Unassigned'; ?></td>
+									<?php
+									$sl_tier = TPD_Tool_Tiers::get_listing_tier( $sl->ID );
+									$sl_exp  = TPD_Tool_Listing_Plans::expires( $sl->ID );
+									$sl_src  = (string) get_post_meta( $sl->ID, '_tpd_listing_plan_source', true );
+									?>
+									<td>
+										<select class="tpd-select tpd-select-sm tpd-listing-plan-select" data-listing-id="<?php echo esc_attr( $sl->ID ); ?>" data-current="<?php echo esc_attr( $sl_tier ); ?>" style="max-width:130px; font-weight:600; padding:5px 8px;">
+											<?php foreach ( TPD_Tool_Listing_Plans::TIERS as $lt_slug ) : ?>
+												<option value="<?php echo esc_attr( $lt_slug ); ?>" <?php selected( $sl_tier, $lt_slug ); ?>><?php echo esc_html( ucfirst( $lt_slug ) ); ?></option>
+											<?php endforeach; ?>
+										</select>
+										<?php if ( 'checkout' === $sl_src ) : ?>
+											<div style="font-size:11px; color:#6b7280; margin-top:3px;"><?php esc_html_e( 'Paid by owner', 'tpd-tool' ); ?></div>
+										<?php endif; ?>
+									</td>
+									<td>
+										<input type="date" class="tpd-input tpd-listing-plan-expires" data-listing-id="<?php echo esc_attr( $sl->ID ); ?>" value="<?php echo esc_attr( $sl_exp ); ?>" min="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" style="max-width:150px; padding:5px 8px; font-size:13px;<?php echo 'basic' === $sl_tier ? ' display:none;' : ''; ?>">
+										<span class="tpd-listing-plan-noexp" style="color:#9ca3af;<?php echo 'basic' === $sl_tier ? '' : ' display:none;'; ?>">—</span>
+									</td>
 									<td>
 										<button type="button" class="tpd-btn tpd-btn-xs tpd-toggle-featured-btn" data-post-id="<?php echo esc_attr( $sl->ID ); ?>" style="background:<?php echo $is_feat ? '#f6e3d6' : '#eeece4'; ?>; color:<?php echo $is_feat ? '#9a5b3a' : '#6b7280'; ?>; border:1px solid #d6d1c7;">
 											<i class="fa-solid fa-star"></i> <?php echo $is_feat ? 'Featured Spotlight' : 'Standard'; ?>
@@ -1192,9 +1219,11 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 						<div class="tpd-form-grid-2">
 							<div class="tpd-form-group">
 								<label><?php esc_html_e( 'Franchise Dropdown Options (One per line)', 'tpd-tool' ); ?></label>
-								<textarea name="franchise_options" rows="4" class="tpd-textarea"><?php echo esc_textarea( implode( "\n", (array) ( $form_cfg['franchise_options'] ?? array() ) ) ); ?></textarea>
+								<textarea name="franchise_options" rows="6" class="tpd-textarea"><?php echo esc_textarea( implode( "\n", ! empty( $form_cfg['franchise_options'] ) ? (array) $form_cfg['franchise_options'] : TPD_Tool_Settings::get_default_franchise_options() ) ); ?></textarea>
 							</div>
 							<div class="tpd-form-group">
+								<label><?php esc_html_e( 'Google Maps Places API Key (Optional — Free OSM Autocomplete used if blank)', 'tpd-tool' ); ?></label>
+								<input type="text" name="google_places_api_key" value="<?php echo esc_attr( $form_cfg['google_places_api_key'] ?? '' ); ?>" placeholder="AIza..." class="tpd-input" style="margin-bottom:10px;">
 								<label><?php esc_html_e( 'Registration How to Guide PDF URL', 'tpd-tool' ); ?></label>
 								<input type="url" name="how_to_guide_pdf_url" value="<?php echo esc_attr( $form_cfg['how_to_guide_pdf_url'] ?? '' ); ?>" placeholder="https://.../how-to-guide.pdf" class="tpd-input" style="margin-bottom:10px;">
 								<label><?php esc_html_e( 'Terms & Conditions URL', 'tpd-tool' ); ?></label>
@@ -2465,7 +2494,7 @@ $pay_symbol          = ! empty( $payment_settings['currency_symbol'] ) ? $paymen
 					<label><?php esc_html_e( 'Phone Number', 'tpd-tool' ); ?></label>
 					<input type="text" name="phone" id="eu_phone" class="tpd-input">
 				</div>
-				<div class="tpd-form-group">
+				<div class="tpd-form-group" id="eu-tier-group">
 					<label><?php esc_html_e( 'Membership Plan', 'tpd-tool' ); ?></label>
 					<select name="tier" id="eu_tier" class="tpd-select">
 						<?php foreach ( $all_plans as $p_slug => $p_info ) : ?>

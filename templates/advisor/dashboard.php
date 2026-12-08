@@ -839,7 +839,8 @@ $news_posts = get_posts( array(
 
 				$phone_codes             = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_phone_country_codes() : array( '+1' => 'US / CA (+1)' );
 				$consortia_opts          = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_default_consortia_options() : array( 'Virtuoso', 'Other' );
-				$host_opts               = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_default_host_agency_options() : array( 'Fora Travel', 'Other' );
+				$host_opts               = ! empty( $form_cfg['host_agency_options'] ) ? (array) $form_cfg['host_agency_options'] : TPD_Tool_Settings::get_default_host_agency_options();
+				$franch_opts             = ! empty( $form_cfg['franchise_options'] ) ? (array) $form_cfg['franchise_options'] : TPD_Tool_Settings::get_default_franchise_options();
 				$dest_groups             = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_destinations_grouped() : array();
 				$all_styles_list         = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_travel_styles_list() : array();
 				$supp_types_list         = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_supplier_types_list() : array();
@@ -1173,11 +1174,11 @@ $news_posts = get_posts( array(
 										<input type="checkbox" name="has_franchise" id="tpd-dash-has-franchise" value="1" <?php checked( $has_franchise, 'yes' ); ?>>
 										<?php esc_html_e( 'Part of a Franchise', 'tpd-tool' ); ?>
 									</label>
-									<?php $is_fran_other = $franchise_val && ! in_array( $franchise_val, $host_opts, true ); ?>
+									<?php $is_fran_other = $franchise_val && ! in_array( $franchise_val, $franch_opts, true ); ?>
 									<div id="tpd-dash-franchise-wrap" style="margin-top:8px; <?php echo ( 'yes' === $has_franchise ) ? '' : 'display:none;'; ?>">
 										<select name="franchise" id="tpd-dash-franchise-select" class="tpd-select">
 											<option value=""><?php esc_html_e( '-- Select Franchise --', 'tpd-tool' ); ?></option>
-											<?php foreach ( $host_opts as $fo ) : ?>
+											<?php foreach ( $franch_opts as $fo ) : ?>
 												<option value="<?php echo esc_attr( $fo ); ?>" <?php selected( $is_fran_other ? 'Other' : $franchise_val, $fo ); ?>><?php echo esc_html( $fo ); ?></option>
 											<?php endforeach; ?>
 										</select>

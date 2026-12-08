@@ -155,6 +155,10 @@ class TPD_Tool_Financial {
 			);
 		}
 
+		if ( TPD_Tool_Listing_Plans::ITEM_TYPE === $item_type ) {
+			return TPD_Tool_Listing_Plans::resolve_checkout_item( $user_id, $item_id, $billing_cycle, $currency );
+		}
+
 		if ( 'lms_course' === $item_type ) {
 			// Courses live in the native LMS module (includes/lms).
 			if ( class_exists( 'TPD_LMS_Native' ) && TPD_LMS_Native::is_enabled() ) {
@@ -260,6 +264,14 @@ class TPD_Tool_Financial {
 				$plan['name']
 			);
 			$result['reload'] = true;
+
+		} elseif ( TPD_Tool_Listing_Plans::ITEM_TYPE === $tx->item_type ) {
+			$lp = TPD_Tool_Listing_Plans::fulfill( $tx );
+			if ( empty( $lp['ok'] ) ) {
+				return array( 'ok' => false, 'error' => $lp['message'] );
+			}
+			$result['message'] = $lp['message'];
+			$result['reload']  = true;
 
 		} elseif ( 'lms_course' === $tx->item_type && class_exists( 'TPD_LMS_Native' ) && TPD_LMS_Native::is_enabled() ) {
 			// Native LMS: enroll directly. A failure is recorded for retry, never hidden.
@@ -1097,7 +1109,7 @@ class TPD_Tool_Financial {
 		$total_rev   = (float) $wpdb->get_var( "SELECT COALESCE(SUM(amount), 0) FROM {$table} WHERE status = 'paid'" );
 		$rev_30d     = (float) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(amount), 0) FROM {$table} WHERE status = 'paid' AND paid_at >= %s", gmdate( 'Y-m-d H:i:s', strtotime( '-30 days' ) ) ) );
 		$rev_7d      = (float) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(amount), 0) FROM {$table} WHERE status = 'paid' AND paid_at >= %s", gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) ) ) );
-		$plans_rev   = (float) $wpdb->get_var( "SELECT COALESCE(SUM(amount), 0) FROM {$table} WHERE status = 'paid' AND item_type = 'plan'" );
+		$plans_rev   = (float) $wpdb->get_var( "SELECT COALESCE(SUM(amount), 0) FROM {$table} WHERE status = 'paid' AND item_type IN ('plan','listing_plan')" );
 		$lms_rev     = (float) $wpdb->get_var( "SELECT COALESCE(SUM(amount), 0) FROM {$table} WHERE status = 'paid' AND item_type = 'lms_course'" );
 		$res_rev     = (float) $wpdb->get_var( "SELECT COALESCE(SUM(amount), 0) FROM {$table} WHERE status = 'paid' AND item_type = 'resource'" );
 		$paid_count  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'paid'" );

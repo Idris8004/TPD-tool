@@ -32,7 +32,7 @@ class TPD_LMS_Referrals {
 	const DEFAULT_REWARD = 20;
 	const DEFAULT_WAIT   = 14;
 	const MIN_CHARGE     = 0.50;
-	const ITEM_TYPES     = array( 'lms_course', 'plan' );
+	const ITEM_TYPES     = array( 'lms_course', 'plan', 'listing_plan' );
 
 	public static function init() {
 		add_action( 'user_register', array( __CLASS__, 'on_user_register' ), 21 );

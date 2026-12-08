@@ -25,7 +25,14 @@ if ( ! TPD_Tool_Roles::is_supplier( $current_user_id ) && ! current_user_can( 'm
 }
 
 $user       = get_userdata( $current_user_id );
-$user_tier  = tpd_get_user_tier( $current_user_id );
+// Supplier accounts have no plan: show the best plan among the listings they own.
+$user_tier = 'basic';
+foreach ( array_reverse( TPD_Tool_Listing_Plans::owned_summary( $current_user_id ), true ) as $lp_t => $lp_n ) {
+	if ( $lp_n ) {
+		$user_tier = $lp_t;
+		break;
+	}
+}
 // Paid plans (standard, premium) unlock the enhanced listing; there is no tier literally named "enhanced".
 $is_enhanced = tpd_is_enhanced_supplier( $current_user_id );
 $first_name = $user ? $user->first_name : '';

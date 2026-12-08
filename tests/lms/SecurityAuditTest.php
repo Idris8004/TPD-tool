@@ -204,6 +204,17 @@ class SecurityAuditTest extends LmsTestCase {
 		$this->assertTrue( isset( $dests['Western Africa'] ) );
 		$this->assertTrue( count( $cons ) >= 13 );
 		$this->assertTrue( count( $hosts ) >= 52 );
+
+		// Host agencies and franchises are separate lists (Dec 2026 update).
+		$fran = TPD_Tool_Settings::get_default_franchise_options();
+		$this->assertSame( 'Other', end( $hosts ) );
+		$this->assertSame( 'Other', end( $fran ) );
+		$this->assertContains( 'WorldVia Travel Network', $hosts );
+		$this->assertContains( 'Dream Vacations / CruiseOne', $fran );
+		$this->assertNotContains( 'Cruise Planners', $hosts );
+		$this->assertSame( array( 'Other' ), array_values( array_intersect( $hosts, $fran ) ) );
+		$cfg = TPD_Tool_Settings::get_form_config();
+		$this->assertSame( $fran, $cfg['franchise_options'] );
 	}
 
 	public function test_registration_password_strength_captcha_and_supplier_user_only() {
@@ -323,6 +334,19 @@ class SecurityAuditTest extends LmsTestCase {
 		// Upgrade listing to Standard so Team Members & extra slots unlock
 		update_post_meta( $lid, '_tpd_listing_tier', 'standard' );
 		update_post_meta( $lid, 'tpd_user_tier', 'standard' );
+
+		// Linking a member needs a connection first (approved join request / accepted invite).
+		$refused = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_manage_team_member' ), array(
+			'listing_id'       => $lid,
+			'assigned_user_id' => $supp_rep,
+			'member_name'      => 'Rep Member',
+			'title'            => 'Regional BDM',
+		) );
+		$this->assertTrue( empty( $refused['success'] ), wp_json_encode( $refused ) );
+		update_post_meta( $lid, TPD_Tool_Team_Connections::META, array( array(
+			'key' => 'k1', 'user_id' => $supp_rep, 'email' => strtolower( get_userdata( $supp_rep )->user_email ),
+			'status' => 'connected', 'via' => 'request', 'by' => $supp_admin, 'created' => current_time( 'mysql', true ),
+		) ) );
 
 		$add_team = $this->ajax( array( 'TPD_Tool_Profile_Editor', 'ajax_manage_team_member' ), array(
 			'listing_id'       => $lid,

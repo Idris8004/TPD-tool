@@ -60,14 +60,15 @@ class TPD_Tool_Profile_Editor {
 		if ( self::is_user_listing_admin( $listing_id, $user_id ) ) {
 			return true;
 		}
+		// Access needs a real link: a connected account (approved request / accepted invite) or a
+		// Team Member entry linked to this user ID. A matching email alone no longer grants access.
+		if ( class_exists( 'TPD_Tool_Team_Connections' ) && TPD_Tool_Team_Connections::is_connected( $listing_id, $user_id ) ) {
+			return true;
+		}
 		$team = get_post_meta( $listing_id, '_tpd_team_members', true );
 		if ( is_array( $team ) ) {
-			$u = get_userdata( $user_id );
 			foreach ( $team as $tm ) {
 				if ( ! empty( $tm['user_id'] ) && (int) $tm['user_id'] === (int) $user_id ) {
-					return true;
-				}
-				if ( $u && ! empty( $tm['email'] ) && strtolower( $tm['email'] ) === strtolower( $u->user_email ) ) {
 					return true;
 				}
 			}
@@ -1536,11 +1537,17 @@ class TPD_Tool_Profile_Editor {
 			wp_send_json_error( array( 'message' => __( 'Team Members management requires Standard or Premium listing tier.', 'tpd-tool' ) ) );
 		}
 
-		// Resolve WP Supplier user if email or ID provided
-		if ( ! $assigned_user_id && $email ) {
-			$found_u = get_user_by( 'email', $email );
-			if ( $found_u ) {
-				$assigned_user_id = (int) $found_u->ID;
+		// A Supplier account can only be linked once it is connected to this listing (approved join
+		// request or accepted invite). Unlinked reps are display-only and get no access.
+		if ( $assigned_user_id > 0 && ! self::is_user_listing_admin( $listing_id, $assigned_user_id ) && ! TPD_Tool_Team_Connections::is_connected( $listing_id, $assigned_user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'That account is not connected to this listing yet. Invite them by email or approve their join request first.', 'tpd-tool' ) ) );
+		}
+		if ( $assigned_user_id > 0 ) {
+			$existing_team = get_post_meta( $listing_id, '_tpd_team_members', true );
+			foreach ( is_array( $existing_team ) ? $existing_team : array() as $tm ) {
+				if ( (int) ( $tm['user_id'] ?? 0 ) === $assigned_user_id ) {
+					wp_send_json_error( array( 'message' => __( 'That person is already a Team Member on this listing.', 'tpd-tool' ) ) );
+				}
 			}
 		}
 		if ( $assigned_user_id > 0 ) {
@@ -1619,6 +1626,8 @@ class TPD_Tool_Profile_Editor {
 		update_post_meta( $listing_id, '_tpd_team_members', $team );
 
 		if ( $removed_uid > 0 ) {
+			// Removing a linked member also ends their connection, so they lose access to the listing.
+			TPD_Tool_Team_Connections::disconnect( $listing_id, $removed_uid );
 			$admins = get_post_meta( $listing_id, '_tpd_listing_admins', true );
 			if ( is_array( $admins ) ) {
 				$admins = array_values( array_diff( array_map( 'intval', $admins ), array( $removed_uid ) ) );

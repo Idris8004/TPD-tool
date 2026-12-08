@@ -1,0 +1,108 @@
+<?php
+/**
+ * Listing team connections: only accounts connected to a listing (approved request or accepted
+ * invite) or linked by user ID on the team get access; a matching email alone does not.
+ */
+
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
+class TeamConnectionsTest extends LmsTestCase {
+
+	private $users    = array();
+	private $listings = array();
+
+	protected function tearDown(): void {
+		foreach ( $this->listings as $id ) {
+			wp_delete_post( $id, true );
+		}
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		foreach ( $this->users as $id ) {
+			wp_delete_user( $id );
+		}
+		parent::tearDown();
+	}
+
+	private function supplier() {
+		$email = 'tc_' . strtolower( wp_generate_password( 8, false, false ) ) . '@example.test';
+		$id    = wp_insert_user( array(
+			'user_login' => 'tc_' . wp_generate_password( 8, false, false ),
+			'user_email' => $email,
+			'user_pass'  => 'x',
+			'role'       => 'supplier',
+		) );
+		$this->users[] = $id;
+		return $id;
+	}
+
+	private function listing( $owner ) {
+		$id = wp_insert_post( array(
+			'post_type'   => 'supplier_listing',
+			'post_title'  => 'TC ' . wp_generate_password( 5, false, false ),
+			'post_status' => 'publish',
+			'post_author' => $owner,
+		) );
+		update_post_meta( $id, 'tpd_assigned_user', $owner );
+		update_post_meta( $id, '_tpd_listing_admins', array( $owner ) );
+		$this->listings[] = $id;
+		return $id;
+	}
+
+	private function entry( $user_id, $email, $status ) {
+		return array( 'key' => wp_generate_password( 8, false, false ), 'user_id' => $user_id, 'email' => $email, 'status' => $status, 'via' => 'invite', 'by' => 0, 'created' => current_time( 'mysql', true ) );
+	}
+
+	public function test_email_on_team_alone_grants_no_access() {
+		$owner = $this->supplier();
+		$other = $this->supplier();
+		$l     = $this->listing( $owner );
+		update_post_meta( $l, '_tpd_team_members', array( array( 'name' => 'X', 'email' => get_userdata( $other )->user_email, 'user_id' => 0 ) ) );
+		$this->assertTrue( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $owner ) );
+		$this->assertFalse( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $other ) );
+
+		update_post_meta( $l, '_tpd_team_members', array( array( 'name' => 'X', 'email' => '', 'user_id' => $other ) ) );
+		$this->assertTrue( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $other ), 'a user-ID-linked member keeps access' );
+	}
+
+	public function test_only_connected_status_grants_access() {
+		$owner = $this->supplier();
+		$req   = $this->supplier();
+		$inv   = $this->supplier();
+		$l     = $this->listing( $owner );
+		update_post_meta( $l, TPD_Tool_Team_Connections::META, array(
+			$this->entry( $req, get_userdata( $req )->user_email, 'requested' ),
+			$this->entry( $inv, get_userdata( $inv )->user_email, 'invited' ),
+		) );
+		$this->assertFalse( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $req ) );
+		$this->assertFalse( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $inv ) );
+		$this->assertSame( array(), TPD_Tool_Team_Connections::connected_users( $l ) );
+
+		$list              = TPD_Tool_Team_Connections::all( $l );
+		$list[0]['status'] = 'connected';
+		update_post_meta( $l, TPD_Tool_Team_Connections::META, $list );
+		$this->assertTrue( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $req ) );
+		$this->assertSame( array( $req ), wp_list_pluck( TPD_Tool_Team_Connections::connected_users( $l ), 'ID' ) );
+
+		TPD_Tool_Team_Connections::disconnect( $l, $req );
+		$this->assertFalse( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $req ) );
+		$this->assertSame( 'invited', TPD_Tool_Team_Connections::status_for( $l, $inv ) );
+	}
+
+	public function test_invite_sent_before_registration_is_found_by_email() {
+		$owner = $this->supplier();
+		$l     = $this->listing( $owner );
+		$email = 'later_' . strtolower( wp_generate_password( 6, false, false ) ) . '@example.test';
+		update_post_meta( $l, TPD_Tool_Team_Connections::META, array( $this->entry( 0, $email, 'invited' ) ) );
+
+		$new           = wp_insert_user( array( 'user_login' => 'tcl_' . wp_generate_password( 6, false, false ), 'user_email' => $email, 'user_pass' => 'x', 'role' => 'supplier' ) );
+		$this->users[] = $new;
+		$this->assertSame( 'invited', TPD_Tool_Team_Connections::status_for( $l, $new ) );
+		$this->assertFalse( TPD_Tool_Team_Connections::is_connected( $l, $new ) );
+
+		$mine = TPD_Tool_Team_Connections::for_user( $new );
+		$this->assertCount( 1, $mine );
+		$this->assertSame( $l, $mine[0]['listing_id'] );
+		$this->assertSame( array(), TPD_Tool_Team_Connections::for_user( $owner ) );
+	}
+}

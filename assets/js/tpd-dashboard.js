@@ -1920,6 +1920,86 @@
 			});
 		});
 
+		// 11b. Supplier Listing Plans: each listing has its own plan (Supplier Portal > Plans & Settings)
+		var lpRank = { basic: 0, standard: 1, premium: 2 };
+		function refreshListingPlanForm() {
+			var $form = $('#tpd-listing-plan-form');
+			if (!$form.length) return;
+			var $opt = $form.find('select[name="listing_id"] option:selected');
+			var curTier = ($opt.data('tier') || 'basic').toString().toLowerCase();
+			var curExp = $opt.data('expires') || '';
+			var isYearly = ($form.find('select[name="billing_type"]').val() || '').toLowerCase().indexOf('year') !== -1;
+			var $radio = $form.find('input[name="plan_slug"]:checked');
+			var selTier = ($radio.val() || '').toLowerCase();
+			var $btn = $form.find('#tpd-btn-listing-plan');
+
+			$form.find('.tpd-lp-current').html('Current plan: <strong>' + curTier.charAt(0).toUpperCase() + curTier.slice(1) + '</strong>' + (curTier !== 'basic' && curExp ? ' · until ' + $('<span>').text(curExp).html() : ''));
+
+			$form.find('.tpd-tier-option').each(function() {
+				var $o = $(this);
+				var t = ($o.data('tier') || '').toString().toLowerCase();
+				var $b = $o.find('.tpd-lp-badge');
+				var sel = (t === selTier);
+				$o.css({ 'border-color': sel ? '#236a7f' : '#e7e3db', 'background': sel ? '#f7f9fa' : '#fff' });
+				if (t === curTier) {
+					$b.text('Current Plan').css({ background: '#ecfdf5', color: '#059669' });
+				} else if (lpRank[t] < lpRank[curTier]) {
+					$b.text('Lower than current').css({ background: '#eeece4', color: '#6b7280' });
+				} else {
+					$b.text('Upgrade').css({ background: '#e8f0f3', color: '#236a7f' });
+				}
+			});
+
+			var off = { 'opacity': '0.75', 'cursor': 'not-allowed' };
+			var on = { 'opacity': '1', 'cursor': 'pointer' };
+			if (!selTier) {
+				$btn.prop('disabled', true).css(off).html('<i class="fa-solid fa-crown"></i> Choose a plan');
+				return;
+			}
+			if (lpRank[selTier] < lpRank[curTier]) {
+				$btn.prop('disabled', true).css(off).html('<i class="fa-solid fa-circle-info"></i> Contact TARC to lower this listing\'s plan');
+				return;
+			}
+			var $sel = $radio.closest('.tpd-tier-option');
+			var price = isYearly ? parseFloat($sel.data('yearly') || 0) : parseFloat($sel.data('monthly') || 0);
+			var priceTxt = '$' + price.toFixed(2) + (isYearly ? '/yr' : '/mo');
+			var name = $sel.data('name') || selTier;
+			var verb = (selTier === curTier) ? 'Renew ' : 'Upgrade to ';
+			$btn.prop('disabled', false).css(on).html('<i class="fa-solid fa-lock"></i> ' + verb + $('<span>').text(name).html() + ' (' + priceTxt + ') — Checkout');
+		}
+		$(document).on('change', '#tpd-listing-plan-form select, #tpd-listing-plan-form input[name="plan_slug"]', refreshListingPlanForm);
+		refreshListingPlanForm();
+
+		$(document).on('submit', '#tpd-listing-plan-form', function(e) {
+			e.preventDefault();
+			var $form = $(this);
+			var listingId = $form.find('select[name="listing_id"]').val();
+			var planSlug = ($form.find('input[name="plan_slug"]:checked').val() || '').toLowerCase();
+			if (!listingId || !planSlug) {
+				showToast('Choose a listing and a plan first.');
+				return;
+			}
+			if (typeof window.tpdOpenCheckoutModal !== 'function') {
+				showError('Checkout is not available right now. Please reload the page.');
+				return;
+			}
+			window.tpdOpenCheckoutModal('listing_plan', planSlug + ':' + listingId, $form.find('select[name="billing_type"]').val() || 'Month', ($form.find('select[name="gateway"]').val() || '').toLowerCase());
+		});
+
+		// "Upgrade" / "Renew plan" link in My Partner Listings opens the plan form for that listing
+		$(document).on('click', '.tpd-btn-listing-plan', function(e) {
+			e.preventDefault();
+			var id = String($(this).data('id'));
+			$('.tpd-tab-link[data-view="supp-settings"]').first().trigger('click');
+			var $form = $('#tpd-listing-plan-form');
+			$form.find('select[name="listing_id"]').val(id);
+			refreshListingPlanForm();
+			setTimeout(function() {
+				var card = document.getElementById('tpd-listing-plans-card');
+				if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}, 250);
+		});
+
 		// 12. User Password Update Form
 		$('#tpd-user-password-form').on('submit', function(e) {
 			e.preventDefault();
@@ -3303,6 +3383,95 @@
 				} else {
 					showError((res && res.data && res.data.message) ? res.data.message : 'Could not remove.');
 				}
+			});
+		});
+
+		// Listing Team Connections: join requests (supplier) and email invites (Listing Admin)
+		function tcPost(action, data, $status, onOk) {
+			data = $.extend({ action: 'tpd_team_' + action, nonce: (typeof tpd_data !== 'undefined' ? tpd_data.nonce : '') }, data);
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', data, function(res) {
+				var msg = (res && res.data && res.data.message) ? res.data.message : (res && res.success ? 'Done.' : 'Something went wrong.');
+				if ($status && $status.length) {
+					$status.css('color', res && res.success ? '#059669' : '#dc2626').text(msg);
+				} else if (res && res.success) {
+					showToast(msg);
+				} else {
+					showError(msg);
+				}
+				if (res && res.success && onOk) onOk(res.data || {});
+			}).fail(function() {
+				if ($status && $status.length) { $status.css('color', '#dc2626').text('Connection error. Please try again.'); } else { showError('Connection error. Please try again.'); }
+			});
+		}
+		var tcSearchTimer = null;
+		$(document).on('input', '#tpd-tc-search', function() {
+			var term = $.trim($(this).val() || '');
+			clearTimeout(tcSearchTimer);
+			if (term.length < 2) { $('#tpd-tc-results').empty(); return; }
+			tcSearchTimer = setTimeout(function() {
+				$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', { action: 'tpd_team_search_listings', term: term, nonce: (typeof tpd_data !== 'undefined' ? tpd_data.nonce : '') }, function(res) {
+					var $r = $('#tpd-tc-results').empty();
+					var rows = (res && res.success && res.data && res.data.results) ? res.data.results : [];
+					if (!rows.length) { $r.append($('<div>').css({ fontSize: '12.5px', color: '#6b7280' }).text('No listings found.')); return; }
+					var labels = { admin: 'You manage this listing', connected: 'On the team', requested: 'Request sent', invited: 'Invited: accept above' };
+					rows.forEach(function(row) {
+						var $row = $('<div class="tpd-tc-row">').css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', border: '1px solid #e7e3db', borderRadius: '8px', padding: '6px 12px', marginBottom: '6px', background: '#fff' });
+						$row.append($('<span>').css('fontSize', '13px').append($('<strong>').text(row.title)).append(document.createTextNode(' · ' + row.location)));
+						if (row.state) {
+							$row.append($('<span>').css({ fontSize: '12px', color: '#6b7280', fontWeight: 600 }).text(labels[row.state] || row.state));
+						} else {
+							$row.append($('<button type="button" class="tpd-btn tpd-btn-xs tpd-tc-request">').attr('data-listing-id', row.id).css({ background: '#236a7f', color: '#fff' }).text('Request to join'));
+						}
+						$r.append($row);
+					});
+				});
+			}, 300);
+		});
+		$(document).on('click', '.tpd-tc-request', function() {
+			var $b = $(this).prop('disabled', true);
+			tcPost('request_join', { listing_id: $b.data('listing-id') }, $('#tpd-tc-join-status'), function() {
+				$b.replaceWith($('<span>').css({ fontSize: '12px', color: '#6b7280', fontWeight: 600 }).text('Request sent'));
+				setTimeout(function() { window.location.reload(); }, 900);
+			});
+			setTimeout(function() { $b.prop('disabled', false); }, 1500);
+		});
+		$(document).on('click', '.tpd-tc-cancel-request', function() {
+			var $b = $(this);
+			tcPost('cancel_request', { listing_id: $b.data('listing-id') }, $('#tpd-tc-join-status'), function() { $b.closest('.tpd-tc-row').remove(); });
+		});
+		$(document).on('click', '.tpd-tc-respond-invite', function() {
+			var $b = $(this);
+			tcPost('respond_invite', { listing_id: $b.data('listing-id'), accept: $b.data('accept') }, $('#tpd-tc-join-status'), function(d) {
+				$b.closest('.tpd-tc-row').remove();
+				if (d.reload) setTimeout(function() { window.location.reload(); }, 900);
+			});
+		});
+		function tcListingId() { return $('#tpd-team-connections').data('listing-id'); }
+		$(document).on('click', '#tpd-tc-invite-btn', function() {
+			var email = $.trim($('#tpd-tc-invite-email').val() || '');
+			if (!email) { $('#tpd-tc-status').css('color', '#dc2626').text('Enter an email address.'); return; }
+			var $b = $(this).prop('disabled', true);
+			tcPost('invite', { listing_id: tcListingId(), email: email }, $('#tpd-tc-status'), function() {
+				$('#tpd-tc-invite-email').val('');
+				setTimeout(function() { window.location.reload(); }, 1400);
+			});
+			setTimeout(function() { $b.prop('disabled', false); }, 1500);
+		});
+		$(document).on('click', '.tpd-tc-respond-request', function() {
+			var $b = $(this);
+			tcPost('respond_request', { listing_id: tcListingId(), user_id: $b.data('user-id'), approve: $b.data('approve') }, $('#tpd-tc-status'), function() {
+				setTimeout(function() { window.location.reload(); }, 900);
+			});
+		});
+		$(document).on('click', '.tpd-tc-cancel-invite', function() {
+			var $b = $(this);
+			tcPost('cancel_invite', { listing_id: tcListingId(), key: $b.data('key') }, $('#tpd-tc-status'), function() { $b.closest('.tpd-tc-row').remove(); });
+		});
+		$(document).on('click', '.tpd-tc-disconnect', function() {
+			if (!window.confirm('Disconnect this person from the listing? They lose access to it.')) return;
+			var $b = $(this);
+			tcPost('disconnect', { listing_id: tcListingId(), user_id: $b.data('user-id') }, $('#tpd-tc-status'), function() {
+				setTimeout(function() { window.location.reload(); }, 700);
 			});
 		});
 

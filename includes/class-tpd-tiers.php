@@ -302,9 +302,10 @@ class TPD_Tool_Tiers {
 			delete_user_meta( $user_id, 'tpd_plan_expired_notice_sent' );
 		}
 
-		// Also sync tier to linked CPT post
+		// Also sync tier to the linked advisor profile post. Supplier listings have their own
+		// plans (TPD_Tool_Listing_Plans) and are never changed by a user's plan.
 		$linked = get_posts( array(
-			'post_type'      => array( 'travel_advisor', 'supplier_listing' ),
+			'post_type'      => 'travel_advisor',
 			'posts_per_page' => 1,
 			'meta_key'       => 'tpd_assigned_user',
 			'meta_value'     => $user_id,
@@ -356,8 +357,13 @@ class TPD_Tool_Tiers {
 		if ( user_can( $user_id, 'manage_options' ) ) {
 			return true;
 		}
-		$tier = self::get_user_tier( $user_id );
-		return ( 'basic' !== $tier && 'free' !== $tier );
+		// Supplier accounts have no plan: they count as enhanced when they own a paid listing.
+		foreach ( TPD_Tool_Listing_Plans::owned_listing_ids( $user_id ) as $listing_id ) {
+			if ( self::is_listing_enhanced( $listing_id ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -373,26 +379,14 @@ class TPD_Tool_Tiers {
 	 */
 	public static function get_listing_tier( $listing_id ) {
 		$post = get_post( $listing_id );
-		if ( ! $post ) {
+		if ( ! $post || 'supplier_listing' !== $post->post_type ) {
 			return 'basic';
 		}
-		$post_tier = sanitize_key( (string) get_post_meta( $listing_id, '_tpd_listing_tier', true ) );
-		if ( empty( $post_tier ) ) {
-			$post_tier = sanitize_key( (string) get_post_meta( $listing_id, 'tpd_user_tier', true ) );
+		// Each listing has its own plan; an expired plan falls back to Basic right away.
+		if ( TPD_Tool_Listing_Plans::maybe_expire( $listing_id ) ) {
+			return 'basic';
 		}
-		if ( 'free' === $post_tier ) {
-			$post_tier = 'basic';
-		} elseif ( 'paid' === $post_tier ) {
-			$post_tier = 'standard';
-		}
-		if ( in_array( $post_tier, array( 'basic', 'standard', 'premium' ), true ) ) {
-			return $post_tier;
-		}
-		$user_id = (int) get_post_meta( $listing_id, 'tpd_assigned_user', true );
-		if ( ! $user_id ) {
-			$user_id = (int) $post->post_author;
-		}
-		return self::get_user_tier( $user_id );
+		return TPD_Tool_Listing_Plans::stored_tier( $listing_id );
 	}
 
 	/**
@@ -475,7 +469,8 @@ class TPD_Tool_Tiers {
 	 * Exact Supplier Listing Permissions & Numeric Caps by Listing Tier (Client Spec Section 5)
 	 */
 	public static function get_supplier_listing_limits( $listing_id = 0, $user_id = null ) {
-		$tier = $listing_id ? self::get_listing_tier( $listing_id ) : self::get_user_tier( $user_id );
+		// A listing that doesn't exist yet starts on Basic.
+		$tier = $listing_id ? self::get_listing_tier( $listing_id ) : 'basic';
 		if ( 'premium' === $tier ) {
 			return array(
 				'tier'                  => 'premium',
