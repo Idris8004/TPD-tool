@@ -89,6 +89,32 @@ class TeamConnectionsTest extends LmsTestCase {
 		$this->assertSame( 'invited', TPD_Tool_Team_Connections::status_for( $l, $inv ) );
 	}
 
+	public function test_team_listings_show_admin_and_member_roles_but_not_pending_or_owned() {
+		$owner   = $this->supplier();
+		$admin   = $this->supplier();
+		$member  = $this->supplier();
+		$pending = $this->supplier();
+		$l       = $this->listing( $owner );
+		update_post_meta( $l, '_tpd_listing_admins', array( $owner, $admin ) );
+		update_post_meta( $l, TPD_Tool_Team_Connections::META, array(
+			$this->entry( $admin, get_userdata( $admin )->user_email, 'connected' ),
+			$this->entry( $member, get_userdata( $member )->user_email, 'connected' ),
+			$this->entry( $pending, get_userdata( $pending )->user_email, 'invited' ),
+		) );
+
+		$a = TPD_Tool_Team_Connections::team_listings( $admin );
+		$this->assertCount( 1, $a );
+		$this->assertSame( array( $l, 'admin' ), array( $a[0]['id'], $a[0]['role'] ) );
+		$m = TPD_Tool_Team_Connections::team_listings( $member );
+		$this->assertSame( 'member', $m[0]['role'] );
+		$this->assertSame( array(), TPD_Tool_Team_Connections::team_listings( $pending ) );
+		$this->assertSame( array(), TPD_Tool_Team_Connections::team_listings( $owner ), 'owned listings are not team listings' );
+
+		// A linked Team Member who is also connected shows once.
+		update_post_meta( $l, '_tpd_team_members', array( array( 'name' => 'M', 'email' => '', 'user_id' => $member ) ) );
+		$this->assertCount( 1, TPD_Tool_Team_Connections::team_listings( $member ) );
+	}
+
 	public function test_invite_sent_before_registration_is_found_by_email() {
 		$owner = $this->supplier();
 		$l     = $this->listing( $owner );
