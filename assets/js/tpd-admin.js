@@ -200,9 +200,23 @@
 								'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Certifications (CLIA / IATA):</strong><br>' + ((d.clia_num || '—') + ' / ' + (d.iata_num || '—')) + '</div>';
 						}
 
-						html += '<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Membership Plan:</strong><br><span style="text-transform:uppercase; font-weight:800; color:#236a7f;">' + (d.tier || 'basic') + '</span> (' + (d.status || 'active') + ')</div>' +
+						html += (isSupplier ? '' : '<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Membership Plan:</strong><br><span style="text-transform:uppercase; font-weight:800; color:#236a7f;">' + (d.tier || 'basic') + '</span> (' + (d.status || 'active') + ')</div>') +
 							'<div style="background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db;"><strong>Registered Date:</strong><br>' + (d.registered || '—') + '</div>' +
 						'</div>';
+						if (isSupplier) {
+							// Supplier accounts have no plan of their own: show their listings (owned and team).
+							var escH = function (s) { return $('<div>').text(s == null ? '' : String(s)).html(); };
+							var roleLabel = { owner: 'Owner', admin: 'Team admin', member: 'Team member' };
+							var rows = (d.listings || []).map(function (l) {
+								return '<tr><td style="padding:6px 8px;">' + escH(l.title) + ' <span style="color:#9ca3af;">#' + l.id + '</span></td>' +
+									'<td style="padding:6px 8px;">' + escH(roleLabel[l.role] || l.role) + '</td>' +
+									'<td style="padding:6px 8px; text-transform:uppercase; font-weight:700; color:#236a7f;">' + escH(l.tier) + '</td>' +
+									'<td style="padding:6px 8px;">' + escH(l.expires || '—') + '</td></tr>';
+							}).join('');
+							html += '<div style="margin-top:14px; background:#f3f4ee; padding:12px; border-radius:8px; border:1px solid #e7e3db; font-size:13.5px;"><strong>Listings (' + (d.status || 'active') + ' account)</strong>' +
+								(rows ? '<table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:13px;"><thead><tr style="text-align:left; color:#6b7280;"><th style="padding:6px 8px;">Listing</th><th style="padding:6px 8px;">Role</th><th style="padding:6px 8px;">Plan</th><th style="padding:6px 8px;">Plan ends</th></tr></thead><tbody>' + rows + '</tbody></table>'
+									: '<p style="margin:6px 0 0; color:#6b7280;">Not linked to any listing yet.</p>') + '</div>';
+						}
 
 						if (d.post_id) {
 							html += '<div style="margin-top:16px; padding-top:12px; border-top:1px solid #e7e3db; display:flex; justify-content:space-between; align-items:center;">' +
