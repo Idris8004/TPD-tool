@@ -21,7 +21,7 @@ $pers_sales    = ! empty( $form_cfg['personal_sales_options'] ) ? $form_cfg['per
 $ag_sales      = ! empty( $form_cfg['agency_sales_options'] ) ? $form_cfg['agency_sales_options'] : array( '$0-$250,000', '$250,000-$500,000', '$500,000-$1M', '$1M-$3M', '$3M-$5M', '$5M-$10M', '$10M-$15M', '$15M-$20M', '$20M+' );
 $consort_opts  = ! empty( $form_cfg['consortia_options'] ) ? (array) $form_cfg['consortia_options'] : TPD_Tool_Settings::get_default_consortia_options();
 $host_opts     = ! empty( $form_cfg['host_agency_options'] ) ? (array) $form_cfg['host_agency_options'] : TPD_Tool_Settings::get_default_host_agency_options();
-$franch_opts   = ! empty( $form_cfg['franchise_options'] ) ? (array) $form_cfg['franchise_options'] : TPD_Tool_Settings::get_default_host_agency_options();
+$franch_opts   = ! empty( $form_cfg['franchise_options'] ) ? (array) $form_cfg['franchise_options'] : TPD_Tool_Settings::get_default_franchise_options();
 foreach ( array( 'roles_opts', 'struct_opts', 'consort_opts', 'host_opts', 'franch_opts' ) as $opt_var ) {
 	if ( ! in_array( 'Other', $$opt_var, true ) ) {
 		${$opt_var}[] = 'Other';
