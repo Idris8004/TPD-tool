@@ -2210,15 +2210,23 @@ $news_posts = get_posts( array(
 							<?php endforeach; ?>
 						</div>
 
+						<?php
+						$adv_pay_cfg    = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_payment_settings() : array();
+						$paypal_enabled = ! empty( $adv_pay_cfg['paypal_enabled'] );
+						?>
 						<div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
 							<select name="billing_type" class="tpd-select" style="max-width:200px;">
 								<option value="Month"><?php esc_html_e( 'Monthly Billing', 'tpd-tool' ); ?></option>
 								<option value="Year"><?php esc_html_e( 'Annual Billing', 'tpd-tool' ); ?></option>
 							</select>
-							<select name="gateway" class="tpd-select" style="max-width:220px;">
-								<option value="Stripe"><?php esc_html_e( 'Credit Card (Stripe)', 'tpd-tool' ); ?></option>
-								<option value="PayPal"><?php esc_html_e( 'PayPal Checkout', 'tpd-tool' ); ?></option>
-							</select>
+							<?php if ( $paypal_enabled ) : ?>
+								<select name="gateway" class="tpd-select" style="max-width:220px;">
+									<option value="Stripe"><?php esc_html_e( 'Credit Card (Stripe)', 'tpd-tool' ); ?></option>
+									<option value="PayPal"><?php esc_html_e( 'PayPal Checkout', 'tpd-tool' ); ?></option>
+								</select>
+							<?php else : ?>
+								<input type="hidden" name="gateway" value="Stripe">
+							<?php endif; ?>
 							<button type="submit" class="tpd-btn tpd-btn-darkblue" id="tpd-btn-upgrade-plan" disabled style="opacity:0.75; cursor:not-allowed;">
 								<i class="fa-solid fa-circle-check"></i> <?php esc_html_e( 'Current Active Plan', 'tpd-tool' ); ?>
 							</button>

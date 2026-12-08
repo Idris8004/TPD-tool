@@ -1853,15 +1853,23 @@ $all_directory_listings = get_posts( array(
 									</label>
 								<?php endforeach; ?>
 							</div>
+							<?php
+							$sup_pay_cfg        = class_exists( 'TPD_Tool_Settings' ) ? TPD_Tool_Settings::get_payment_settings() : array();
+							$sup_paypal_enabled = ! empty( $sup_pay_cfg['paypal_enabled'] );
+							?>
 							<div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
 								<select name="billing_type" class="tpd-select" style="max-width:200px;">
 									<option value="Month"><?php esc_html_e( 'Monthly (1 month)', 'tpd-tool' ); ?></option>
 									<option value="Year"><?php esc_html_e( 'Annual (1 year)', 'tpd-tool' ); ?></option>
 								</select>
-								<select name="gateway" class="tpd-select" style="max-width:220px;">
-									<option value="Stripe"><?php esc_html_e( 'Credit Card (Stripe)', 'tpd-tool' ); ?></option>
-									<option value="PayPal"><?php esc_html_e( 'PayPal Checkout', 'tpd-tool' ); ?></option>
-								</select>
+								<?php if ( $sup_paypal_enabled ) : ?>
+									<select name="gateway" class="tpd-select" style="max-width:220px;">
+										<option value="Stripe"><?php esc_html_e( 'Credit Card (Stripe)', 'tpd-tool' ); ?></option>
+										<option value="PayPal"><?php esc_html_e( 'PayPal Checkout', 'tpd-tool' ); ?></option>
+									</select>
+								<?php else : ?>
+									<input type="hidden" name="gateway" value="Stripe">
+								<?php endif; ?>
 								<button type="submit" class="tpd-btn tpd-btn-darkblue" id="tpd-btn-listing-plan" disabled style="opacity:0.75; cursor:not-allowed;">
 									<i class="fa-solid fa-crown"></i> <?php esc_html_e( 'Choose a plan', 'tpd-tool' ); ?>
 								</button>

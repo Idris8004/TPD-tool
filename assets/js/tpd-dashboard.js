@@ -1949,7 +1949,7 @@
 			var currentTier = ($form.data('current-tier') || 'basic').toLowerCase();
 			var planSlug = ($form.find('input[name="plan_slug"]:checked').val() || 'basic').toLowerCase();
 			var billingType = $form.find('select[name="billing_type"]').val() || 'Month';
-			var prefGateway = ($form.find('select[name="gateway"]').val() || '').toLowerCase();
+			var prefGateway = ($form.find('[name="gateway"]').val() || 'stripe').toLowerCase();
 
 			if (planSlug === currentTier) {
 				showToast('You are already active on the ' + planSlug.toUpperCase() + ' plan.');
@@ -2050,7 +2050,7 @@
 				showError('Checkout is not available right now. Please reload the page.');
 				return;
 			}
-			window.tpdOpenCheckoutModal('listing_plan', planSlug + ':' + listingId, $form.find('select[name="billing_type"]').val() || 'Month', ($form.find('select[name="gateway"]').val() || '').toLowerCase());
+			window.tpdOpenCheckoutModal('listing_plan', planSlug + ':' + listingId, $form.find('select[name="billing_type"]').val() || 'Month', ($form.find('[name="gateway"]').val() || 'stripe').toLowerCase());
 		});
 
 		// "Upgrade" / "Renew plan" link in My Partner Listings opens the plan form for that listing
