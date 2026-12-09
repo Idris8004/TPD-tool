@@ -115,6 +115,37 @@ class TeamConnectionsTest extends LmsTestCase {
 		$this->assertCount( 1, TPD_Tool_Team_Connections::team_listings( $member ) );
 	}
 
+	public function test_admin_rights_can_be_granted_and_removed_for_team_members_only() {
+		$owner  = $this->supplier();
+		$member = $this->supplier();
+		$other  = $this->supplier();
+		$l      = $this->listing( $owner );
+		update_post_meta( $l, TPD_Tool_Team_Connections::META, array( $this->entry( $member, get_userdata( $member )->user_email, 'connected' ) ) );
+		update_post_meta( $l, '_tpd_team_members', array( array( 'name' => 'M', 'email' => '', 'user_id' => $member, 'is_admin' => 0 ) ) );
+
+		$this->assertFalse( TPD_Tool_Profile_Editor::is_user_listing_admin( $l, $member ), 'a team member is not an admin by default' );
+		$this->assertTrue( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $member ) );
+
+		$this->assertTrue( TPD_Tool_Profile_Editor::set_listing_admin( $l, $member, true ) );
+		$this->assertTrue( TPD_Tool_Profile_Editor::is_user_listing_admin( $l, $member ) );
+		$this->assertSame( 1, get_post_meta( $l, '_tpd_team_members', true )[0]['is_admin'] );
+		$this->assertSame( 'admin', TPD_Tool_Team_Connections::team_listings( $member )[0]['role'] );
+
+		$this->assertTrue( TPD_Tool_Profile_Editor::set_listing_admin( $l, $member, false ) );
+		$this->assertFalse( TPD_Tool_Profile_Editor::is_user_listing_admin( $l, $member ) );
+		$this->assertTrue( TPD_Tool_Profile_Editor::can_user_access_listing( $l, $member ), 'removing admin keeps them on the team' );
+		$this->assertSame( 0, get_post_meta( $l, '_tpd_team_members', true )[0]['is_admin'] );
+
+		$this->assertWPError( TPD_Tool_Profile_Editor::set_listing_admin( $l, $other, true ), 'an account not on the team cannot be made admin' );
+		$this->assertFalse( TPD_Tool_Profile_Editor::is_user_listing_admin( $l, $other ) );
+		$this->assertWPError( TPD_Tool_Profile_Editor::set_listing_admin( $l, $owner, false ), 'the owner keeps admin rights' );
+		$this->assertTrue( TPD_Tool_Profile_Editor::is_user_listing_admin( $l, $owner ) );
+	}
+
+	private function assertWPError( $v, $msg = '' ) {
+		$this->assertTrue( is_wp_error( $v ), $msg );
+	}
+
 	public function test_invite_sent_before_registration_is_found_by_email() {
 		$owner = $this->supplier();
 		$l     = $this->listing( $owner );
