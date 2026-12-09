@@ -63,6 +63,12 @@ class TPD_LMS_Admin {
 		'credit_adjust',
 	);
 
+	/** Slide narration: accepted file extensions (uploads, drag-and-drop and browser recordings). */
+	const NARRATION_TYPES = array( 'aac', 'mp3', 'ogg', 'oga', 'wav', 'm4a', 'webm' );
+
+	/** Largest slide narration file, in bytes. */
+	const NARRATION_MAX_BYTES = 104857600; // 100 MB
+
 	/** Largest question file accepted for import, in bytes. */
 	const IMPORT_MAX_BYTES = 5242880;
 
@@ -462,14 +468,19 @@ class TPD_LMS_Admin {
 	 */
 	private static function action_media_upload() {
 		if ( empty( $_FILES['file'] ) || ! current_user_can( 'upload_files' ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- checked in dispatch().
-			return new WP_Error( 'no_file', __( 'No recording was received. Try again.', 'tpd-tool' ) );
+			return new WP_Error( 'no_file', __( 'No audio file was received. Try again.', 'tpd-tool' ) );
 		}
 		$file = $_FILES['file']; // phpcs:ignore WordPress.Security.NonceVerification
-		if ( (int) $file['size'] > 50 * MB_IN_BYTES ) {
-			return new WP_Error( 'too_big', __( 'That recording is larger than 50 MB. Record shorter parts.', 'tpd-tool' ) );
+		if ( ! empty( $file['error'] ) ) {
+			return new WP_Error( 'upload_error', __( 'The audio file did not upload completely. Try again.', 'tpd-tool' ) );
 		}
-		if ( 0 !== strpos( (string) $file['type'], 'audio/' ) && 0 !== strpos( (string) $file['type'], 'video/webm' ) ) {
-			return new WP_Error( 'bad_type', __( 'Only audio recordings can be uploaded here.', 'tpd-tool' ) );
+		if ( (int) $file['size'] > self::NARRATION_MAX_BYTES ) {
+			return new WP_Error( 'too_big', __( 'That audio file is larger than 100 MB.', 'tpd-tool' ) );
+		}
+		// Judge by file extension: browsers report audio types inconsistently (or not at all) for .m4a / .aac.
+		$ext = strtolower( pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
+		if ( ! in_array( $ext, self::NARRATION_TYPES, true ) ) {
+			return new WP_Error( 'bad_type', __( 'Accepted audio types: .aac, .mp3, .ogg, .wav, .m4a.', 'tpd-tool' ) );
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';

@@ -399,8 +399,8 @@
 		var slide = deck.p.slides[n - 1] || {};
 		var $audio = $d.find('[data-deck-audio]');
 		if (slide.audio) {
-			$audio.prop('hidden', false).html('<i class="fa-solid fa-volume-high" aria-hidden="true"></i><audio controls autoplay preload="auto" src="' + esc(slide.audio) + '"></audio>' +
-				(slideReady(n) ? '' : '<span class="tpd-lms-deck-listen" data-deck-listen>Listen for ' + LISTEN_SECONDS + 's to continue</span>'));
+			// The listening rule applies, but no countdown is shown.
+			$audio.prop('hidden', false).html('<i class="fa-solid fa-volume-high" aria-hidden="true"></i><audio controls autoplay preload="auto" src="' + esc(slide.audio) + '"></audio>');
 			if (!slideReady(n)) trackListening($audio.find('audio')[0], n);
 			if (deck.p.auto_advance) {
 				$audio.find('audio').on('ended', function () { if (deck && deck.n === n && n < deck.total) showSlide(n + 1); });
@@ -420,7 +420,6 @@
 			if (deck !== d || d.heard[n]) return;
 			d.heard[n] = true;
 			d.seen[n] = true;
-			$player.find('[data-deck-listen]').remove();
 			if (d.n === n) updateDeckGate();
 		}
 		audio.addEventListener('timeupdate', function () {
@@ -429,7 +428,6 @@
 			last = t;
 			var need = Math.min(LISTEN_SECONDS, isFinite(audio.duration) && audio.duration > 0 ? audio.duration - 0.25 : LISTEN_SECONDS);
 			if (heard >= need) return done();
-			if (deck === d && d.n === n) $player.find('[data-deck-listen]').text('Keep listening: ' + Math.ceil(need - heard) + 's');
 		});
 		audio.addEventListener('seeking', function () { last = audio.currentTime; });
 		// Reaching the end only counts when it was actually played (not skipped to).
