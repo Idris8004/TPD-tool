@@ -85,10 +85,17 @@ $q_supp    = isset( $_GET['supplier'] ) ? sanitize_text_field( wp_unslash( $_GET
 $q_search  = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 
 $dir_id = wp_unique_id( 'tpd-dir-' );
+
+// Track active URL search query terms (supports both exact dropdown matches and partial typed Hero Search Bar terms).
+$has_url_search = ( '' !== $q_country || '' !== $q_loc || '' !== $q_dest || '' !== $q_style || '' !== $q_supp || '' !== $q_search );
 ?>
 <div id="<?php echo esc_attr( $dir_id ); ?>"
      class="tpd-dir-root"
      data-per-page="<?php echo esc_attr( $per_page ); ?>"
+     data-url-country="<?php echo esc_attr( strtolower( $q_country ) ); ?>"
+     data-url-dest="<?php echo esc_attr( strtolower( $q_dest ) ); ?>"
+     data-url-style="<?php echo esc_attr( strtolower( $q_style ) ); ?>"
+     data-url-supp="<?php echo esc_attr( strtolower( $q_supp ) ); ?>"
      style="--tpd-dir-accent: <?php echo esc_attr( $accent_color ); ?>;">
 
 	<style>
@@ -136,6 +143,42 @@ $dir_id = wp_unique_id( 'tpd-dir-' );
 			font-size: 12.5px;
 			font-family: inherit;
 			color: #374151;
+		}
+		.tpd-dir-active-search {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px;
+			margin-bottom: 16px;
+			padding: 10px 14px;
+			background: #f0f9fa;
+			border: 1px solid #cce3e6;
+			border-radius: 8px;
+			font-size: 12.5px;
+			color: #1f2937;
+		}
+		.tpd-dir-active-chip {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			background: #ffffff;
+			border: 1px solid #cce3e6;
+			border-radius: 999px;
+			padding: 3px 10px;
+			font-size: 12px;
+			color: #00808d;
+			font-weight: 600;
+		}
+		.tpd-dir-clear-url {
+			margin-left: auto;
+			background: transparent;
+			border: none;
+			color: var(--tpd-dir-accent);
+			font-weight: 700;
+			font-size: 12px;
+			cursor: pointer;
+			text-decoration: underline;
+			font-family: inherit;
 		}
 		.tpd-dir-layout {
 			display: grid;
@@ -317,6 +360,30 @@ $dir_id = wp_unique_id( 'tpd-dir-' );
 		<?php endif; ?>
 
 		<div class="tpd-dir-results-col">
+			<?php if ( $has_url_search ) : ?>
+				<div class="tpd-dir-active-search" data-dir-url-banner>
+					<span style="font-weight:600;color:#475569;"><?php esc_html_e( 'Active Search:', 'tpd-tool' ); ?></span>
+					<?php if ( '' !== $q_loc ) : ?>
+						<span class="tpd-dir-active-chip"><?php esc_html_e( 'Location:', 'tpd-tool' ); ?> &ldquo;<?php echo esc_html( $q_loc ); ?>&rdquo;</span>
+					<?php endif; ?>
+					<?php if ( '' !== $q_style ) : ?>
+						<span class="tpd-dir-active-chip"><?php esc_html_e( 'Style:', 'tpd-tool' ); ?> &ldquo;<?php echo esc_html( $q_style ); ?>&rdquo;</span>
+					<?php endif; ?>
+					<?php if ( '' !== $q_dest ) : ?>
+						<span class="tpd-dir-active-chip"><?php esc_html_e( 'Destination:', 'tpd-tool' ); ?> &ldquo;<?php echo esc_html( $q_dest ); ?>&rdquo;</span>
+					<?php endif; ?>
+					<?php if ( '' !== $q_country ) : ?>
+						<span class="tpd-dir-active-chip"><?php esc_html_e( 'Country:', 'tpd-tool' ); ?> &ldquo;<?php echo esc_html( $q_country ); ?>&rdquo;</span>
+					<?php endif; ?>
+					<?php if ( '' !== $q_supp ) : ?>
+						<span class="tpd-dir-active-chip"><?php esc_html_e( 'Supplier:', 'tpd-tool' ); ?> &ldquo;<?php echo esc_html( $q_supp ); ?>&rdquo;</span>
+					<?php endif; ?>
+					<?php if ( '' !== $q_search ) : ?>
+						<span class="tpd-dir-active-chip"><?php esc_html_e( 'Keyword:', 'tpd-tool' ); ?> &ldquo;<?php echo esc_html( $q_search ); ?>&rdquo;</span>
+					<?php endif; ?>
+					<button type="button" class="tpd-dir-clear-url" data-dir-clear-url><?php esc_html_e( 'Clear Search', 'tpd-tool' ); ?></button>
+				</div>
+			<?php endif; ?>
 			<div class="tpd-dir-cards-list" data-dir-list>
 				<?php
 				foreach ( $advisor_posts as $ap ) {
@@ -359,10 +426,26 @@ $dir_id = wp_unique_id( 'tpd-dir-' );
 		var lmWrap   = root.querySelector('[data-dir-loadmore-wrap]');
 		var lmBtn    = root.querySelector('[data-dir-loadmore]');
 		var sortEl   = root.querySelector('[data-dir-sort]');
+		var urlBanner = root.querySelector('[data-dir-url-banner]');
+		var urlFilters = {
+			country: String(root.getAttribute('data-url-country') || '').trim().toLowerCase(),
+			dest:    String(root.getAttribute('data-url-dest') || '').trim().toLowerCase(),
+			style:   String(root.getAttribute('data-url-style') || '').trim().toLowerCase(),
+			supp:    String(root.getAttribute('data-url-supp') || '').trim().toLowerCase()
+		};
 
 		function val(sel) {
 			var el = root.querySelector('[data-filter="' + sel + '"]');
 			return el ? String(el.value || '').trim().toLowerCase() : '';
+		}
+
+		function matchesAnyWord(haystack, needle) {
+			if (!needle) return true;
+			haystack = String(haystack || '').toLowerCase();
+			if (haystack.indexOf(needle) !== -1) return true;
+			var parts = needle.split(/\s+/).filter(Boolean);
+			if (parts.length <= 1) return false;
+			return parts.every(function(w) { return haystack.indexOf(w) !== -1; });
 		}
 
 		function applySort() {
@@ -397,11 +480,11 @@ $dir_id = wp_unique_id( 'tpd-dir-' );
 			if (!listEl) return;
 			applySort();
 
-			var fCountry = val('country');
+			var fCountry = val('country') || urlFilters.country;
 			var fLoc     = val('loc');
-			var fDest    = val('dest');
-			var fStyle   = val('style');
-			var fSupp    = val('supp');
+			var fDest    = val('dest') || urlFilters.dest;
+			var fStyle   = val('style') || urlFilters.style;
+			var fSupp    = val('supp') || urlFilters.supp;
 			var fRating  = parseFloat(val('rating') || '0');
 			var fName    = val('name');
 
@@ -410,15 +493,15 @@ $dir_id = wp_unique_id( 'tpd-dir-' );
 
 			cards.forEach(function(card) {
 				var ok = true;
-				if (fCountry && (card.getAttribute('data-country') || '').indexOf(fCountry) === -1) ok = false;
-				if (ok && fLoc && (card.getAttribute('data-loc') || '').indexOf(fLoc) === -1) ok = false;
-				if (ok && fDest && (card.getAttribute('data-dest') || '').indexOf(fDest) === -1) ok = false;
-				if (ok && fStyle && (card.getAttribute('data-style') || '').indexOf(fStyle) === -1) ok = false;
-				if (ok && fSupp && (card.getAttribute('data-supp') || '').indexOf(fSupp) === -1) ok = false;
+				if (fCountry && !matchesAnyWord(card.getAttribute('data-country'), fCountry)) ok = false;
+				if (ok && fLoc && !matchesAnyWord(card.getAttribute('data-loc'), fLoc)) ok = false;
+				if (ok && fDest && !matchesAnyWord(card.getAttribute('data-dest'), fDest)) ok = false;
+				if (ok && fStyle && !matchesAnyWord(card.getAttribute('data-style'), fStyle)) ok = false;
+				if (ok && fSupp && !matchesAnyWord(card.getAttribute('data-supp'), fSupp)) ok = false;
 				if (ok && fRating > 0 && parseFloat(card.getAttribute('data-rating') || '0') < fRating) ok = false;
 				if (ok && fName) {
 					var hay = (card.getAttribute('data-name') || '') + ' ' + (card.textContent || '').toLowerCase();
-					if (hay.indexOf(fName) === -1) ok = false;
+					if (!matchesAnyWord(hay, fName)) ok = false;
 				}
 				if (ok) {
 					matched.push(card);
@@ -436,7 +519,14 @@ $dir_id = wp_unique_id( 'tpd-dir-' );
 		}
 
 		root.querySelectorAll('[data-filter]').forEach(function(el) {
-			el.addEventListener('change', function() { visibleLimit = perPage; filterAndPaginate(); });
+			el.addEventListener('change', function() {
+				var fk = el.getAttribute('data-filter');
+				if (fk && Object.prototype.hasOwnProperty.call(urlFilters, fk)) {
+					urlFilters[fk] = '';
+				}
+				visibleLimit = perPage;
+				filterAndPaginate();
+			});
 			if (el.tagName === 'INPUT') {
 				el.addEventListener('input', function() { visibleLimit = perPage; filterAndPaginate(); });
 			}
@@ -450,14 +540,22 @@ $dir_id = wp_unique_id( 'tpd-dir-' );
 			applyBtn.addEventListener('click', function() { visibleLimit = perPage; filterAndPaginate(); });
 		}
 
+		function resetAllFilters() {
+			root.querySelectorAll('[data-filter]').forEach(function(el) { el.value = ''; });
+			urlFilters = { country: '', dest: '', style: '', supp: '' };
+			if (urlBanner) urlBanner.style.display = 'none';
+			if (sortEl) sortEl.value = 'featured';
+			visibleLimit = perPage;
+			filterAndPaginate();
+		}
+
 		var resetBtn = root.querySelector('[data-dir-reset]');
 		if (resetBtn) {
-			resetBtn.addEventListener('click', function() {
-				root.querySelectorAll('[data-filter]').forEach(function(el) { el.value = ''; });
-				if (sortEl) sortEl.value = 'featured';
-				visibleLimit = perPage;
-				filterAndPaginate();
-			});
+			resetBtn.addEventListener('click', resetAllFilters);
+		}
+		var clearUrlBtn = root.querySelector('[data-dir-clear-url]');
+		if (clearUrlBtn) {
+			clearUrlBtn.addEventListener('click', resetAllFilters);
 		}
 
 		if (lmBtn) {

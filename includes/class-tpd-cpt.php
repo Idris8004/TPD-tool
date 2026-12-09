@@ -85,6 +85,7 @@ class TPD_Tool_CPT {
 				'tpd_portfolio_highlights'  => array( 'label' => 'Portfolio Highlights', 'type' => 'textarea', 'meta_key' => 'tpd_portfolio_highlights' ),
 				'tax_destinations'          => array( 'label' => 'Destinations (Taxonomy List)', 'type' => 'text', 'meta_key' => 'tax:travel_destination' ),
 				'tax_travel_styles'         => array( 'label' => 'Travel Styles (Taxonomy List)', 'type' => 'text', 'meta_key' => 'tax:travel_style' ),
+				'tax_countries'             => array( 'label' => 'Countries (Taxonomy List)', 'type' => 'text', 'meta_key' => 'tax:advisor_country' ),
 				'tpd_user_tier'             => array( 'label' => 'Membership Plan Tier', 'type' => 'text', 'meta_key' => 'tpd_user_tier' ),
 
 				// Media & Social Links
@@ -139,6 +140,7 @@ class TPD_Tool_CPT {
 				'tax_destinations'         => array( 'label' => 'Destinations (Taxonomy List)', 'type' => 'text', 'meta_key' => 'tax:travel_destination' ),
 				'tax_travel_styles'        => array( 'label' => 'Travel Styles (Taxonomy List)', 'type' => 'text', 'meta_key' => 'tax:travel_style' ),
 				'tax_supplier_types'       => array( 'label' => 'Supplier Types (Taxonomy List)', 'type' => 'text', 'meta_key' => 'tax:supplier_type' ),
+				'tax_countries'            => array( 'label' => 'Countries (Taxonomy List)', 'type' => 'text', 'meta_key' => 'tax:advisor_country' ),
 			),
 
 			'event' => array(
@@ -173,16 +175,17 @@ class TPD_Tool_CPT {
 	}
 
 	/**
-	 * Universal Field Resolver for Elementor Dynamic Tags, Widgets, and Shortcodes
-	 * Automatically resolves from Current Post / Loop Item OR Logged-In User.
+	 * Resolve post_id and user_id pair based on source_mode ('auto', 'current_post', 'current_user').
+	 *
+	 * @param int    $post_id
+	 * @param int    $user_id
+	 * @param string $source_mode
+	 * @return array{post_id:int,user_id:int}
 	 */
-	public static function resolve_field_value( $field_key, $post_id = 0, $user_id = 0, $source_mode = 'auto' ) {
-		$field_key = trim( (string) $field_key );
-		if ( '' === $field_key ) {
-			return '';
-		}
+	public static function resolve_target_context( $post_id = 0, $user_id = 0, $source_mode = 'auto' ) {
+		$post_id = absint( $post_id );
+		$user_id = absint( $user_id );
 
-		// Determine post_id and user_id based on source_mode
 		if ( 'current_user' === $source_mode ) {
 			$user_id = $user_id ?: get_current_user_id();
 			if ( $user_id && ! $post_id ) {
@@ -194,55 +197,125 @@ class TPD_Tool_CPT {
 					'fields'         => 'ids',
 				) );
 				if ( ! empty( $linked ) ) {
-					$post_id = $linked[0];
+					$post_id = absint( $linked[0] );
 				}
 			}
-		} else {
-			if ( ! $post_id ) {
-				$post_id = get_the_ID();
-			}
-			// If current page is not a TPD CPT, fall back to logged-in user's paired CPT
-			$pt = $post_id ? get_post_type( $post_id ) : '';
-			if ( ! in_array( $pt, array( 'travel_advisor', 'supplier_listing', 'supplier_blog', 'tpd_event', 'tpd_inquiry' ), true ) ) {
-				if ( ! $user_id ) {
-					$user_id = get_current_user_id();
-				}
-				if ( $user_id ) {
-					$linked = get_posts( array(
-						'post_type'      => array( 'travel_advisor', 'supplier_listing' ),
-						'posts_per_page' => 1,
-						'meta_key'       => 'tpd_assigned_user',
-						'meta_value'     => $user_id,
-						'fields'         => 'ids',
-					) );
-					if ( ! empty( $linked ) ) {
-						$post_id = $linked[0];
-					}
-				}
-			} elseif ( ! $user_id && $post_id ) {
+			return array( 'post_id' => $post_id, 'user_id' => $user_id );
+		}
+
+		if ( ! $post_id ) {
+			$post_id = absint( get_the_ID() );
+		}
+
+		if ( 'current_post' === $source_mode ) {
+			if ( ! $user_id && $post_id ) {
 				$user_id = (int) get_post_meta( $post_id, 'tpd_assigned_user', true );
 				if ( ! $user_id ) {
 					$user_id = (int) get_post_field( 'post_author', $post_id );
 				}
 			}
+			return array( 'post_id' => $post_id, 'user_id' => $user_id );
 		}
 
-		// Special taxonomy prefix: tax:travel_destination, tax:travel_style, etc.
-		if ( 0 === strpos( $field_key, 'tax:' ) && $post_id ) {
-			$tax  = substr( $field_key, 4 );
-			$terms = get_the_terms( $post_id, $tax );
-			if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
-				return implode( ', ', wp_list_pluck( $terms, 'name' ) );
+		// 'auto': if current post is not a TPD CPT, fall back to logged-in user's paired CPT.
+		$pt = $post_id ? get_post_type( $post_id ) : '';
+		if ( ! in_array( $pt, array( 'travel_advisor', 'supplier_listing', 'supplier_blog', 'tpd_event', 'tpd_inquiry' ), true ) ) {
+			if ( ! $user_id ) {
+				$user_id = get_current_user_id();
 			}
+			if ( $user_id ) {
+				$linked = get_posts( array(
+					'post_type'      => array( 'travel_advisor', 'supplier_listing' ),
+					'posts_per_page' => 1,
+					'meta_key'       => 'tpd_assigned_user',
+					'meta_value'     => $user_id,
+					'fields'         => 'ids',
+				) );
+				if ( ! empty( $linked ) ) {
+					$post_id = absint( $linked[0] );
+				}
+			}
+		} elseif ( ! $user_id && $post_id ) {
+			$user_id = (int) get_post_meta( $post_id, 'tpd_assigned_user', true );
+			if ( ! $user_id ) {
+				$user_id = (int) get_post_field( 'post_author', $post_id );
+			}
+		}
+
+		return array( 'post_id' => $post_id, 'user_id' => $user_id );
+	}
+
+	/**
+	 * Resolve taxonomy terms for a TPD CPT post / user context.
+	 *
+	 * @param string $taxonomy Taxonomy slug (e.g. 'travel_destination', 'travel_style', 'advisor_country', 'supplier_type').
+	 * @param int    $post_id
+	 * @param int    $user_id
+	 * @param string $source_mode
+	 * @return WP_Term[]
+	 */
+	public static function resolve_taxonomy_terms( $taxonomy, $post_id = 0, $user_id = 0, $source_mode = 'auto' ) {
+		$taxonomy = sanitize_key( $taxonomy );
+		if ( '' === $taxonomy || ! taxonomy_exists( $taxonomy ) ) {
+			return array();
+		}
+		$ctx     = self::resolve_target_context( $post_id, $user_id, $source_mode );
+		$post_id = $ctx['post_id'];
+		if ( ! $post_id ) {
+			return array();
+		}
+		$terms = wp_get_object_terms( $post_id, $taxonomy );
+		if ( is_wp_error( $terms ) || empty( $terms ) ) {
+			return array();
+		}
+		return $terms;
+	}
+
+	/**
+	 * Universal Field Resolver for Elementor Dynamic Tags, Widgets, and Shortcodes
+	 * Automatically resolves from Current Post / Loop Item OR Logged-In User.
+	 */
+	public static function resolve_field_value( $field_key, $post_id = 0, $user_id = 0, $source_mode = 'auto' ) {
+		$field_key = trim( (string) $field_key );
+		if ( '' === $field_key ) {
 			return '';
 		}
-		if ( 'tax_destinations' === $field_key && $post_id ) {
-			$terms = get_the_terms( $post_id, 'travel_destination' );
-			return ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? implode( ', ', wp_list_pluck( $terms, 'name' ) ) : '';
+
+		$ctx     = self::resolve_target_context( $post_id, $user_id, $source_mode );
+		$post_id = $ctx['post_id'];
+		$user_id = $ctx['user_id'];
+
+		// Special taxonomy prefix: tax:travel_destination, tax:travel_style, tax:advisor_country, tax:supplier_type, etc.
+		$tax_alias_map = array(
+			'tax_destinations'   => 'travel_destination',
+			'tax_travel_styles'  => 'travel_style',
+			'tax_countries'      => 'advisor_country',
+			'tax_supplier_types' => 'supplier_type',
+		);
+		$tax_slug = '';
+		if ( 0 === strpos( $field_key, 'tax:' ) ) {
+			$tax_slug = sanitize_key( substr( $field_key, 4 ) );
+		} elseif ( isset( $tax_alias_map[ $field_key ] ) ) {
+			$tax_slug = $tax_alias_map[ $field_key ];
 		}
-		if ( 'tax_travel_styles' === $field_key && $post_id ) {
-			$terms = get_the_terms( $post_id, 'travel_style' );
-			return ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? implode( ', ', wp_list_pluck( $terms, 'name' ) ) : '';
+
+		if ( '' !== $tax_slug ) {
+			$terms = self::resolve_taxonomy_terms( $tax_slug, $post_id, $user_id, $source_mode );
+			if ( ! empty( $terms ) ) {
+				return implode( ', ', wp_list_pluck( $terms, 'name' ) );
+			}
+			// Graceful fallback for legacy meta-only country/types before taxonomy terms were synced.
+			if ( 'advisor_country' === $tax_slug ) {
+				$fallback_country = $post_id ? (string) get_post_meta( $post_id, 'tpd_country', true ) : '';
+				if ( '' === $fallback_country && $post_id ) {
+					$fallback_country = (string) get_post_meta( $post_id, 'tpd_country_of_residence', true );
+				}
+				if ( '' === $fallback_country && $user_id ) {
+					$fallback_country = (string) get_user_meta( $user_id, 'tpd_country', true );
+				}
+				return $fallback_country;
+			}
+			return '';
 		}
 
 		// Special WP Post / User core fields

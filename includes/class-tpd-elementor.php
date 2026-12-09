@@ -38,6 +38,9 @@ class TPD_Tool_Elementor {
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-archive-card.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-directory.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-supplier-dashboard.php';
+		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-supplier-profile.php';
+		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-supplier-directory.php';
+		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-hero-search.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-admin-dashboard.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-chat-inbox.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-login.php';
@@ -56,6 +59,9 @@ class TPD_Tool_Elementor {
 		$widgets_manager->register( new \TPD_Elementor_Advisor_Archive_Card() );
 		$widgets_manager->register( new \TPD_Elementor_Advisor_Directory() );
 		$widgets_manager->register( new \TPD_Elementor_Supplier_Dashboard() );
+		$widgets_manager->register( new \TPD_Elementor_Supplier_Profile() );
+		$widgets_manager->register( new \TPD_Elementor_Supplier_Directory() );
+		$widgets_manager->register( new \TPD_Elementor_Hero_Search() );
 		$widgets_manager->register( new \TPD_Elementor_Admin_Dashboard() );
 		$widgets_manager->register( new \TPD_Elementor_Chat_Inbox() );
 		$widgets_manager->register( new \TPD_Elementor_Advisor_Login() );
@@ -106,6 +112,10 @@ class TPD_Tool_Elementor {
 			'TPD_Tag_Advisor_Certifications',
 			'TPD_Tag_Advisor_Experience',
 			'TPD_Tag_Advisor_Specialties',
+			'TPD_Tag_Advisor_Destinations',
+			'TPD_Tag_Advisor_Travel_Styles',
+			'TPD_Tag_Advisor_Country',
+			'TPD_Dynamic_Tag_Taxonomy',
 			'TPD_Tag_Advisor_Any_Field',
 			// Supplier Tags
 			'TPD_Tag_Supplier_Company',
@@ -115,6 +125,9 @@ class TPD_Tool_Elementor {
 			'TPD_Tag_Supplier_Rep',
 			'TPD_Tag_Supplier_Promo',
 			'TPD_Tag_Supplier_Programs',
+			'TPD_Tag_Supplier_Types',
+			'TPD_Tag_Supplier_Destinations',
+			'TPD_Tag_Supplier_Travel_Styles',
 			// Media & Link Tags
 			'TPD_Dynamic_Tag_Image',
 			'TPD_Dynamic_Tag_Gallery',

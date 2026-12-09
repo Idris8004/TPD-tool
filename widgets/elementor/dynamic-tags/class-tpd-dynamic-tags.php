@@ -256,6 +256,194 @@ if ( class_exists( '\Elementor\Core\DynamicTags\Tag' ) ) {
 		public function get_title() { return __( 'Supplier Rewards / USTOA / ASTA Status', 'tpd-tool' ); }
 		public function get_group() { return 'tpd-supplier-tags'; }
 	}
+
+	/**
+	 * Base Reusable Taxonomy Dynamic Tag for Elementor Pro Cards, Loop Grids & Single Templates.
+	 * Supports Comma List, Teal Badges/Pills, and Clickable Archive Links for:
+	 * travel_destination, travel_style, advisor_country, and supplier_type.
+	 */
+	abstract class TPD_Abstract_Taxonomy_Tag extends \Elementor\Core\DynamicTags\Tag {
+
+		protected $default_taxonomy = 'travel_destination';
+
+		public function get_categories() {
+			return array(
+				\Elementor\Modules\DynamicTags\Module::TEXT_CATEGORY,
+				\Elementor\Modules\DynamicTags\Module::POST_META_CATEGORY,
+			);
+		}
+
+		protected function register_controls() {
+			$this->add_control(
+				'taxonomy',
+				array(
+					'label'   => __( 'Taxonomy', 'tpd-tool' ),
+					'type'    => \Elementor\Controls_Manager::SELECT,
+					'default' => $this->default_taxonomy,
+					'options' => array(
+						'travel_destination' => __( 'Travel Destinations (travel_destination)', 'tpd-tool' ),
+						'travel_style'       => __( 'Travel Styles (travel_style)', 'tpd-tool' ),
+						'advisor_country'    => __( 'Countries (advisor_country)', 'tpd-tool' ),
+						'supplier_type'      => __( 'Supplier Types (supplier_type)', 'tpd-tool' ),
+					),
+				)
+			);
+
+			$this->add_control(
+				'display_format',
+				array(
+					'label'   => __( 'Display Format', 'tpd-tool' ),
+					'type'    => \Elementor\Controls_Manager::SELECT,
+					'default' => 'comma',
+					'options' => array(
+						'comma'      => __( 'Plain Text List (Comma Separated)', 'tpd-tool' ),
+						'links'      => __( 'Clickable Term Links', 'tpd-tool' ),
+						'pills'      => __( 'Styled Badges / Pills', 'tpd-tool' ),
+						'pill_links' => __( 'Clickable Badges / Pills', 'tpd-tool' ),
+					),
+				)
+			);
+
+			$this->add_control(
+				'separator',
+				array(
+					'label'     => __( 'List Separator', 'tpd-tool' ),
+					'type'      => \Elementor\Controls_Manager::TEXT,
+					'default'   => ', ',
+					'condition' => array(
+						'display_format' => array( 'comma', 'links' ),
+					),
+				)
+			);
+
+			$this->add_control(
+				'max_terms',
+				array(
+					'label'       => __( 'Max Terms (0 = All)', 'tpd-tool' ),
+					'type'        => \Elementor\Controls_Manager::NUMBER,
+					'min'         => 0,
+					'max'         => 50,
+					'default'     => 0,
+				)
+			);
+
+			$this->add_control(
+				'source_mode',
+				array(
+					'label'   => __( 'Data Source', 'tpd-tool' ),
+					'type'    => \Elementor\Controls_Manager::SELECT,
+					'default' => 'auto',
+					'options' => array(
+						'auto'         => __( 'Auto (Current Post or Logged-In User)', 'tpd-tool' ),
+						'current_post' => __( 'Current Post / Loop Item', 'tpd-tool' ),
+						'current_user' => __( 'Logged-In User', 'tpd-tool' ),
+					),
+				)
+			);
+		}
+
+		public function render() {
+			$taxonomy       = $this->get_settings( 'taxonomy' ) ?: $this->default_taxonomy;
+			$display_format = $this->get_settings( 'display_format' ) ?: 'comma';
+			$separator      = (string) $this->get_settings( 'separator' );
+			$max_terms      = absint( $this->get_settings( 'max_terms' ) );
+			$source_mode    = $this->get_settings( 'source_mode' ) ?: 'auto';
+
+			if ( '' === $separator ) {
+				$separator = ', ';
+			}
+
+			$terms = class_exists( 'TPD_Tool_CPT' ) ? TPD_Tool_CPT::resolve_taxonomy_terms( $taxonomy, 0, 0, $source_mode ) : array();
+			if ( empty( $terms ) ) {
+				return;
+			}
+
+			if ( $max_terms > 0 && count( $terms ) > $max_terms ) {
+				$terms = array_slice( $terms, 0, $max_terms );
+			}
+
+			if ( 'pills' === $display_format || 'pill_links' === $display_format ) {
+				$out = '<span class="tpd-tax-pills" style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;">';
+				$pill_style = 'display:inline-block;padding:4px 10px;border-radius:999px;background:#eef7f8;border:1px solid #cce3e6;color:#00808d;font-size:12px;font-weight:600;line-height:1.3;text-decoration:none;';
+				foreach ( $terms as $term ) {
+					if ( 'pill_links' === $display_format ) {
+						$link = get_term_link( $term );
+						if ( ! is_wp_error( $link ) ) {
+							$out .= '<a href="' . esc_url( $link ) . '" style="' . esc_attr( $pill_style ) . '">' . esc_html( $term->name ) . '</a>';
+							continue;
+						}
+					}
+					$out .= '<span style="' . esc_attr( $pill_style ) . '">' . esc_html( $term->name ) . '</span>';
+				}
+				$out .= '</span>';
+				echo wp_kses_post( $out );
+				return;
+			}
+
+			$parts = array();
+			foreach ( $terms as $term ) {
+				if ( 'links' === $display_format ) {
+					$link = get_term_link( $term );
+					if ( ! is_wp_error( $link ) ) {
+						$parts[] = '<a href="' . esc_url( $link ) . '">' . esc_html( $term->name ) . '</a>';
+						continue;
+					}
+				}
+				$parts[] = esc_html( $term->name );
+			}
+
+			echo wp_kses_post( implode( esc_html( $separator ), $parts ) );
+		}
+	}
+
+	class TPD_Dynamic_Tag_Taxonomy extends TPD_Abstract_Taxonomy_Tag {
+		protected $default_taxonomy = 'travel_destination';
+		public function get_name()  { return 'tpd-dynamic-taxonomy'; }
+		public function get_title() { return __( 'TPD Taxonomy Terms (Destinations, Styles, Country, Type)', 'tpd-tool' ); }
+		public function get_group() { return 'tpd-advisor-tags'; }
+	}
+
+	class TPD_Tag_Advisor_Destinations extends TPD_Abstract_Taxonomy_Tag {
+		protected $default_taxonomy = 'travel_destination';
+		public function get_name()  { return 'tpd-advisor-destinations'; }
+		public function get_title() { return __( 'Advisor Travel Destinations (Taxonomy)', 'tpd-tool' ); }
+		public function get_group() { return 'tpd-advisor-tags'; }
+	}
+
+	class TPD_Tag_Advisor_Travel_Styles extends TPD_Abstract_Taxonomy_Tag {
+		protected $default_taxonomy = 'travel_style';
+		public function get_name()  { return 'tpd-advisor-travel-styles'; }
+		public function get_title() { return __( 'Advisor Travel Styles (Taxonomy)', 'tpd-tool' ); }
+		public function get_group() { return 'tpd-advisor-tags'; }
+	}
+
+	class TPD_Tag_Advisor_Country extends TPD_Abstract_Taxonomy_Tag {
+		protected $default_taxonomy = 'advisor_country';
+		public function get_name()  { return 'tpd-advisor-country'; }
+		public function get_title() { return __( 'Advisor Country (Taxonomy)', 'tpd-tool' ); }
+		public function get_group() { return 'tpd-advisor-tags'; }
+	}
+
+	class TPD_Tag_Supplier_Types extends TPD_Abstract_Taxonomy_Tag {
+		protected $default_taxonomy = 'supplier_type';
+		public function get_name()  { return 'tpd-supplier-types'; }
+		public function get_title() { return __( 'Supplier Types / Categories (Taxonomy)', 'tpd-tool' ); }
+		public function get_group() { return 'tpd-supplier-tags'; }
+	}
+
+	class TPD_Tag_Supplier_Destinations extends TPD_Abstract_Taxonomy_Tag {
+		protected $default_taxonomy = 'travel_destination';
+		public function get_name()  { return 'tpd-supplier-destinations'; }
+		public function get_title() { return __( 'Supplier Destinations (Taxonomy)', 'tpd-tool' ); }
+		public function get_group() { return 'tpd-supplier-tags'; }
+	}
+
+	class TPD_Tag_Supplier_Travel_Styles extends TPD_Abstract_Taxonomy_Tag {
+		protected $default_taxonomy = 'travel_style';
+		public function get_name()  { return 'tpd-supplier-travel-styles'; }
+		public function get_title() { return __( 'Supplier Travel Styles (Taxonomy)', 'tpd-tool' ); }
+		public function get_group() { return 'tpd-supplier-tags'; }
+	}
 }
 
 if ( class_exists( '\Elementor\Core\DynamicTags\Data_Tag' ) ) {

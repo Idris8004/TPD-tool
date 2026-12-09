@@ -51,10 +51,13 @@ $tel_href    = $adv_phone ? 'tel:' . preg_replace( '/[^0-9\+]/', '', $adv_phone 
 
 // Country & Privacy-Safe Public Location
 $country_val = $get_meta( 'tpd_country' );
+$loc_val     = $get_meta( 'tpd_location' );
 $ag_addr_val = $get_meta( 'tpd_agency_address' );
 $public_loc  = '';
 if ( 'agency_address' === $location_mode && '' !== $ag_addr_val ) {
 	$public_loc = $ag_addr_val;
+} elseif ( 'country_only' !== $location_mode && '' !== $loc_val && ! preg_match( '/^\s*\d+/', $loc_val ) ) {
+	$public_loc = $loc_val;
 } elseif ( 'country_only' !== $location_mode && '' !== $ag_addr_val && ! preg_match( '/^\s*\d+/', $ag_addr_val ) ) {
 	$public_loc = $ag_addr_val;
 } elseif ( '' !== $country_val ) {
@@ -546,7 +549,7 @@ if ( ! $tpd_adv_card_assets_printed ) :
          data-post-id="<?php echo esc_attr( $card_post_id ); ?>"
          data-name="<?php echo esc_attr( strtolower( $full_name ) ); ?>"
          data-country="<?php echo esc_attr( strtolower( $country_val ) ); ?>"
-         data-loc="<?php echo esc_attr( strtolower( $public_loc . ' ' . $ag_addr_val ) ); ?>"
+         data-loc="<?php echo esc_attr( strtolower( trim( $public_loc . ' ' . $loc_val . ' ' . $ag_addr_val . ' ' . $country_val ) ) ); ?>"
          data-dest="<?php echo esc_attr( strtolower( implode( ', ', $dest_terms ) ) ); ?>"
          data-style="<?php echo esc_attr( strtolower( implode( ', ', $style_terms ) ) ); ?>"
          data-supp="<?php echo esc_attr( strtolower( $pref_supps ) ); ?>"

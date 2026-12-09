@@ -33,6 +33,9 @@ class TPD_Tool_Shortcodes {
 		add_shortcode( 'tpd_advisor_directory', array( __CLASS__, 'render_advisor_directory' ) );
 		add_shortcode( 'tpd_supplier_profile', array( __CLASS__, 'render_supplier_profile' ) );
 		add_shortcode( 'tpd_supplier_showcase', array( __CLASS__, 'render_supplier_profile' ) );
+		add_shortcode( 'tpd_supplier_card', array( __CLASS__, 'render_supplier_card' ) );
+		add_shortcode( 'tpd_supplier_directory', array( __CLASS__, 'render_supplier_directory' ) );
+		add_shortcode( 'tpd_hero_search', array( __CLASS__, 'render_hero_search' ) );
 
 		// Supplier User / Representative Profile & Account Info
 		add_shortcode( 'tpd_supplier_user_profile', array( __CLASS__, 'render_supplier_user_profile' ) );
@@ -159,8 +162,16 @@ class TPD_Tool_Shortcodes {
 		);
 
 		$raw_id     = trim( (string) $atts['id'] );
+		if ( '' === $raw_id && ! empty( $_GET['supplier_id'] ) ) {
+			$raw_id = sanitize_text_field( wp_unslash( $_GET['supplier_id'] ) );
+		} elseif ( '' === $raw_id && ! empty( $_GET['listing_id'] ) ) {
+			$raw_id = sanitize_text_field( wp_unslash( $_GET['listing_id'] ) );
+		}
 		$slug       = trim( (string) $atts['slug'] );
 		$user_id    = absint( $atts['user_id'] );
+		if ( ! $user_id && ! empty( $_GET['user_id'] ) ) {
+			$user_id = absint( $_GET['user_id'] );
+		}
 		$allow_fb   = ! in_array( strtolower( (string) $atts['fallback'] ), array( 'no', '0', 'false' ), true );
 
 		$target_post   = null;
@@ -583,6 +594,138 @@ class TPD_Tool_Shortcodes {
 
 		ob_start();
 		$template = TPD_TOOL_DIR . 'templates/advisor/advisor-directory.php';
+		if ( file_exists( $template ) ) {
+			include $template;
+		}
+		return ob_get_clean();
+	}
+
+	/**
+	 * Render Landing Hero Directory Search Bar (No Header / No Footer)
+	 * [tpd_hero_search target_url="/advisors/"]
+	 */
+	public static function render_hero_search( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'target_url'              => '',
+				'placeholder_location'    => __( 'Pro Location', 'tpd-tool' ),
+				'placeholder_style'       => __( 'Travel Style', 'tpd-tool' ),
+				'placeholder_destination' => __( 'Travel Destination', 'tpd-tool' ),
+				'param_location'          => 'location',
+				'param_style'             => 'style',
+				'param_destination'       => 'destination',
+				'button_text'             => __( 'SEARCH', 'tpd-tool' ),
+				'accent_color'            => '#00808d',
+				'bar_bg'                  => 'rgba(164, 180, 196, 0.56)',
+				'max_width'               => 1080,
+				'input_height'            => 44,
+				'border_radius'           => 6,
+			),
+			$atts,
+			'tpd_hero_search'
+		);
+
+		$tpd_hero_search_args = $atts;
+
+		ob_start();
+		$template = TPD_TOOL_DIR . 'templates/shared/hero-search.php';
+		if ( file_exists( $template ) ) {
+			include $template;
+		}
+		return ob_get_clean();
+	}
+
+	/**
+	 * Render Single Supplier Archive Card
+	 * [tpd_supplier_card id="123"]
+	 */
+	public static function render_supplier_card( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'id'               => 0,
+				'supplier_id'      => 0,
+				'profile_base_url' => '',
+				'excerpt_words'    => 24,
+				'show_socials'     => 'yes',
+				'accent_color'     => '#00808d',
+			),
+			$atts,
+			'tpd_supplier_card'
+		);
+
+		$post_id = absint( $atts['id'] ?: $atts['supplier_id'] );
+		if ( ! $post_id && ! empty( $_GET['supplier_id'] ) ) {
+			$post_id = absint( $_GET['supplier_id'] );
+		}
+		if ( ! $post_id ) {
+			$cur_id = get_the_ID();
+			if ( $cur_id && 'supplier_listing' === get_post_type( $cur_id ) ) {
+				$post_id = $cur_id;
+			}
+		}
+		if ( ! $post_id ) {
+			$sample = get_posts( array(
+				'post_type'      => 'supplier_listing',
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+			) );
+			$post_id = ! empty( $sample[0] ) ? absint( $sample[0] ) : 0;
+		}
+
+		if ( ! $post_id ) {
+			return '<div class="tpd-alert tpd-alert-info" style="padding:14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#1e40af; font-size:13px;">' . esc_html__( 'No Supplier card available.', 'tpd-tool' ) . '</div>';
+		}
+
+		$tpd_supp_card_args = array(
+			'post_id'          => $post_id,
+			'profile_base_url' => $atts['profile_base_url'],
+			'excerpt_words'    => absint( $atts['excerpt_words'] ) ?: 24,
+			'show_socials'     => $atts['show_socials'],
+			'accent_color'     => $atts['accent_color'],
+		);
+
+		ob_start();
+		$template = TPD_TOOL_DIR . 'templates/supplier/archive-card.php';
+		if ( file_exists( $template ) ) {
+			include $template;
+		}
+		return ob_get_clean();
+	}
+
+	/**
+	 * Render Full Supplier Archive Directory With Filters & Sort (Without Header or Footer)
+	 * [tpd_supplier_directory per_page="10"]
+	 */
+	public static function render_supplier_directory( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'per_page'         => 10,
+				'profile_base_url' => '',
+				'show_breadcrumb'  => 'yes',
+				'show_sort'        => 'yes',
+				'show_filters'     => 'yes',
+				'excerpt_words'    => 24,
+				'show_socials'     => 'yes',
+				'accent_color'     => '#00808d',
+			),
+			$atts,
+			'tpd_supplier_directory'
+		);
+
+		$tpd_supp_dir_args = array(
+			'per_page'         => absint( $atts['per_page'] ) ?: 10,
+			'profile_base_url' => $atts['profile_base_url'],
+			'show_breadcrumb'  => $atts['show_breadcrumb'],
+			'show_sort'        => $atts['show_sort'],
+			'show_filters'     => $atts['show_filters'],
+			'excerpt_words'    => absint( $atts['excerpt_words'] ) ?: 24,
+			'show_socials'     => $atts['show_socials'],
+			'accent_color'     => $atts['accent_color'],
+		);
+
+		ob_start();
+		$template = TPD_TOOL_DIR . 'templates/supplier/supplier-directory.php';
 		if ( file_exists( $template ) ) {
 			include $template;
 		}
