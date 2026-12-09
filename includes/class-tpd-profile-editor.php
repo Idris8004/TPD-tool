@@ -22,6 +22,7 @@ class TPD_Tool_Profile_Editor {
 		add_action( 'wp_ajax_tpd_admin_review_claim', array( __CLASS__, 'ajax_review_claim' ) );
 		add_action( 'wp_ajax_tpd_manage_team_member', array( __CLASS__, 'ajax_manage_team_member' ) );
 		add_action( 'wp_ajax_tpd_remove_team_member', array( __CLASS__, 'ajax_remove_team_member' ) );
+		add_action( 'wp_ajax_tpd_set_listing_admin', array( __CLASS__, 'ajax_set_listing_admin' ) );
 		add_action( 'wp_ajax_tpd_delete_supplier_listing', array( __CLASS__, 'ajax_delete_supplier_listing' ) );
 		add_action( 'wp_ajax_tpd_get_supplier_listing_data', array( __CLASS__, 'ajax_get_supplier_listing_data' ) );
 		add_action( 'wp_ajax_tpd_advisor_review_action', array( __CLASS__, 'ajax_advisor_review_action' ) );
@@ -1639,6 +1640,83 @@ class TPD_Tool_Profile_Editor {
 			'message' => __( 'Team member removed.', 'tpd-tool' ),
 			'team'    => $team,
 		) );
+	}
+
+	/**
+	 * Whether this user is the listing's owner (author or assigned user). Owners are always Listing Admins.
+	 */
+	public static function is_listing_owner( $listing_id, $user_id ) {
+		$user_id = (int) $user_id;
+		return $user_id > 0 && ( (int) get_post_field( 'post_author', $listing_id ) === $user_id || (int) get_post_meta( $listing_id, 'tpd_assigned_user', true ) === $user_id );
+	}
+
+	/**
+	 * Grant or remove Listing Admin rights for a person on the listing team.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function set_listing_admin( $listing_id, $target_id, $make_admin ) {
+		$target_id = (int) $target_id;
+		if ( 'supplier_listing' !== get_post_type( $listing_id ) || $target_id <= 0 || ! get_userdata( $target_id ) ) {
+			return new WP_Error( 'invalid', __( 'Team member not found.', 'tpd-tool' ) );
+		}
+		if ( self::is_listing_owner( $listing_id, $target_id ) ) {
+			return new WP_Error( 'owner', __( 'The listing owner always keeps admin rights.', 'tpd-tool' ) );
+		}
+		$on_team = TPD_Tool_Team_Connections::is_connected( $listing_id, $target_id );
+		$team    = get_post_meta( $listing_id, '_tpd_team_members', true );
+		$team    = is_array( $team ) ? $team : array();
+		foreach ( $team as $tm ) {
+			if ( (int) ( $tm['user_id'] ?? 0 ) === $target_id ) {
+				$on_team = true;
+			}
+		}
+		$admins = get_post_meta( $listing_id, '_tpd_listing_admins', true );
+		$admins = is_array( $admins ) ? array_map( 'intval', $admins ) : array();
+		if ( ! $on_team && ! in_array( $target_id, $admins, true ) ) {
+			return new WP_Error( 'not_team', __( 'That account is not connected to this listing.', 'tpd-tool' ) );
+		}
+
+		$admins = array_values( array_diff( $admins, array( $target_id ) ) );
+		if ( $make_admin ) {
+			$admins[] = $target_id;
+		}
+		update_post_meta( $listing_id, '_tpd_listing_admins', $admins );
+		foreach ( $team as $i => $tm ) {
+			if ( (int) ( $tm['user_id'] ?? 0 ) === $target_id ) {
+				$team[ $i ]['is_admin'] = $make_admin ? 1 : 0;
+			}
+		}
+		update_post_meta( $listing_id, '_tpd_team_members', $team );
+		return true;
+	}
+
+	/**
+	 * AJAX: Listing Admin grants or removes admin rights for another team member.
+	 */
+	public static function ajax_set_listing_admin() {
+		check_ajax_referer( 'tpd_nonce', 'nonce' );
+
+		$user_id    = get_current_user_id();
+		$listing_id = isset( $_POST['listing_id'] ) ? absint( $_POST['listing_id'] ) : 0;
+		$target_id  = isset( $_POST['user_id'] ) ? absint( $_POST['user_id'] ) : 0;
+		$make_admin = ! empty( $_POST['make_admin'] );
+
+		if ( ! $user_id || ! TPD_Tool_Roles::is_account_active( $user_id ) || ! $listing_id ) {
+			wp_send_json_error( array( 'message' => __( 'Authentication required.', 'tpd-tool' ) ) );
+		}
+		if ( ! self::is_user_listing_admin( $listing_id, $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized: Only a Listing Admin can change admin rights.', 'tpd-tool' ) ) );
+		}
+		if ( $target_id === (int) $user_id && ! $make_admin ) {
+			wp_send_json_error( array( 'message' => __( 'You cannot remove your own admin rights. Ask another Listing Admin.', 'tpd-tool' ) ) );
+		}
+
+		$result = self::set_listing_admin( $listing_id, $target_id, $make_admin );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+		wp_send_json_success( array( 'message' => $make_admin ? __( 'Admin rights granted.', 'tpd-tool' ) : __( 'Admin rights removed.', 'tpd-tool' ) ) );
 	}
 
 	/**

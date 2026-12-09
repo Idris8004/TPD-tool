@@ -3337,6 +3337,27 @@
 			});
 		});
 
+		$(document).on('click', '.tpd-btn-set-listing-admin', function() {
+			var $b = $(this);
+			var make = String($b.data('make')) === '1';
+			if (!window.confirm(make ? 'Give this person full Listing Admin rights (edit the listing, manage the team and admin rights, upgrade the plan)?' : 'Remove Listing Admin rights? They stay on the team and can still chat through the listing.')) return;
+			$b.prop('disabled', true);
+			$.post((typeof tpd_data !== 'undefined') ? tpd_data.ajax_url : '/wp-admin/admin-ajax.php', {
+				action: 'tpd_set_listing_admin',
+				listing_id: $('#tpd-supplier-listing-editor-form input[name="listing_id"]').val(),
+				user_id: $b.data('user-id'),
+				make_admin: make ? 1 : 0,
+				nonce: $('#tpd-supplier-listing-editor-form input[name="nonce"]').val()
+			}, function(res) {
+				if (res && res.success) {
+					window.location.reload();
+				} else {
+					$b.prop('disabled', false);
+					showError((res && res.data && res.data.message) ? res.data.message : 'Could not update admin rights.');
+				}
+			});
+		});
+
 		// Listing Team Connections: join requests (supplier) and email invites (Listing Admin)
 		function tcPost(action, data, $status, onOk) {
 			data = $.extend({ action: 'tpd_team_' + action, nonce: (typeof tpd_data !== 'undefined' ? tpd_data.nonce : '') }, data);

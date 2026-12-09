@@ -191,6 +191,10 @@ $team_members = is_array( $team_members ) ? $team_members : array();
 // Only accounts connected to this listing (approved join request / accepted invite) can be picked.
 $supp_connected_users = $supplier_post_id ? TPD_Tool_Team_Connections::connected_users( $supplier_post_id ) : array();
 $all_supplier_users   = array();
+$tc_admin_ids         = $supplier_post_id ? array_map( 'intval', (array) get_post_meta( $supplier_post_id, '_tpd_listing_admins', true ) ) : array();
+$tc_is_team_admin     = function ( $uid ) use ( $supplier_post_id, $tc_admin_ids ) {
+	return $uid > 0 && ( in_array( (int) $uid, $tc_admin_ids, true ) || TPD_Tool_Profile_Editor::is_listing_owner( $supplier_post_id, $uid ) );
+};
 $tc_team_uids         = array_map( function ( $tm ) {
 	return is_array( $tm ) && ! empty( $tm['user_id'] ) ? (int) $tm['user_id'] : 0;
 }, $team_members );
@@ -457,7 +461,9 @@ $all_directory_listings = get_posts( array(
 									<h4><?php esc_html_e( 'VIRTUAL OFFICE', 'tpd-tool' ); ?></h4>
 									<span class="tpd-online-badge-text"><i class="fa-solid fa-circle text-green"></i> <?php echo count( $team_members ); ?> Team Member<?php echo count( $team_members ) > 1 ? 's' : ''; ?> Online</span>
 								</div>
-								<a href="#tpd-supp-listings" class="tpd-clean-link tpd-tab-link" data-view="supp-listings" data-subtab="set-team"><?php esc_html_e( 'Manage Team', 'tpd-tool' ); ?></a>
+								<?php if ( $is_listing_admin ) : ?>
+									<a href="#tpd-supp-listings" class="tpd-clean-link tpd-tab-link" data-view="supp-listings" data-subtab="set-team"><?php esc_html_e( 'Manage Team', 'tpd-tool' ); ?></a>
+								<?php endif; ?>
 							</div>
 
 							<div class="tpd-vo-members-list">
@@ -479,6 +485,13 @@ $all_directory_listings = get_posts( array(
 						</div>
 
 						<!-- Manage Your Content Tiles (8 Exact Sections) -->
+						<?php if ( ! $is_listing_admin ) : ?>
+						<div class="tpd-card-box tpd-manage-content-card" id="tpd-team-member-note">
+							<h4><?php esc_html_e( 'YOUR ROLE: TEAM MEMBER', 'tpd-tool' ); ?></h4>
+							<p style="margin:0 0 12px; font-size:13px; color:#4b5563; line-height:1.6;"><?php esc_html_e( 'You are listed on this listing and can chat with advisors through it. Editing the listing, managing the team and upgrading the plan are done by its Listing Admins.', 'tpd-tool' ); ?></p>
+							<a href="#tpd-supp-chat" class="tpd-btn tpd-btn-sm tpd-tab-link" data-view="supp-chat" style="background:#236a7f; color:#fff; text-decoration:none;"><i class="fa-solid fa-comments"></i> <?php esc_html_e( 'Open Chat & Messages', 'tpd-tool' ); ?></a>
+						</div>
+						<?php else : ?>
 						<div class="tpd-card-box tpd-manage-content-card">
 							<h4><?php esc_html_e( 'MANAGE YOUR CONTENT', 'tpd-tool' ); ?></h4>
 							<div class="tpd-myc-grid-8">
@@ -524,6 +537,7 @@ $all_directory_listings = get_posts( array(
 								</a>
 							</div>
 						</div>
+						<?php endif; ?>
 					</div>
 
 					<!-- COLUMN 2: Recent Conversations -->
@@ -569,7 +583,9 @@ $all_directory_listings = get_posts( array(
 
 							<div class="tpd-ps-footer-thumb">
 								<img src="<?php echo esc_url( $banner_url ); ?>" alt="Preview">
-								<a href="#tpd-supp-listings" class="tpd-link-arrow tpd-tab-link" data-view="supp-listings"><?php esc_html_e( 'Edit My Listing', 'tpd-tool' ); ?> &rarr;</a>
+								<?php if ( $is_listing_admin ) : ?>
+									<a href="#tpd-supp-listings" class="tpd-link-arrow tpd-tab-link" data-view="supp-listings"><?php esc_html_e( 'Edit My Listing', 'tpd-tool' ); ?> &rarr;</a>
+								<?php endif; ?>
 							</div>
 						</div>
 					</div>
@@ -1361,7 +1377,7 @@ $all_directory_listings = get_posts( array(
 										</div>
 										<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px;">
 											<label style="font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:6px;">
-												<input type="checkbox" id="tpd-tm-is-admin" value="1"> <?php esc_html_e( 'Grant Listing Admin permissions (can edit Manage Content)', 'tpd-tool' ); ?>
+												<input type="checkbox" id="tpd-tm-is-admin" value="1"> <?php esc_html_e( 'Grant Listing Admin permissions (edit the listing, manage the team and admin rights, upgrade the plan)', 'tpd-tool' ); ?>
 											</label>
 											<button type="button" id="tpd-btn-add-team-member" class="tpd-btn tpd-btn-sm" style="background:#236a7f; color:#fff;"><i class="fa-solid fa-plus"></i> <?php esc_html_e( 'Add Team Member', 'tpd-tool' ); ?></button>
 										</div>
@@ -1369,12 +1385,22 @@ $all_directory_listings = get_posts( array(
 									</div>
 
 									<div id="tpd-supp-team-list" style="display:flex; flex-direction:column; gap:8px;">
-										<?php foreach ( $team_members as $tm_idx => $tm ) : ?>
+										<?php foreach ( $team_members as $tm_idx => $tm ) :
+											$tm_uid    = (int) ( $tm['user_id'] ?? 0 );
+											$tm_admin  = $tc_is_team_admin( $tm_uid );
+											$tm_owner  = $tm_uid && TPD_Tool_Profile_Editor::is_listing_owner( $supplier_post_id, $tm_uid );
+										?>
 											<div class="tpd-team-card-row" style="display:flex; justify-content:space-between; align-items:center; border:1px solid #e7e3db; border-radius:8px; padding:10px 14px; background:#fff;">
 												<div>
 													<strong><?php echo esc_html( $tm['name'] ?? '' ); ?></strong>
-													<?php if ( ! empty( $tm['is_admin'] ) ) : ?>
-														<span class="tpd-badge tpd-badge-green" style="font-size:10px; margin-left:6px;">ADMIN</span>
+													<?php if ( $tm_owner ) : ?>
+														<span class="tpd-badge tpd-badge-green" style="font-size:10px; margin-left:6px;"><?php esc_html_e( 'OWNER · ADMIN', 'tpd-tool' ); ?></span>
+													<?php elseif ( $tm_admin ) : ?>
+														<span class="tpd-badge tpd-badge-green" style="font-size:10px; margin-left:6px;"><?php esc_html_e( 'ADMIN', 'tpd-tool' ); ?></span>
+													<?php elseif ( $tm_uid ) : ?>
+														<span class="tpd-badge tpd-badge-amber" style="font-size:10px; margin-left:6px;"><?php esc_html_e( 'TEAM MEMBER', 'tpd-tool' ); ?></span>
+													<?php else : ?>
+														<span class="tpd-badge" style="font-size:10px; margin-left:6px; background:#eeece4; color:#6b7280;"><?php esc_html_e( 'DISPLAY ONLY · NO ACCOUNT', 'tpd-tool' ); ?></span>
 													<?php endif; ?>
 													<div style="font-size:12.5px; color:#4b5563;">
 														<?php echo esc_html( $tm['title'] ?? '' ); ?>
@@ -1382,7 +1408,12 @@ $all_directory_listings = get_posts( array(
 														<?php if ( ! empty( $tm['email'] ) ) : ?> · <?php echo esc_html( $tm['email'] ); ?><?php endif; ?>
 													</div>
 												</div>
-												<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-btn-remove-team-member" data-index="<?php echo (int) $tm_idx; ?>" style="color:#dc2626;"><?php esc_html_e( 'Remove', 'tpd-tool' ); ?></button>
+												<div style="display:flex; gap:6px; flex-shrink:0;">
+													<?php if ( $tm_uid && ! $tm_owner && $tm_uid !== (int) $current_user_id ) : ?>
+														<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-btn-set-listing-admin" data-user-id="<?php echo esc_attr( $tm_uid ); ?>" data-make="<?php echo $tm_admin ? '0' : '1'; ?>"><?php echo $tm_admin ? esc_html__( 'Remove Admin', 'tpd-tool' ) : esc_html__( 'Make Admin', 'tpd-tool' ); ?></button>
+													<?php endif; ?>
+													<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-btn-remove-team-member" data-index="<?php echo (int) $tm_idx; ?>" style="color:#dc2626;"><?php esc_html_e( 'Remove', 'tpd-tool' ); ?></button>
+												</div>
 											</div>
 										<?php endforeach; ?>
 									</div>
