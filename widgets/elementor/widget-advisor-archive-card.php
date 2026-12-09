@@ -41,6 +41,19 @@ class TPD_Elementor_Advisor_Archive_Card extends Widget_Base {
 		);
 
 		$this->add_control(
+			'card_style',
+			array(
+				'label'   => __( 'Card Layout Style', 'tpd-tool' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'directory_row',
+				'options' => array(
+					'directory_row' => __( 'Archive Row Card (Full Width Directory Row)', 'tpd-tool' ),
+					'featured_card' => __( 'Featured Grid Card (Hover: Email / Call / Inquire)', 'tpd-tool' ),
+				),
+			)
+		);
+
+		$this->add_control(
 			'advisor_id',
 			array(
 				'label'       => __( 'Advisor Post ID / User ID (Optional)', 'tpd-tool' ),
@@ -117,6 +130,18 @@ class TPD_Elementor_Advisor_Archive_Card extends Widget_Base {
 			)
 		);
 
+		$this->add_control(
+			'gold_color',
+			array(
+				'label'     => __( 'Gold Badge / Hover Border Color', 'tpd-tool' ),
+				'type'      => Controls_Manager::COLOR,
+				'default'   => '#d4a017',
+				'condition' => array(
+					'card_style' => 'featured_card',
+				),
+			)
+		);
+
 		$this->end_controls_section();
 	}
 
@@ -125,11 +150,13 @@ class TPD_Elementor_Advisor_Archive_Card extends Widget_Base {
 
 		$atts = array(
 			'id'               => ! empty( $s['advisor_id'] ) ? sanitize_text_field( $s['advisor_id'] ) : '',
+			'card_style'       => ! empty( $s['card_style'] ) ? sanitize_key( $s['card_style'] ) : 'directory_row',
 			'location_mode'    => ! empty( $s['location_mode'] ) ? sanitize_key( $s['location_mode'] ) : 'city_country',
 			'profile_base_url' => ! empty( $s['profile_base_url'] ) ? esc_url_raw( $s['profile_base_url'] ) : '',
 			'excerpt_words'    => ! empty( $s['excerpt_words'] ) ? absint( $s['excerpt_words'] ) : 24,
 			'show_socials'     => ( isset( $s['show_socials'] ) && 'yes' === $s['show_socials'] ) ? 'yes' : 'no',
 			'accent_color'     => ! empty( $s['accent_color'] ) ? $s['accent_color'] : '#00808d',
+			'gold_color'       => ! empty( $s['gold_color'] ) ? $s['gold_color'] : '#d4a017',
 			'fallback'         => 'yes',
 		);
 

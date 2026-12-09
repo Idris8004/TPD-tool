@@ -70,7 +70,7 @@ class TPD_Elementor_Advisor_Directory extends Widget_Base {
 				'label_on'     => __( 'Show', 'tpd-tool' ),
 				'label_off'    => __( 'Hide', 'tpd-tool' ),
 				'return_value' => 'yes',
-				'default'      => 'yes',
+				'default'      => 'no',
 			)
 		);
 

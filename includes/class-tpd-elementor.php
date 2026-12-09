@@ -36,6 +36,7 @@ class TPD_Tool_Elementor {
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-dashboard.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-profile.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-archive-card.php';
+		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-featured-advisors.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-advisor-directory.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-supplier-dashboard.php';
 		require_once TPD_TOOL_DIR . 'widgets/elementor/widget-supplier-profile.php';
@@ -57,6 +58,7 @@ class TPD_Tool_Elementor {
 		$widgets_manager->register( new \TPD_Elementor_Advisor_Dashboard() );
 		$widgets_manager->register( new \TPD_Elementor_Advisor_Profile() );
 		$widgets_manager->register( new \TPD_Elementor_Advisor_Archive_Card() );
+		$widgets_manager->register( new \TPD_Elementor_Featured_Advisors() );
 		$widgets_manager->register( new \TPD_Elementor_Advisor_Directory() );
 		$widgets_manager->register( new \TPD_Elementor_Supplier_Dashboard() );
 		$widgets_manager->register( new \TPD_Elementor_Supplier_Profile() );

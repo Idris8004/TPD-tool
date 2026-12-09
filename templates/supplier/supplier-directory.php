@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $dargs           = isset( $tpd_supp_dir_args ) && is_array( $tpd_supp_dir_args ) ? $tpd_supp_dir_args : array();
 $per_page        = ! empty( $dargs['per_page'] ) ? max( 1, absint( $dargs['per_page'] ) ) : 10;
-$show_breadcrumb = ! isset( $dargs['show_breadcrumb'] ) || 'no' !== $dargs['show_breadcrumb'];
+$show_breadcrumb = isset( $dargs['show_breadcrumb'] ) && 'yes' === $dargs['show_breadcrumb'];
 $show_sort       = ! isset( $dargs['show_sort'] ) || 'no' !== $dargs['show_sort'];
 $show_filters    = ! isset( $dargs['show_filters'] ) || 'no' !== $dargs['show_filters'];
 $profile_base    = ! empty( $dargs['profile_base_url'] ) ? trim( (string) $dargs['profile_base_url'] ) : '';

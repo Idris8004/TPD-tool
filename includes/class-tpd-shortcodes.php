@@ -30,6 +30,7 @@ class TPD_Tool_Shortcodes {
 		add_shortcode( 'tpd_saved_suppliers', array( __CLASS__, 'render_saved_suppliers' ) );
 		add_shortcode( 'tpd_advisor_profile', array( __CLASS__, 'render_advisor_profile' ) );
 		add_shortcode( 'tpd_advisor_card', array( __CLASS__, 'render_advisor_card' ) );
+		add_shortcode( 'tpd_featured_advisors', array( __CLASS__, 'render_featured_advisors' ) );
 		add_shortcode( 'tpd_advisor_directory', array( __CLASS__, 'render_advisor_directory' ) );
 		add_shortcode( 'tpd_supplier_profile', array( __CLASS__, 'render_supplier_profile' ) );
 		add_shortcode( 'tpd_supplier_showcase', array( __CLASS__, 'render_supplier_profile' ) );
@@ -520,11 +521,13 @@ class TPD_Tool_Shortcodes {
 				'user_id'          => 0,
 				'slug'             => '',
 				'fallback'         => 'yes',
+				'card_style'       => 'directory_row',
 				'location_mode'    => 'city_country',
 				'profile_base_url' => '',
 				'excerpt_words'    => 24,
 				'show_socials'     => 'yes',
 				'accent_color'     => '#00808d',
+				'gold_color'       => '#d4a017',
 			),
 			$atts,
 			'tpd_advisor_card'
@@ -549,13 +552,121 @@ class TPD_Tool_Shortcodes {
 			'excerpt_words'    => absint( $atts['excerpt_words'] ) ?: 24,
 			'show_socials'     => $atts['show_socials'],
 			'accent_color'     => $atts['accent_color'],
+			'gold_color'       => $atts['gold_color'],
 		);
 
+		$is_featured = in_array( sanitize_key( $atts['card_style'] ), array( 'featured', 'featured_card' ), true );
+		$rel_tpl     = $is_featured ? 'templates/advisor/featured-card.php' : 'templates/advisor/archive-card.php';
+
 		ob_start();
-		$template = TPD_TOOL_DIR . 'templates/advisor/archive-card.php';
+		$template = TPD_TOOL_DIR . $rel_tpl;
 		if ( file_exists( $template ) ) {
 			include $template;
 		}
+		return ob_get_clean();
+	}
+
+	/**
+	 * Render Featured Travel Pros Multi-Column Grid (Hover Reveal: Email / Call / Inquire)
+	 * [tpd_featured_advisors count="4" columns="4" tier_mode="paid_first"]
+	 */
+	public static function render_featured_advisors( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'count'            => 4,
+				'columns'          => 4,
+				'tier_mode'        => 'paid_first',
+				'profile_base_url' => '',
+				'location_mode'    => 'city_country',
+				'excerpt_words'    => 16,
+				'accent_color'     => '#00808d',
+				'gold_color'       => '#d4a017',
+			),
+			$atts,
+			'tpd_featured_advisors'
+		);
+
+		$count     = max( 1, min( 24, absint( $atts['count'] ) ) );
+		$columns   = max( 1, min( 4, absint( $atts['columns'] ) ) );
+		$tier_mode = sanitize_key( $atts['tier_mode'] );
+
+		$all_posts = get_posts( array(
+			'post_type'      => 'travel_advisor',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		) );
+
+		if ( empty( $all_posts ) ) {
+			return '<div class="tpd-alert tpd-alert-info" style="padding:20px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; color:#1e40af; font-size:13.5px; text-align:center;">' . esc_html__( 'No published Travel Advisors found yet.', 'tpd-tool' ) . '</div>';
+		}
+
+		$weights = array( 'premium' => 3, 'standard' => 2, 'basic' => 1 );
+		if ( 'premium_only' === $tier_mode ) {
+			$all_posts = array_values( array_filter( $all_posts, function( $p ) {
+				$uid  = (int) get_post_meta( $p->ID, 'tpd_assigned_user', true ) ?: (int) $p->post_author;
+				$tier = ( $uid && function_exists( 'tpd_get_user_tier' ) ) ? tpd_get_user_tier( $uid ) : 'basic';
+				return in_array( $tier, array( 'premium', 'standard' ), true );
+			} ) );
+		}
+
+		if ( 'newest' !== $tier_mode ) {
+			usort( $all_posts, function( $a, $b ) use ( $weights ) {
+				$auid  = (int) get_post_meta( $a->ID, 'tpd_assigned_user', true ) ?: (int) $a->post_author;
+				$buid  = (int) get_post_meta( $b->ID, 'tpd_assigned_user', true ) ?: (int) $b->post_author;
+				$atier = ( $auid && function_exists( 'tpd_get_user_tier' ) ) ? tpd_get_user_tier( $auid ) : 'basic';
+				$btier = ( $buid && function_exists( 'tpd_get_user_tier' ) ) ? tpd_get_user_tier( $buid ) : 'basic';
+				$aw    = $weights[ $atier ] ?? 1;
+				$bw    = $weights[ $btier ] ?? 1;
+				if ( $aw === $bw ) {
+					return strtotime( $b->post_date ) - strtotime( $a->post_date );
+				}
+				return ( $aw > $bw ) ? -1 : 1;
+			} );
+		}
+
+		$selected = array_slice( $all_posts, 0, $count );
+		if ( empty( $selected ) ) {
+			return '';
+		}
+
+		$grid_id = wp_unique_id( 'tpd-feat-grid-' );
+		ob_start();
+		?>
+		<div id="<?php echo esc_attr( $grid_id ); ?>" class="tpd-feat-grid" style="--tpd-fg-cols: <?php echo esc_attr( $columns ); ?>;">
+			<style>
+				#<?php echo esc_attr( $grid_id ); ?> {
+					display: grid;
+					grid-template-columns: repeat(var(--tpd-fg-cols, 4), minmax(0, 1fr));
+					gap: 22px;
+					width: 100%;
+				}
+				@media (max-width: 1100px) {
+					#<?php echo esc_attr( $grid_id ); ?> { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+				}
+				@media (max-width: 640px) {
+					#<?php echo esc_attr( $grid_id ); ?> { grid-template-columns: 1fr; }
+				}
+			</style>
+			<?php
+			foreach ( $selected as $adv_p ) {
+				$tpd_adv_card_args = array(
+					'post_id'          => $adv_p->ID,
+					'location_mode'    => $atts['location_mode'],
+					'profile_base_url' => $atts['profile_base_url'],
+					'excerpt_words'    => absint( $atts['excerpt_words'] ) ?: 16,
+					'accent_color'     => $atts['accent_color'],
+					'gold_color'       => $atts['gold_color'],
+				);
+				$tpl = TPD_TOOL_DIR . 'templates/advisor/featured-card.php';
+				if ( file_exists( $tpl ) ) {
+					include $tpl;
+				}
+			}
+			?>
+		</div>
+		<?php
 		return ob_get_clean();
 	}
 
@@ -568,7 +679,7 @@ class TPD_Tool_Shortcodes {
 			array(
 				'per_page'         => 10,
 				'profile_base_url' => '',
-				'show_breadcrumb'  => 'yes',
+				'show_breadcrumb'  => 'no',
 				'show_sort'        => 'yes',
 				'show_filters'     => 'yes',
 				'location_mode'    => 'city_country',
@@ -702,7 +813,7 @@ class TPD_Tool_Shortcodes {
 			array(
 				'per_page'         => 10,
 				'profile_base_url' => '',
-				'show_breadcrumb'  => 'yes',
+				'show_breadcrumb'  => 'no',
 				'show_sort'        => 'yes',
 				'show_filters'     => 'yes',
 				'excerpt_words'    => 24,

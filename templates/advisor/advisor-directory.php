@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $dargs           = isset( $tpd_adv_dir_args ) && is_array( $tpd_adv_dir_args ) ? $tpd_adv_dir_args : array();
 $per_page        = ! empty( $dargs['per_page'] ) ? max( 1, absint( $dargs['per_page'] ) ) : 10;
-$show_breadcrumb = ! isset( $dargs['show_breadcrumb'] ) || 'no' !== $dargs['show_breadcrumb'];
+$show_breadcrumb = isset( $dargs['show_breadcrumb'] ) && 'yes' === $dargs['show_breadcrumb'];
 $show_sort       = ! isset( $dargs['show_sort'] ) || 'no' !== $dargs['show_sort'];
 $show_filters    = ! isset( $dargs['show_filters'] ) || 'no' !== $dargs['show_filters'];
 $location_mode   = ! empty( $dargs['location_mode'] ) ? sanitize_key( $dargs['location_mode'] ) : 'city_country';
