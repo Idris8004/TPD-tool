@@ -294,6 +294,18 @@
 .tpd-lms-slide-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tpd-lms-slide-audio { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tpd-lms-slide-audio audio { height: 34px; max-width: 100%; }
+/* Drag-and-drop slide narration */
+.tpd-lms-slide { position: relative; border-radius: 8px; transition: background .12s ease, box-shadow .12s ease; }
+.tpd-lms-slide.is-dragover { background: #e8f0f3; box-shadow: 0 0 0 2px #236a7f inset; }
+.tpd-lms-slide-dropmsg { display: none; position: absolute; inset: 0; z-index: 2; align-items: center; justify-content: center; gap: 8px; font-weight: 700; color: #236a7f; background: rgba(232, 240, 243, .88); border: 2px dashed #236a7f; border-radius: 8px; pointer-events: none; font-size: 14px; }
+.tpd-lms-slide.is-dragover .tpd-lms-slide-dropmsg { display: flex; }
+.tpd-lms-drop-hint { font-size: 12px; flex-basis: 100%; }
+.tpd-lms-upload { display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid var(--lms-line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+.tpd-lms-upload > i { font-size: 20px; color: var(--lms-muted); }
+.tpd-lms-upload-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.tpd-lms-upload-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpd-lms-upload-bar { height: 4px; background: var(--lms-line); border-radius: 2px; overflow: hidden; }
+.tpd-lms-upload-bar span { display: block; height: 100%; background: #236a7f; transition: width .15s linear; }
 .tpd-lms-rec { color: var(--lms-red); font-weight: 700; font-size: 13px; }
 .tpd-lms-rec i { animation: tpd-lms-blink 1s infinite; }
 @keyframes tpd-lms-blink { 50% { opacity: .2; } }

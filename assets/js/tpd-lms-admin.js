@@ -840,7 +840,8 @@
 	}
 
 	function slideRow(s, i) {
-		return '<div class="tpd-lms-slide" data-slide="' + i + '">' +
+		return '<div class="tpd-lms-slide" data-slide="' + i + '" data-slide-drop="' + i + '">' +
+			'<div class="tpd-lms-slide-dropmsg" aria-hidden="true"><i class="fa-solid fa-file-audio"></i> Drop audio for slide ' + (i + 1) + '</div>' +
 			'<div class="tpd-lms-slide-thumb"><canvas aria-label="Slide ' + (i + 1) + '"></canvas><span>' + (i + 1) + '</span></div>' +
 			'<div class="tpd-lms-slide-body">' +
 			'<div class="tpd-lms-slide-audio">' + slideAudio(s, i) + '</div>' +
@@ -850,10 +851,70 @@
 
 	function slideAudio(s, i) {
 		if (s.recording) return '<span class="tpd-lms-rec"><i class="fa-solid fa-circle"></i> Recording…</span> <button type="button" class="tpd-btn tpd-btn-xs tpd-btn-darkblue" data-stop-rec="' + i + '"><i class="fa-solid fa-stop"></i> Stop</button>';
+		if (s.progress) {
+			var pct = s.progress.pct;
+			return '<div class="tpd-lms-upload" role="status">' +
+				'<i class="fa-regular fa-file-audio" aria-hidden="true"></i>' +
+				'<div class="tpd-lms-upload-main"><strong>' + esc(s.progress.name) + '</strong>' +
+				'<span class="tpd-lms-muted" data-up-pct>' + (pct >= 100 ? 'Processing…' : pct + '%') + '</span>' +
+				'<div class="tpd-lms-upload-bar"><span data-up-bar style="width:' + pct + '%"></span></div></div>' +
+				'<button type="button" class="tpd-lms-icon-btn" data-slide-up-cancel="' + i + '" aria-label="Cancel upload" title="Cancel upload"><i class="fa-solid fa-xmark"></i></button></div>';
+		}
 		if (s.uploading) return '<span class="tpd-lms-muted"><i class="fa-solid fa-spinner fa-spin"></i> Saving the recording…</span>';
-		if (s.audio) return '<audio controls preload="none" src="' + esc(s.audio.url) + '"></audio> <button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-lms-danger" data-slide-audio-remove="' + i + '">Remove narration</button>';
+		var hint = '<span class="tpd-lms-muted tpd-lms-drop-hint">or drop an audio file on this slide (.aac, .mp3, .ogg, .wav, .m4a · max 100 MB)</span>';
+		if (s.audio) return '<audio controls preload="none" src="' + esc(s.audio.url) + '"></audio> <button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-slide-audio-pick="' + i + '"><i class="fa-solid fa-arrows-rotate"></i> Replace</button> <button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline tpd-lms-danger" data-slide-audio-remove="' + i + '">Remove narration</button>' +
+			'<span class="tpd-lms-muted tpd-lms-drop-hint">Drop an audio file on this slide to replace it.</span>';
 		return '<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-slide-audio-pick="' + i + '"><i class="fa-solid fa-upload"></i> Upload narration</button> ' +
-			(window.MediaRecorder ? '<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-slide-rec="' + i + '"><i class="fa-solid fa-microphone"></i> Record</button>' : '');
+			(window.MediaRecorder ? '<button type="button" class="tpd-btn tpd-btn-xs tpd-btn-outline" data-slide-rec="' + i + '"><i class="fa-solid fa-microphone"></i> Record</button> ' : '') + hint;
+	}
+
+	/* Drag-and-drop narration: upload straight from the computer, with progress. */
+	var NARRATION_EXT = ['aac', 'mp3', 'ogg', 'oga', 'wav', 'm4a'];
+	var NARRATION_MAX = 100 * 1024 * 1024;
+
+	function uploadSlideAudio(i, file) {
+		var slide = state.slides && state.slides[i];
+		if (!slide || slide.progress || slide.recording) return;
+		var ext = String(file.name).split('.').pop().toLowerCase();
+		if (NARRATION_EXT.indexOf(ext) === -1) { notify('“' + file.name + '” is not an accepted audio type. Use .aac, .mp3, .ogg, .wav or .m4a.', 'error'); return; }
+		if (file.size > NARRATION_MAX) { notify('“' + file.name + '” is larger than 100 MB.', 'error'); return; }
+		var fd = new FormData();
+		fd.append('file', file, file.name);
+		fd.append('title', state.lesson.lesson.title + ': slide ' + (i + 1) + ' narration');
+		fd.append('action', 'tpd_lms_media_upload');
+		fd.append('nonce', tpdLmsAdmin.nonce);
+		var xhr = new XMLHttpRequest();
+		slide.progress = { name: file.name, pct: 0, xhr: xhr };
+		refreshSlideAudio(i);
+		xhr.upload.onprogress = function (e) {
+			if (!e.lengthComputable || !slide.progress) return;
+			slide.progress.pct = Math.min(100, Math.round(e.loaded / e.total * 100));
+			var $row = $('[data-slide="' + i + '"]');
+			$row.find('[data-up-bar]').css('width', slide.progress.pct + '%');
+			$row.find('[data-up-pct]').text(slide.progress.pct >= 100 ? 'Processing…' : slide.progress.pct + '%');
+		};
+		xhr.onload = function () {
+			var res = null;
+			try { res = JSON.parse(xhr.responseText); } catch (e) {}
+			slide.progress = null;
+			if (res && res.success) {
+				slide.audio = res.data;
+				refreshSlideAudio(i);
+				notify('Narration added to slide ' + (i + 1) + '. Save the lesson to keep it.');
+			} else {
+				refreshSlideAudio(i);
+				notify(res && res.data && res.data.message ? res.data.message : 'The audio could not be uploaded. Try again.', 'error');
+			}
+		};
+		xhr.onerror = function () { slide.progress = null; refreshSlideAudio(i); notify('The server could not be reached. Check your connection and try again.', 'error'); };
+		xhr.onabort = function () { slide.progress = null; refreshSlideAudio(i); };
+		xhr.open('POST', tpdLmsAdmin.ajaxUrl);
+		xhr.send(fd);
+	}
+
+	function draggingFiles(e) {
+		var dt = e.originalEvent && e.originalEvent.dataTransfer;
+		return !!(dt && dt.types && Array.prototype.indexOf.call(dt.types, 'Files') !== -1);
 	}
 
 	function refreshSlideAudio(i) {
@@ -1768,6 +1829,32 @@
 					state.slides[i].audio = { id: att.id, name: att.filename || att.title, url: att.url };
 					refreshSlideAudio(i);
 				});
+			})
+			// A file dropped next to a slide (not on one) must not open in the browser and leave Studio.
+			.on('dragover drop', '[data-slides]', function (e) {
+				if (draggingFiles(e) && !$(e.target).closest('[data-slide-drop]').length) e.preventDefault();
+			})
+			.on('dragenter dragover', '[data-slide-drop]', function (e) {
+				if (!draggingFiles(e)) return;
+				e.preventDefault();
+				e.originalEvent.dataTransfer.dropEffect = 'copy';
+				$(this).addClass('is-dragover');
+			})
+			.on('dragleave', '[data-slide-drop]', function (e) {
+				if (this.contains(e.originalEvent.relatedTarget)) return;
+				$(this).removeClass('is-dragover');
+			})
+			.on('drop', '[data-slide-drop]', function (e) {
+				if (!draggingFiles(e)) return;
+				e.preventDefault();
+				$(this).removeClass('is-dragover');
+				var files = e.originalEvent.dataTransfer.files;
+				if (files && files.length) uploadSlideAudio(Number($(this).data('slide-drop')), files[0]);
+				if (files && files.length > 1) notify('One audio file per slide: only “' + files[0].name + '” was used.', 'error');
+			})
+			.on('click', '[data-slide-up-cancel]', function () {
+				var s = state.slides[Number($(this).data('slide-up-cancel'))];
+				if (s && s.progress && s.progress.xhr) s.progress.xhr.abort();
 			})
 			.on('click', '[data-slide-audio-remove]', function () {
 				var i = Number($(this).data('slide-audio-remove'));
