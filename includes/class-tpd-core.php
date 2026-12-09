@@ -127,6 +127,24 @@ class TPD_Tool_Core {
 	}
 
 	public function template_loader( $template ) {
+		// Never override Elementor editor preview, Elementor Canvas/Full Width, Theme Builder, or Elementor-built pages.
+		if ( isset( $_GET['elementor-preview'] ) || isset( $_REQUEST['elementor-preview'] ) || is_singular( 'elementor_library' ) ) {
+			return $template;
+		}
+		if ( did_action( 'elementor/loaded' ) && class_exists( '\Elementor\Plugin' ) ) {
+			$el = \Elementor\Plugin::$instance;
+			if ( isset( $el->preview ) && method_exists( $el->preview, 'is_preview_mode' ) && $el->preview->is_preview_mode() ) {
+				return $template;
+			}
+		}
+		if ( is_string( $template ) && false !== strpos( wp_normalize_path( $template ), '/elementor' ) ) {
+			return $template;
+		}
+		$queried_id = get_queried_object_id();
+		if ( $queried_id && 'builder' === get_post_meta( $queried_id, '_elementor_edit_mode', true ) ) {
+			return $template;
+		}
+
 		$uri = trim( parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' );
 
 		// Advisor Dashboard — Strictly Protected
@@ -216,6 +234,13 @@ class TPD_Tool_Core {
 
 		// Single Supplier Listing Profile / Showcase
 		if ( is_singular( 'supplier_listing' ) ) {
+			// If Elementor Pro Theme Builder handles Single supplier_listing, let Elementor Pro render it.
+			if ( class_exists( '\ElementorPro\Modules\ThemeBuilder\Module' ) ) {
+				$conditions = \ElementorPro\Modules\ThemeBuilder\Module::instance()->get_conditions_manager();
+				if ( $conditions && ! empty( $conditions->get_documents_for_location( 'single' ) ) ) {
+					return $template;
+				}
+			}
 			$theme_file = locate_template( array( 'single-supplier_listing.php', 'single-supplier.php' ) );
 			if ( $theme_file ) {
 				return $theme_file;
