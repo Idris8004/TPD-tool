@@ -43,6 +43,29 @@ function tpd_get_elementor_dynamic_field_options( $group = 'all' ) {
 	return $options;
 }
 
+/**
+ * Helper to populate Elementor select options from a registered TPD taxonomy
+ */
+function tpd_get_elementor_taxonomy_term_options( $taxonomy ) {
+	$opts = array( '' => __( '— Select Term —', 'tpd-tool' ) );
+	if ( ! taxonomy_exists( $taxonomy ) ) {
+		return $opts;
+	}
+	$terms = get_terms( array(
+		'taxonomy'   => $taxonomy,
+		'hide_empty' => false,
+		'orderby'    => 'name',
+		'order'      => 'ASC',
+	) );
+	if ( ! is_wp_error( $terms ) && is_array( $terms ) ) {
+		foreach ( $terms as $term ) {
+			$label                = wp_specialchars_decode( $term->name, ENT_QUOTES );
+			$opts[ $term->slug ] = $label;
+		}
+	}
+	return $opts;
+}
+
 if ( class_exists( '\Elementor\Core\DynamicTags\Tag' ) ) {
 
 	/**
@@ -728,6 +751,211 @@ if ( class_exists( '\Elementor\Core\DynamicTags\Data_Tag' ) ) {
 			}
 
 			return $results;
+		}
+	}
+
+	/**
+	 * TPD Directory Archive Filter URL Tag
+	 * Assigns any Homepage Card / Image Box / Icon Box / Container / Button Link
+	 * to redirect directly to the Advisor or Supplier Archive pre-filtered by a Taxonomy Term or Location.
+	 */
+	class TPD_Dynamic_Tag_Archive_Filter_URL extends \Elementor\Core\DynamicTags\Data_Tag {
+
+		public function get_name() {
+			return 'tpd-archive-filter-url';
+		}
+
+		public function get_title() {
+			return __( 'TPD Archive Filter Link (By Style, Destination, Location, Type)', 'tpd-tool' );
+		}
+
+		public function get_group() {
+			return 'tpd-advisor-tags';
+		}
+
+		public function get_categories() {
+			return array(
+				\Elementor\Modules\DynamicTags\Module::URL_CATEGORY,
+			);
+		}
+
+		protected function register_controls() {
+			$this->add_control(
+				'target_directory',
+				array(
+					'label'   => __( 'Redirect Target Page', 'tpd-tool' ),
+					'type'    => \Elementor\Controls_Manager::SELECT,
+					'default' => 'advisor',
+					'options' => array(
+						'advisor'      => __( 'Travel Advisor Archive (/advisors/)', 'tpd-tool' ),
+						'supplier'     => __( 'Supplier Partner Archive (/suppliers/)', 'tpd-tool' ),
+						'custom'       => __( 'Custom Elementor Archive Page URL', 'tpd-tool' ),
+						'term_archive' => __( 'Native WordPress Term Archive Link', 'tpd-tool' ),
+					),
+				)
+			);
+
+			$this->add_control(
+				'custom_archive_url',
+				array(
+					'label'       => __( 'Custom Archive Page URL', 'tpd-tool' ),
+					'type'        => \Elementor\Controls_Manager::TEXT,
+					'placeholder' => home_url( '/advisors/' ),
+					'condition'   => array(
+						'target_directory' => 'custom',
+					),
+				)
+			);
+
+			$this->add_control(
+				'filter_param',
+				array(
+					'label'   => __( 'Taxonomy / Filter Type', 'tpd-tool' ),
+					'type'    => \Elementor\Controls_Manager::SELECT,
+					'default' => 'destination',
+					'options' => array(
+						'destination' => __( 'Travel Destination (travel_destination)', 'tpd-tool' ),
+						'style'       => __( 'Travel Style / Type of Travel (travel_style)', 'tpd-tool' ),
+						'country'     => __( 'Country (advisor_country)', 'tpd-tool' ),
+						'location'    => __( 'City / Location Search (location)', 'tpd-tool' ),
+						'type'        => __( 'Supplier Type (supplier_type)', 'tpd-tool' ),
+						'q'           => __( 'Keyword Search (q)', 'tpd-tool' ),
+						'none'        => __( 'All Results (No Filter)', 'tpd-tool' ),
+					),
+				)
+			);
+
+			$this->add_control(
+				'destination_term',
+				array(
+					'label'     => __( 'Choose Destination Term', 'tpd-tool' ),
+					'type'      => \Elementor\Controls_Manager::SELECT,
+					'default'   => '',
+					'options'   => tpd_get_elementor_taxonomy_term_options( 'travel_destination' ),
+					'condition' => array(
+						'filter_param' => 'destination',
+					),
+				)
+			);
+
+			$this->add_control(
+				'style_term',
+				array(
+					'label'     => __( 'Choose Travel Style / Type Term', 'tpd-tool' ),
+					'type'      => \Elementor\Controls_Manager::SELECT,
+					'default'   => '',
+					'options'   => tpd_get_elementor_taxonomy_term_options( 'travel_style' ),
+					'condition' => array(
+						'filter_param' => 'style',
+					),
+				)
+			);
+
+			$this->add_control(
+				'country_term',
+				array(
+					'label'     => __( 'Choose Country Term', 'tpd-tool' ),
+					'type'      => \Elementor\Controls_Manager::SELECT,
+					'default'   => '',
+					'options'   => tpd_get_elementor_taxonomy_term_options( 'advisor_country' ),
+					'condition' => array(
+						'filter_param' => 'country',
+					),
+				)
+			);
+
+			$this->add_control(
+				'supplier_type_term',
+				array(
+					'label'     => __( 'Choose Supplier Type Term', 'tpd-tool' ),
+					'type'      => \Elementor\Controls_Manager::SELECT,
+					'default'   => '',
+					'options'   => tpd_get_elementor_taxonomy_term_options( 'supplier_type' ),
+					'condition' => array(
+						'filter_param' => 'type',
+					),
+				)
+			);
+
+			$this->add_control(
+				'custom_term_value',
+				array(
+					'label'       => __( 'Or Custom Term / Location Text', 'tpd-tool' ),
+					'type'        => \Elementor\Controls_Manager::TEXT,
+					'placeholder' => __( 'e.g. Miami, Rome, All-Inclusive', 'tpd-tool' ),
+					'description' => __( 'Overrides the dropdown above when filled; required for City/Location or Keyword.', 'tpd-tool' ),
+					'condition'   => array(
+						'filter_param!' => 'none',
+					),
+				)
+			);
+		}
+
+		public function get_value( array $options = array() ) {
+			$target_dir   = $this->get_settings( 'target_directory' ) ?: 'advisor';
+			$filter_param = $this->get_settings( 'filter_param' ) ?: 'destination';
+			$custom_val   = trim( (string) $this->get_settings( 'custom_term_value' ) );
+
+			$term_slug = '';
+			$tax_slug  = '';
+			if ( 'destination' === $filter_param ) {
+				$tax_slug  = 'travel_destination';
+				$term_slug = (string) $this->get_settings( 'destination_term' );
+			} elseif ( 'style' === $filter_param ) {
+				$tax_slug  = 'travel_style';
+				$term_slug = (string) $this->get_settings( 'style_term' );
+			} elseif ( 'country' === $filter_param ) {
+				$tax_slug  = 'advisor_country';
+				$term_slug = (string) $this->get_settings( 'country_term' );
+			} elseif ( 'type' === $filter_param ) {
+				$tax_slug  = 'supplier_type';
+				$term_slug = (string) $this->get_settings( 'supplier_type_term' );
+			}
+
+			// If user chose Native WordPress Term Archive Link, resolve get_term_link() directly.
+			if ( 'term_archive' === $target_dir && '' !== $tax_slug ) {
+				$lookup = '' !== $custom_val ? $custom_val : $term_slug;
+				if ( '' !== $lookup ) {
+					$term = get_term_by( 'slug', $lookup, $tax_slug );
+					if ( ! $term || is_wp_error( $term ) ) {
+						$term = get_term_by( 'name', $lookup, $tax_slug );
+					}
+					if ( $term && ! is_wp_error( $term ) ) {
+						$link = get_term_link( $term );
+						if ( ! is_wp_error( $link ) ) {
+							return $link;
+						}
+					}
+				}
+			}
+
+			if ( 'custom' === $target_dir && ! empty( $this->get_settings( 'custom_archive_url' ) ) ) {
+				$base_url = esc_url_raw( $this->get_settings( 'custom_archive_url' ) );
+			} elseif ( 'supplier' === $target_dir ) {
+				$base_url = get_post_type_archive_link( 'supplier_listing' ) ?: home_url( '/suppliers/' );
+			} else {
+				$base_url = get_post_type_archive_link( 'travel_advisor' ) ?: home_url( '/advisors/' );
+			}
+
+			if ( 'none' === $filter_param ) {
+				return $base_url;
+			}
+
+			$filter_val = $custom_val;
+			if ( '' === $filter_val && '' !== $term_slug ) {
+				if ( '' !== $tax_slug ) {
+					$term = get_term_by( 'slug', $term_slug, $tax_slug );
+					$filter_val = ( $term && ! is_wp_error( $term ) ) ? wp_specialchars_decode( $term->name, ENT_QUOTES ) : $term_slug;
+				} else {
+					$filter_val = $term_slug;
+				}
+			}
+
+			if ( '' === $filter_val ) {
+				return $base_url;
+			}
+
+			return add_query_arg( sanitize_key( $filter_param ), $filter_val, $base_url );
 		}
 	}
 }

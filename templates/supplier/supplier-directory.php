@@ -59,12 +59,28 @@ foreach ( $supplier_posts as $sp ) {
 }
 sort( $type_opts, SORT_NATURAL | SORT_FLAG_CASE );
 
-// Pre-populate filters from URL query args if provided
+// Pre-populate filters from URL query args or current Taxonomy Archive term (Elementor Theme Builder)
 $q_type   = isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : ( isset( $_GET['supplier_type'] ) ? sanitize_text_field( wp_unslash( $_GET['supplier_type'] ) ) : '' );
-$q_loc    = isset( $_GET['location'] ) ? sanitize_text_field( wp_unslash( $_GET['location'] ) ) : '';
+$q_loc    = isset( $_GET['location'] ) ? sanitize_text_field( wp_unslash( $_GET['location'] ) ) : ( isset( $_GET['country'] ) ? sanitize_text_field( wp_unslash( $_GET['country'] ) ) : '' );
 $q_dest   = isset( $_GET['destination'] ) ? sanitize_text_field( wp_unslash( $_GET['destination'] ) ) : '';
 $q_style  = isset( $_GET['style'] ) ? sanitize_text_field( wp_unslash( $_GET['style'] ) ) : '';
 $q_search = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
+
+if ( is_tax( array( 'supplier_type', 'travel_destination', 'travel_style', 'advisor_country' ) ) ) {
+	$queried_term = get_queried_object();
+	if ( $queried_term && ! is_wp_error( $queried_term ) && ! empty( $queried_term->name ) ) {
+		$term_label = wp_specialchars_decode( $queried_term->name, ENT_QUOTES );
+		if ( 'supplier_type' === $queried_term->taxonomy && '' === $q_type ) {
+			$q_type = $term_label;
+		} elseif ( 'travel_destination' === $queried_term->taxonomy && '' === $q_dest ) {
+			$q_dest = $term_label;
+		} elseif ( 'travel_style' === $queried_term->taxonomy && '' === $q_style ) {
+			$q_style = $term_label;
+		} elseif ( 'advisor_country' === $queried_term->taxonomy && '' === $q_loc ) {
+			$q_loc = $term_label;
+		}
+	}
+}
 
 $has_url_search = ( '' !== $q_type || '' !== $q_loc || '' !== $q_dest || '' !== $q_style || '' !== $q_search );
 $dir_id         = wp_unique_id( 'tpd-supp-dir-' );
@@ -401,7 +417,9 @@ $dir_id         = wp_unique_id( 'tpd-supp-dir-' );
 
 		function matchesAnyWord(haystack, needle) {
 			if (!needle) return true;
-			haystack = String(haystack || '').toLowerCase();
+			haystack = String(haystack || '').toLowerCase().replace(/[-_]+/g, ' ');
+			needle   = String(needle || '').toLowerCase().replace(/[-_]+/g, ' ').trim();
+			if (!needle) return true;
 			if (haystack.indexOf(needle) !== -1) return true;
 			var parts = needle.split(/\s+/).filter(Boolean);
 			if (parts.length <= 1) return false;

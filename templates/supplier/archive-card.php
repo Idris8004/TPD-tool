@@ -50,12 +50,19 @@ if ( '' !== $profile_base ) {
 }
 
 // Taxonomies
-$type_terms  = wp_get_object_terms( $card_post_id, 'supplier_type', array( 'fields' => 'names' ) );
-$dest_terms  = wp_get_object_terms( $card_post_id, 'travel_destination', array( 'fields' => 'names' ) );
-$style_terms = wp_get_object_terms( $card_post_id, 'travel_style', array( 'fields' => 'names' ) );
-$type_terms  = is_wp_error( $type_terms ) ? array() : (array) $type_terms;
-$dest_terms  = is_wp_error( $dest_terms ) ? array() : (array) $dest_terms;
-$style_terms = is_wp_error( $style_terms ) ? array() : (array) $style_terms;
+$type_term_objs  = wp_get_object_terms( $card_post_id, 'supplier_type' );
+$dest_term_objs  = wp_get_object_terms( $card_post_id, 'travel_destination' );
+$style_term_objs = wp_get_object_terms( $card_post_id, 'travel_style' );
+$type_term_objs  = is_wp_error( $type_term_objs ) ? array() : (array) $type_term_objs;
+$dest_term_objs  = is_wp_error( $dest_term_objs ) ? array() : (array) $dest_term_objs;
+$style_term_objs = is_wp_error( $style_term_objs ) ? array() : (array) $style_term_objs;
+
+$type_terms       = array_map( function( $t ) { return wp_specialchars_decode( $t->name, ENT_QUOTES ); }, $type_term_objs );
+$dest_terms       = array_map( function( $t ) { return wp_specialchars_decode( $t->name, ENT_QUOTES ); }, $dest_term_objs );
+$style_terms      = array_map( function( $t ) { return wp_specialchars_decode( $t->name, ENT_QUOTES ); }, $style_term_objs );
+$type_filter_str  = implode( ', ', array_merge( $type_terms, wp_list_pluck( $type_term_objs, 'slug' ) ) );
+$dest_filter_str  = implode( ', ', array_merge( $dest_terms, wp_list_pluck( $dest_term_objs, 'slug' ) ) );
+$style_filter_str = implode( ', ', array_merge( $style_terms, wp_list_pluck( $style_term_objs, 'slug' ) ) );
 
 // Tier & Featured status
 $supp_tier = 'basic';
@@ -320,9 +327,9 @@ if ( ! $tpd_supp_card_assets_printed ) :
          data-name="<?php echo esc_attr( strtolower( $company_name ) ); ?>"
          data-country="<?php echo esc_attr( strtolower( $country_val ) ); ?>"
          data-loc="<?php echo esc_attr( strtolower( $public_loc ) ); ?>"
-         data-type="<?php echo esc_attr( strtolower( implode( ', ', $type_terms ) ) ); ?>"
-         data-dest="<?php echo esc_attr( strtolower( implode( ', ', $dest_terms ) ) ); ?>"
-         data-style="<?php echo esc_attr( strtolower( implode( ', ', $style_terms ) ) ); ?>"
+         data-type="<?php echo esc_attr( strtolower( $type_filter_str ) ); ?>"
+         data-dest="<?php echo esc_attr( strtolower( $dest_filter_str ) ); ?>"
+         data-style="<?php echo esc_attr( strtolower( $style_filter_str ) ); ?>"
          data-tier="<?php echo esc_attr( $t_weight ); ?>"
          data-featured="<?php echo $is_featured ? '1' : '0'; ?>"
          data-date="<?php echo esc_attr( strtotime( $supp_post->post_date ) ); ?>">
