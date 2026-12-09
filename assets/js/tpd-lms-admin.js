@@ -713,6 +713,7 @@
 			case 'video':
 				return field('Video link', '<input type="url" name="video_url" class="tpd-input" value="' + esc(l.video_url) + '" placeholder="https://www.youtube.com/watch?v=… or https://vimeo.com/…">', 'Paste a YouTube or Vimeo link, or upload a video file below.') +
 					fileField('Video file', 'attachment_id', l.attachment_id, l.attachment_name, 'video') +
+					checkbox('s_allow_download', 'Let advisors download the video file', s.allow_download, 'For uploaded video files. YouTube and Vimeo videos follow their own settings.') +
 					contentField('Notes for advisors', 8);
 			case 'pdf':
 				return fileField('PDF file', 'attachment_id', l.attachment_id, l.attachment_name, 'application/pdf', 'Advisors read it page by page inside the lesson.') +
@@ -721,6 +722,7 @@
 			case 'audio':
 				return fileField('Audio file', 'attachment_id', l.attachment_id, l.attachment_name, 'audio', 'MP3, M4A, WAV or OGG from the media library.') +
 					field('Or an audio link', '<input type="url" name="s_audio_url" class="tpd-input" value="' + esc(s.audio_url) + '" placeholder="https://…/episode.mp3">', 'Used only if no file is chosen. Must start with https://.') +
+					checkbox('s_allow_download', 'Let advisors download the audio', s.allow_download) +
 					contentField('Transcript or notes', 10);
 			case 'download':
 				return field('Files to download', '<ul class="tpd-lms-filelist" data-files>' + (s.files || []).map(fileRow).join('') + '</ul>' +
@@ -753,7 +755,7 @@
 					'Each page becomes a slide. In PowerPoint or Keynote, use File → Save As (or Export) → PDF. For animations, export a video and use a Video lesson.') +
 					checkbox('s_require_all_slides', 'Advisors must view every slide before completing', s.require_all_slides !== false) +
 					checkbox('s_auto_advance', 'Move to the next slide when its narration ends', s.auto_advance) +
-					checkbox('s_allow_download', 'Let advisors download the slides as a PDF', s.allow_download) +
+					checkbox('s_allow_download', 'Let advisors download the slides (PDF) and narration audio', s.allow_download, 'When off, the download button is hidden and the audio player has no Download option.') +
 					contentField('Introduction (optional)', 4);
 			case 'text':
 				return contentField('Lesson content', 14);
@@ -779,7 +781,8 @@
 		var c = function (n) { return $f.find('[name=' + n + ']').is(':checked'); };
 		switch (type) {
 			case 'pdf': return { allow_download: c('s_allow_download') };
-			case 'audio': return { audio_url: v('s_audio_url') };
+			case 'video': return { allow_download: c('s_allow_download') };
+			case 'audio': return { audio_url: v('s_audio_url'), allow_download: c('s_allow_download') };
 			case 'download': return { files: $f.find('[data-files] li').map(function () { return Number($(this).data('file-id')); }).get() };
 			case 'multimedia': return { embed_url: v('s_embed_url'), height: v('s_height') };
 			case 'live': return { join_url: v('s_join_url'), starts_local: v('s_starts_local'), timezone: v('s_timezone'), recording_url: v('s_recording_url') };

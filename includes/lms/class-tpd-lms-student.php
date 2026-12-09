@@ -393,7 +393,7 @@ class TPD_LMS_Student {
 				break;
 			case 'audio':
 				$src = $lesson->attachment_id ? wp_get_attachment_url( (int) $lesson->attachment_id ) : $settings['audio_url'];
-				$out['audio'] = $src ? array( 'src' => $src ) : null;
+				$out['audio'] = $src ? array( 'src' => $src, 'allow_download' => $settings['allow_download'] ) : null;
 				break;
 			case 'multimedia':
 				$out['embed'] = '' !== $settings['embed_url'] ? array( 'src' => $settings['embed_url'], 'height' => $settings['height'] ) : null;
@@ -471,7 +471,7 @@ class TPD_LMS_Student {
 			if ( $embed ) {
 				$out['video'] = array( 'kind' => 'embed', 'src' => $embed );
 			} elseif ( $lesson->attachment_id ) {
-				$out['video'] = array( 'kind' => 'file', 'src' => wp_get_attachment_url( (int) $lesson->attachment_id ) );
+				$out['video'] = array( 'kind' => 'file', 'src' => wp_get_attachment_url( (int) $lesson->attachment_id ), 'allow_download' => ! empty( $settings['allow_download'] ) );
 			} elseif ( '' !== (string) $lesson->video_url ) {
 				$out['video'] = array( 'kind' => 'link', 'src' => esc_url_raw( $lesson->video_url ) );
 			}

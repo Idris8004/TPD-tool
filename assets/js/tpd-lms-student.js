@@ -197,12 +197,18 @@
 		});
 	}
 
+	// Media players: hide the browser's own Download control (and right-click "Save as") unless the
+	// course team allows downloads for this lesson.
+	function mediaAttrs(allow) {
+		return allow ? '' : ' controlslist="nodownload" oncontextmenu="return false;"';
+	}
+
 	function renderLesson() {
 		var l = st.lesson;
 		var body = '';
 		if (l.video) {
 			if (l.video.kind === 'embed') body += '<div class="tpd-lms-video"><iframe src="' + esc(l.video.src) + '" title="' + esc(l.title) + '" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>';
-			else if (l.video.kind === 'file') body += '<div class="tpd-lms-video"><video controls preload="metadata" src="' + esc(l.video.src) + '"></video></div>';
+			else if (l.video.kind === 'file') body += '<div class="tpd-lms-video"><video controls preload="metadata"' + mediaAttrs(l.video.allow_download) + ' disablepictureinpicture src="' + esc(l.video.src) + '"></video></div>';
 			else body += '<p><a class="tpd-btn tpd-btn-sm tpd-btn-outline" target="_blank" rel="noopener" href="' + esc(l.video.src) + '"><i class="fa-solid fa-circle-play"></i> Watch the video</a></p>';
 		}
 		(l.files || []).forEach(function (f) {
@@ -215,7 +221,7 @@
 				'<p class="tpd-lms-muted">The PDF for this lesson hasn’t been added yet.</p>';
 		}
 		if (l.type === 'audio') {
-			body += l.audio ? '<div class="tpd-lms-audio"><i class="fa-solid fa-headphones" aria-hidden="true"></i><audio controls preload="metadata" src="' + esc(l.audio.src) + '"></audio></div>' :
+			body += l.audio ? '<div class="tpd-lms-audio"><i class="fa-solid fa-headphones" aria-hidden="true"></i><audio controls preload="metadata"' + mediaAttrs(l.audio.allow_download) + ' src="' + esc(l.audio.src) + '"></audio></div>' :
 				'<p class="tpd-lms-muted">The audio for this lesson hasn’t been added yet.</p>';
 		}
 		if (l.type === 'multimedia') {
@@ -400,7 +406,7 @@
 		var $audio = $d.find('[data-deck-audio]');
 		if (slide.audio) {
 			// The listening rule applies, but no countdown is shown.
-			$audio.prop('hidden', false).html('<i class="fa-solid fa-volume-high" aria-hidden="true"></i><audio controls autoplay preload="auto" src="' + esc(slide.audio) + '"></audio>');
+			$audio.prop('hidden', false).html('<i class="fa-solid fa-volume-high" aria-hidden="true"></i><audio controls autoplay preload="auto"' + mediaAttrs(deck.p.allow_download) + ' src="' + esc(slide.audio) + '"></audio>');
 			if (!slideReady(n)) trackListening($audio.find('audio')[0], n);
 			if (deck.p.auto_advance) {
 				$audio.find('audio').on('ended', function () { if (deck && deck.n === n && n < deck.total) showSlide(n + 1); });

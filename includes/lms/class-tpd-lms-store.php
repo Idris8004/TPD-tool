@@ -463,7 +463,14 @@ class TPD_LMS_Store {
 				return array( 'allow_download' => $bool( 'allow_download', true ) );
 
 			case 'audio':
-				return array( 'audio_url' => self::https_url( isset( $s['audio_url'] ) ? $s['audio_url'] : '' ) );
+				return array(
+					'audio_url'      => self::https_url( isset( $s['audio_url'] ) ? $s['audio_url'] : '' ),
+					'allow_download' => $bool( 'allow_download', false ),
+				);
+
+			case 'video':
+				// Applies to uploaded video files; YouTube / Vimeo follow their own settings.
+				return array( 'allow_download' => $bool( 'allow_download', false ) );
 
 			case 'download':
 				return array( 'files' => self::attachment_ids( isset( $s['files'] ) ? $s['files'] : array() ) );
